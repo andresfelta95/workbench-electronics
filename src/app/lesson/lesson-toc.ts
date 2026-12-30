@@ -41,9 +41,15 @@ const SLACK = 8;
         <ng-container [ngTemplateOutlet]="list" />
       </nav>
     } @else {
-      <details class="inline">
+      <details #box class="inline">
         <summary class="label">{{ t().lesson.onThisPage }}</summary>
-        <nav [attr.aria-label]="t().lesson.onThisPage">
+        <!-- Closes once a link in it is followed (the router has then claimed the
+             click), so the page keeps one height whether or not it was used, and
+             Back can restore the scroll position. -->
+        <nav
+          [attr.aria-label]="t().lesson.onThisPage"
+          (click)="box.open = !$event.defaultPrevented"
+        >
           <ng-container [ngTemplateOutlet]="list" />
         </nav>
       </details>

@@ -10,7 +10,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { I18n } from '../core/i18n';
-import { WIDGETS, type WidgetType } from './widget-registry';
+import { loadedWidget, loadWidget, WIDGETS, type WidgetType } from './widget-registry';
 
 /**
  * Resolves a `::widget{type="…"}` directive to a component and instantiates it.
@@ -52,12 +52,20 @@ export class WidgetHost {
     effect(() => {
       const type = this.type();
       const props = this.props();
-      const loader: (() => Promise<Type<unknown>>) | undefined = WIDGETS[type];
       this.created?.destroy();
       this.created = null;
 
-      if (!loader) {
+      if (!(type in WIDGETS)) {
         this.failed.set(true);
+        return;
+      }
+
+      // A lesson's resolver has loaded its instruments already. Creating them
+      // now, not a moment later, gives the page its full height before the
+      // router restores a scroll position or looks for an anchor.
+      const ready = loadedWidget(type);
+      if (ready) {
+        this.create(ready, props);
         return;
       }
 
@@ -66,14 +74,17 @@ export class WidgetHost {
       // only appears once the page hydrates.
       void this.pendingTasks.run(async () => {
         try {
-          const component = await loader();
-          this.created = this.container.createComponent(component);
-          this.created.setInput('props', props);
-          this.failed.set(false);
+          this.create(await loadWidget(type), props);
         } catch {
           this.failed.set(true);
         }
       });
     });
+  }
+
+  private create(component: Type<unknown>, props: Record<string, string>): void {
+    this.created = this.container.createComponent(component);
+    this.created.setInput('props', props);
+    this.failed.set(false);
   }
 }

@@ -6,6 +6,7 @@ import {
   firstMentions,
   headingIds,
   linkLessons,
+  localAnchors,
   readingMinutes,
   renderMarkdown,
   renderSections,
@@ -109,6 +110,23 @@ describe('lesson links', () => {
   });
 });
 
+describe('links to a heading on the same page', () => {
+  it('get the page path, which <base href="/"> would drop', () => {
+    expect(localAnchors(renderMarkdown('[x](#the-law)'), '/en/f/ohm', ['the-law'])).toBe(
+      '<p><a href="/en/f/ohm#the-law">x</a></p>\n',
+    );
+  });
+
+  it('fail when there is no such heading', () => {
+    expect(() => localAnchors('<a href="#nope">x</a>', '/en/f/ohm', ['the-law'])).toThrow('#nope');
+  });
+
+  it('leave every other link alone', () => {
+    const html = '<a href="/en/f/meter#x">a</a> <a href="https://x.org/#y">b</a>';
+    expect(localAnchors(html, '/en/f/ohm', [])).toBe(html);
+  });
+});
+
 describe('first mentions', () => {
   it('links a lesson once per section, and again in the next one', () => {
     const lookup = (number: string) => ({ href: `/${number}`, title: number });
@@ -129,6 +147,9 @@ describe('bare lesson references', () => {
     ['lessons 01 and 02', 'lessons 01'],
     ['lessons 00-03 and 05', 'lessons 00-03 and 05'],
     ['lecciones 00-01, 00-02 y 03', 'lecciones 00-01, 00-02 y 03'],
+    ['lesson 00-03 and 05', 'lesson 00-03 and 05'],
+    ['lección 00-03 y 05', 'lección 00-03 y 05'],
+    ['lesson 00-03, 05', 'lesson 00-03, 05'],
   ])('finds %j', (source, text) => {
     expect(bareLessonRefs(source).map((ref) => ref.text)).toEqual([text]);
   });
@@ -144,6 +165,9 @@ describe('bare lesson references', () => {
     'In lesson 00-03, 12 V goes in',
     'lesson 00-03 and 10 kΩ',
     'this lesson has 12 steps',
+    'In this lesson 12 V goes in',
+    'En esta lección 10 kΩ es el valor',
+    'lesson 00-03 and 0.5 V',
   ])('accepts %j', (source) => {
     expect(bareLessonRefs(source)).toEqual([]);
   });

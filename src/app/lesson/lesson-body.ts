@@ -1,8 +1,11 @@
 import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { I18n } from '../core/i18n';
-import type { LessonBlock } from '../core/content.types';
+import { LANGS, type LessonBlock } from '../core/content.types';
 import { WidgetHost } from './widget-host';
+
+/** Every page lives under its language: /en/…, /es/…. */
+const PAGE_PATH = new RegExp(`^/(?:${LANGS.join('|')})(?:[/#?]|$)`);
 
 @Component({
   selector: 'app-lesson-body',
@@ -143,15 +146,17 @@ export class LessonBody {
 
   /**
    * Links inside the rendered prose are plain HTML, so a click on one would
-   * reload the app. Internal ones go through the router instead; a click the
-   * browser gives another meaning (new tab, download) is left alone.
+   * reload the app. Links to the site's own pages go through the router
+   * instead; files, downloads and clicks the browser gives another meaning (a
+   * new tab) are left alone.
    */
   protected followLink(event: MouseEvent): void {
     if (event.defaultPrevented || event.button !== 0) return;
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.target instanceof Element ? event.target.closest('.prose a[href]') : null;
     const href = link?.getAttribute('href');
-    if (!link || !href || !/^\/(?!\/)/.test(href) || link.hasAttribute('target')) return;
+    if (!link || !href || !PAGE_PATH.test(href)) return;
+    if (link.hasAttribute('target') || link.hasAttribute('download')) return;
     event.preventDefault();
     void this.router.navigateByUrl(href);
   }

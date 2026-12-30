@@ -71,9 +71,11 @@ import {
   firstMentions,
   headingIds,
   linkLessons,
+  localAnchors,
   readingMinutes,
   renderMarkdown,
   renderSections,
+  SOURCES_IDS,
 } from './lesson-html.mjs';
 import { REGISTRY_FILE, fenceStep, loadFormat, readWidgetSchema } from './widget-props.mjs';
 
@@ -462,7 +464,9 @@ async function readModule(lang, moduleId) {
     slug: String(requireField(parsed.data, 'slug', ctx)),
     title: String(requireField(parsed.data, 'title', ctx)),
     summary: String(requireField(parsed.data, 'summary', ctx)),
-    intro: parsed.content.trim() ? renderMarkdown(parsed.content.trim()) : '',
+    intro: parsed.content.trim() // A module page has no headings of its own to link to.
+      ? localAnchors(renderMarkdown(parsed.content.trim()), '', [], `content/${ctx}`)
+      : '',
     lessons: [],
   };
 
@@ -504,7 +508,7 @@ async function readModule(lang, moduleId) {
 }
 
 /** Turns a lesson's source into blocks, in place. `lookup` as in toBlocks. */
-function renderLesson(lesson, { lang, bib, lookup, minutes }) {
+function renderLesson(lesson, { lang, bib, lookup, minutes, href }) {
   const { ctx, content, frontMatterLines, ...meta } = lesson;
   const blocks = toBlocks(
     content,
@@ -514,17 +518,25 @@ function renderLesson(lesson, { lang, bib, lookup, minutes }) {
     frontMatterLines,
   );
   const widgets = blocks.filter((b) => b.kind === 'widget').map((b) => b.type);
+  const headings = blocks.flatMap((b) =>
+    b.heading ? [{ id: b.heading.id, text: b.heading.text }] : [],
+  );
+  const references = resolveReferences(lesson.references, bib, lang, ctx);
+  const ids = headings.map((h) => h.id);
+  if (references.length) ids.push(SOURCES_IDS[lang]);
+  const anchored = (html) => localAnchors(html, href, ids, `content/${ctx}`);
   return {
     ...meta,
     minutes: minutes ?? readingMinutes(countWords(content), widgets.length),
     widgets: [...new Set(widgets)],
-    headings: blocks.flatMap((b) =>
-      b.heading ? [{ id: b.heading.id, text: b.heading.text }] : [],
-    ),
-    blocks: blocks.map((b) =>
-      b.heading ? { ...b, heading: { id: b.heading.id, html: b.heading.html } } : b,
-    ),
-    references: resolveReferences(lesson.references, bib, lang, ctx),
+    headings,
+    blocks: blocks.map((b) => {
+      if (b.kind === 'widget') return b;
+      const block = { ...b, html: anchored(b.html) };
+      if (b.heading) block.heading = { id: b.heading.id, html: anchored(b.heading.html) };
+      return block;
+    }),
+    references,
   };
 }
 
@@ -558,6 +570,7 @@ async function buildLang(lang, bib, minutes) {
         bib,
         lookup: (number) => published.get(number),
         minutes: minutes.get(key),
+        href: published.get(lesson.number).href,
       });
       minutes.set(key, rendered.minutes);
       return rendered;

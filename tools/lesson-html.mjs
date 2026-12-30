@@ -86,7 +86,8 @@ export function slugify(text) {
 }
 
 /** Ids the page itself uses: <main> and the Sources heading in each language. */
-const RESERVED_IDS = ['main', 'sources', 'fuentes'];
+export const SOURCES_IDS = { en: 'sources', es: 'fuentes' };
+const RESERVED_IDS = ['main', ...Object.values(SOURCES_IDS)];
 
 /** One lesson's id maker: a repeated heading gets -2, -3, … */
 export function headingIds() {
@@ -142,6 +143,22 @@ export function linkLessons(html, lookup) {
 }
 
 /**
+ * Points `[text](#heading)` at the lesson's own path. A bare fragment would
+ * resolve against `<base href="/">` and leave the page. `ids` are the page's
+ * anchors; a link to anything else throws.
+ */
+export function localAnchors(html, path, ids, where = 'link') {
+  return html.replace(/(<a\b[^>]*?\shref=")#([^"]*)"/g, (_, before, id) => {
+    if (!ids.includes(id)) {
+      throw new Error(
+        `${where}: "#${id}" is not a heading on this page; it has: ${ids.join(', ') || 'none'}`,
+      );
+    }
+    return `${before}${path}#${id}"`;
+  });
+}
+
+/**
  * Wraps a `linkLessons` lookup so each lesson is found only once. Take a new
  * one per section: a page that leans on one lesson then links it where the
  * reader first needs it, not twenty times over.
@@ -155,11 +172,15 @@ export function firstMentions(lookup) {
   };
 }
 
-/** A lesson named without its module: "lesson 05", "lessons 00-03 and 05". */
+/**
+ * A lesson named without its module: "lesson 05", "lessons 00-03 and 05". The
+ * leading zero is what tells it from a quantity ("in this lesson 12 V goes
+ * in"), so a bare "lesson 12" gets through; no module is planned that long.
+ */
 const BARE_REF_RE = new RegExp(
-  String.raw`(?<![\p{L}\p{N}-])(?:lessons?|lecci[oó]n(?:es)?)\s+\d{2}(?![\d-])` +
-    String.raw`|(?<![\p{L}\p{N}-])(?:lessons|lecciones)\s+${LESSON_ID}(?:\s*,\s*${LESSON_ID})*` +
-    String.raw`(?:\s*,\s*|,?\s+(?:and|or|to|y|o|a)\s+)\d{2}(?![\d-]|[.,]\d)`,
+  String.raw`(?<![\p{L}\p{N}-])(?:lessons?|lecci[oó]n(?:es)?)\s+` +
+    String.raw`(?:${LESSON_ID}(?:\s*,\s*(?:(?:and|or|y|o)\s+)?|\s+(?:and|or|to|y|o|a)\s+))*` +
+    String.raw`0\d(?![\d-])`,
   'giu',
 );
 
