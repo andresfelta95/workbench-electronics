@@ -1,5 +1,73 @@
 # Review: roadmap, pixel-art skin, module 00 content, sources
 
+## Verification: lesson 01-04 inductors and `inductor-derating` (2026-12-30)
+
+This is an independent check of branch `content/01-04-inductors`: the
+uncommitted changes on top of `origin/main` (`6a9fa22`).
+
+**Ready to merge: yes.** No Blocker, Major or Minor finding is open. The brief's
+decisions D-1 to D-7 are still waiting for the maintainer.
+
+### What changed
+
+- Lesson 01-04 in EN and ES, with the `inductor-derating` instrument.
+- `limits` on `app-curve` and `noteAlt` on `app-readout`.
+- `core/interpolate.ts`, now also used by `mlcc-derating`.
+- Bibliography, glossary, ROADMAP, ARCHITECTURE, DESIGN-PIXEL-ART and the brief.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `pnpm build` (inside `flock`, copied to `/tmp/iv-dist`) | Pass: 49 prerendered routes. |
+| `pnpm test:ci` | **21 files, 433 tests pass**, also in a clean copy without `content-generated/` and `dist`. |
+| `pnpm check:contrast` | 28 pairs × 2 themes (+ `prefers-contrast: more`) pass; table current. |
+| axe on the private copy | Final run: **0 violations**, 49 routes × 4 theme states = 196 pages. Three full runs: the first, with other browser tests running beside it, reported one missing `h1` on 00-07 (see Findings); the next two, run without them, were clean. |
+| Data | Every printed value read again from the three datasheets: part numbers, DCR, Isat, Irms, ±20 %, sizes, 125 °C. All match. |
+| Graph points | Read again from the PDFs' vector lines with my own script. Ferrite: 96.9 % at 2 A, 53.0 % at 5 A, line ends at 5.03 A. Composite: 95.1, 87.3, 77.5 and 61.5 % at 2, 4, 6 and 9 A. All within the stated uncertainty. |
+| Walkthrough, EN and ES | 46 states typed into the instrument, ES with decimal commas: every value, share, heat and limit matches the lesson. No console errors. |
+| Text box | Comma, point, negative, too large, letters, empty and `4500m` all end as a valid formatted value. |
+| Arithmetic outside the instrument | Redone: 2.37 and 0.5 µH, 40 %, 832 and 268 mW, about three times the DCR, 6.8 and 5.24 µH, about 90 °C (93 °C by the maker's equation 3). All hold. |
+| Worked choice, 6 µH at 4.5 A | Correct: only the composite part stays above 6 µH. The lesson calls the figure a rough low end and says the curves are typical. |
+| `mlcc-derating` arithmetic | Same result as `origin/main` at 66,012 inputs, `NaN` and infinities included. |
+| Existing instruments | Compared with a build of `origin/main` on the 20 earlier lesson pages at 1280 and 375 px. Panel HTML and input values are the same at load, after typing 7 in every box and after each key. Pixels are the same on 34 of 40 views; the other six differed in some screenshots, matched in repeats, and in the three loaded ten times per build the `origin/main` screenshots vary too. |
+| Accessibility | The reserved note is `aria-hidden` and invisible. Both spoken labels are right in all four limit states and for ferrite above 5 A. Reached limits differ by line style, tone glyph and words, also in forced colours. |
+| Keyboard only | Core keys, box, slider in that order; arrows, Page Up, Home, End and Enter work; every stop has a visible ring. |
+| Layout, 320, 375, 900 and 1280 px, EN and ES | 208 states: no overflow, clipping or overlapping text; targets at least 44 px high; one panel height per width and language. Screenshots looked at, also dark and forced colours. |
+| Length (the build's count) | Before the instrument 316 words EN, 340 ES. Body 1,572 EN, 1,725 ES. |
+| Parity | Same headings, callouts, list items, widget line, source ids and numbers. |
+| Safety policy | One burn callout, before the heating section, in line with 00-06 and in ROADMAP §3.1. No bench step, no mains. |
+| Counts in the docs | Tests, routes, lessons, instruments, line counts and `main.js` size are current, ROADMAP A7 included. |
+| Code rules and hygiene | CLAUDE.md Angular rules hold; `tsc`, Prettier and `git diff --check` clean; LF only; no stray files. |
+
+### Sources
+
+All were opened on 2026-12-30: the three Coilcraft datasheets, `coilcraft-doc361`,
+`ti-ssztav7`, `cenelec-guide-29`, `openstax-fisica-u2-es` §14.1 and §14.2, and
+`kuphaldt-liec` vol. I ch. 15 in the ibiblio.org edition. They support what the
+lesson takes from them: the meaning of Isat and Irms, hard and soft saturation,
+the arbitrary percentage, the lower Isat when hot, the damage from current peaks
+and the henry. Figure A.2 of the burn guide (read from a page image made earlier
+in this work) shows a threshold of about 65–70 °C for one second on bare metal,
+and Table A.1 gives 51 °C for one minute, as in 00-06.
+
+### Findings
+
+| Severity | Area | Location | Recommendation |
+|---|---|---|---|
+| Suggestion | Code | Lesson route, not part of this change | If one of a lesson page's script files fails to download, the prerendered lesson disappears and the page is left without its `h1`. A build of `origin/main` does the same. This may explain the first axe run: Chromium logged `ERR_NETWORK_CHANGED` in a later test on this machine, but the missing `h1` did not come back in 123 loads. Keep the prerendered page, or show a retry message. |
+
+### Fixed during verification
+
+- `glossary.md`: the ES instrument labels for Isat and Irms now match the screen
+  («Isat, límite de saturación», «Irms, límite de calentamiento»).
+- `content/bibliography.yaml`: `kuphaldt-liec` and `cenelec-guide-29` now list
+  01-04, as `docs/BIBLIOGRAPHY.md` already did.
+- Lesson 01-04 EN: "the makers' graphs" is now "the maker's graphs"; both parts
+  come from one maker, as the ES text says.
+
+**Ready to merge: yes**
+
 ## Verification: lesson 01-03 MLCC DC bias and `mlcc-derating` (2026-12-30)
 
 This is an independent check of branch `content/01-03-mlcc-dc-bias`: the
