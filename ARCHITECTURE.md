@@ -135,7 +135,7 @@ electronics/
 │       ├── app.config.ts       ← providers
 │       ├── app.config.server.ts
 │       │
-│       ├── core/               ← services and pure logic (666 lines, plus 379 lines of specs)
+│       ├── core/               ← services and pure logic (681 lines, plus 362 lines of specs)
 │       ├── i18n/ui.ts          ← every UI string, both languages (806 lines)
 │       ├── lesson/             ← the Markdown → components renderer (730 lines, plus 308 lines of specs)
 │       ├── pages/              ← the five routed views (1128 lines)
@@ -659,7 +659,8 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
 - **Unit tests**: `ng test` (Vitest in jsdom) runs `core/format.spec.ts`,
   one `*-math.spec.ts` per widget (Ohm's law, series/parallel, divider,
   Kirchhoff, meter loading, power dissipation, Thévenin, tolerance spread,
-  capacitor hold-up),
+  capacitor hold-up, MLCC derating),
+  `core/load-alongside.spec.ts` (how long a lesson waits for its instruments),
   `ui/control.spec.ts` (what the text box shows after a commit),
   `ui/curve.spec.ts` and `ui/histogram.spec.ts` (the `app-curve` and
   `app-histogram` plots) and `schematic/schematic.spec.ts` (the meter,
@@ -667,8 +668,11 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   `lesson/lesson-body.spec.ts` (which prose links the router takes),
   `lesson/lesson-sources.spec.ts` (when the sources list is open) and
   `lesson/lesson-html.spec.ts` (the compiler's text steps, plus a check that
-  `styles.scss` displays no code as a block except a marked formula), 387
-  tests. `pnpm test:ci` runs them once and needs no `pnpm content` first.
+  `styles.scss` displays no code as a block except a marked formula), 408
+  tests. `pnpm test:ci` runs them once and needs no `pnpm content` first, so a
+  spec must not import `Content` or anything else that reaches
+  `content-generated/`; that is why the wait in `lessonResolver` is a function
+  of its own.
 - **Contrast**: `tools/contrast-table.mjs` reads both palettes (and the
   `prefers-contrast: more` overrides) from `_pixel.scss`, computes WCAG 2.x
   ratios for a fixed pair list and regenerates the table in

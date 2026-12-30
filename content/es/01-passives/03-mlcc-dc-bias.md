@@ -65,7 +65,7 @@ Quédate en `0805` y cambia solo «Tensión continua»:
 
 1. Escribe `0`. «Capacitancia que queda» marca 4,7 µF, el 100 %. Es la pieza
    sobre la mesa, sin ninguna fuente conectada.
-2. Escribe `3.3`, una alimentación común en chips pequeños. Quedan 4,09 µF, el
+2. Escribe `3,3`, una alimentación común en chips pequeños. Quedan 4,09 µF, el
    87 %.
 3. Escribe `5`, la tensión de un puerto USB. Quedan 3,43 µF, el 73 %.
 4. Escribe `9`, la tensión de una pila de 9 V. Quedan 2,09 µF, el 44 %. La pieza
