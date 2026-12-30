@@ -136,7 +136,9 @@ git-ignored. `pnpm content` recreates them.
      later lesson needs no follow-up edit. Always write the module number:
      "lesson 03" fails the build.
    - Each `##` heading appears in "On this page" and gets an anchor made from
-     its text, per language. Rewording a heading changes its anchor.
+     its text, per language. Rewording a heading changes its anchor. Link to one
+     in the same lesson with `[text](#its-anchor)`; the build fails if the page
+     has no such heading.
 
 4. `pnpm content`. The build fails loudly if the two languages disagree about
    which modules or lessons exist, so a half-translated lesson cannot ship. It

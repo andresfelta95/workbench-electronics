@@ -24,3 +24,17 @@ export const WIDGETS = {
 } satisfies Record<string, () => Promise<Type<unknown>>>;
 
 export type WidgetType = keyof typeof WIDGETS;
+
+const loaded = new Map<WidgetType, Type<unknown>>();
+
+/** Loads an instrument's component, once. */
+export async function loadWidget(type: WidgetType): Promise<Type<unknown>> {
+  const component = loaded.get(type) ?? (await WIDGETS[type]());
+  loaded.set(type, component);
+  return component;
+}
+
+/** The component if it is already here, for creating it without a wait. */
+export function loadedWidget(type: WidgetType): Type<unknown> | undefined {
+  return loaded.get(type);
+}

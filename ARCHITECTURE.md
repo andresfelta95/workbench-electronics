@@ -109,7 +109,7 @@ electronics/
 │   └── LICENSE                 ← CC BY-SA 4.0, content only
 │
 ├── tools/
-│   ├── build-content.mjs       ← the content compiler (724 lines)
+│   ├── build-content.mjs       ← the content compiler (737 lines)
 │   ├── lesson-html.mjs         ← its pure text steps: Markdown, anchors, lesson links, reading time
 │   ├── widget-props.mjs        ← each widget's registered type and known props, read from src
 │   ├── check-glyphs.mjs        ← build gate: instrument text vs the pixel font stack
@@ -135,9 +135,9 @@ electronics/
 │       ├── app.config.ts       ← providers
 │       ├── app.config.server.ts
 │       │
-│       ├── core/               ← services and pure logic (633 lines, plus a 279-line spec)
+│       ├── core/               ← services and pure logic (643 lines, plus a 279-line spec)
 │       ├── i18n/ui.ts          ← every UI string, both languages (684 lines)
-│       ├── lesson/             ← the Markdown → components renderer (675 lines, plus a 163-line spec)
+│       ├── lesson/             ← the Markdown → components renderer (727 lines, plus 308 lines of specs)
 │       ├── pages/              ← the five routed views (1128 lines)
 │       ├── schematic/          ← SVG symbol library (715 lines, plus an 883-line spec)
 │       ├── ui/                 ← panel, control, readout, curve, histogram primitives (1316 lines, plus 545 lines of specs)
@@ -246,7 +246,8 @@ reading" block ("Fuentes y lecturas recomendadas" in Spanish), built from the
 entries the compiler resolved out of `content/bibliography.yaml`. On ES pages an
 entry with a Spanish edition adds an "En español: …" line. It is a native
 `<details>` with the heading and the count in its summary, closed by default;
-the list is in the static HTML, and following the heading's anchor opens it.
+the list is in the static HTML, and following the heading's anchor opens it,
+Back and Forward included. Any other way into a lesson finds it closed.
 
 **On this page.** `LessonToc` lists the body's `##` headings (`Lesson.headings`)
 plus Sources. The page renders it twice and CSS shows one: from 1100 px a sticky
@@ -261,16 +262,14 @@ it as `scroll-margin-top`, and `App` passes it to the `ViewportScroller`, which
 ignores scroll margins.
 
 **Links in prose** are plain HTML from the compiler. `LessonBody` handles clicks
-on internal ones and hands them to the router, leaving modified and middle
-clicks to the browser.
+on links to the site's own pages and hands them to the router, leaving files,
+`download` links and modified or middle clicks to the browser.
 
 `WidgetHost` is the interesting one:
 
 ```ts
 void this.pendingTasks.run(async () => {
-  const component = await loader();
-  this.created = this.container.createComponent(component);
-  this.created.setInput('props', props);
+  this.create(await loadWidget(type), props);
 });
 ```
 
@@ -279,6 +278,11 @@ page before the dynamic import resolves and the instrument is simply **missing
 from the static HTML** — it only appears after hydration, which means search
 engines and no-JS readers never see it. Registering the load as a pending task
 makes the prerenderer wait.
+
+In the browser the lesson's resolver loads its instruments alongside its text,
+and `WidgetHost` creates one that is already loaded at once. The page then has
+its full height when the router restores a scroll position on Back, or looks for
+an anchor; an instrument arriving a frame later would push the text away.
 
 The widget registry is a plain map of `type → () => import(...)`, so a lesson
 downloads only the instruments it references. Each instrument is its own lazy
@@ -427,7 +431,7 @@ not injected after hydration.
 
 | | Raw | Gzipped |
 |---|---|---|
-| `main.js` | 334 kB | **93 kB** |
+| `main.js` | 335 kB | **93 kB** |
 | `styles.css` | 10.4 kB | 2.6 kB |
 | Per-lesson chunk | 8.6–35.0 kB | 2.8–10.4 kB |
 | Per-instrument chunk | 5.6–22.8 kB | 2.0–6.7 kB |
@@ -459,7 +463,7 @@ production and does nothing but serve files.
 
 ### 5.1 The content compiler — `tools/build-content.mjs`
 
-A 724-line Node script, the only genuinely custom "backend" in the project. It
+A 737-line Node script, the only genuinely custom "backend" in the project. It
 runs before every build. Its pure text steps live in `tools/lesson-html.mjs`,
 which the unit tests import.
 
@@ -488,7 +492,9 @@ which the unit tests import.
      language, with its title in `title`, when it is published. Only the first
      mention in each `##` section is linked, and never a lesson's own number.
      Code, headings and existing links are left alone. A reference without its
-     module ("lesson 03") fails the build with its file and line.
+     module ("lesson 03") fails the build with its file and line;
+   - gives `[text](#heading)` the page's own path, and fails if the page has no
+     such heading.
    It also numbers each lesson (`00-03`, module then file name) and computes its
    `minutes`: EN words / 180 + 2 per instrument, for both languages. A
    `minutes:` in front matter fails the build.
@@ -643,8 +649,10 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   `ui/curve.spec.ts` and `ui/histogram.spec.ts` (the `app-curve` and
   `app-histogram` plots) and `schematic/schematic.spec.ts` (the meter,
   battery, box, inductor and potentiometer symbols), and
+  `lesson/lesson-body.spec.ts` (which prose links the router takes),
+  `lesson/lesson-sources.spec.ts` (when the sources list is open) and
   `lesson/lesson-html.spec.ts` (the compiler's text steps, plus a check that
-  `styles.scss` displays no code as a block except a marked formula), 335
+  `styles.scss` displays no code as a block except a marked formula), 360
   tests. `pnpm test:ci` runs them once and needs no `pnpm content` first.
 - **Contrast**: `tools/contrast-table.mjs` reads both palettes (and the
   `prefers-contrast: more` overrides) from `_pixel.scss`, computes WCAG 2.x

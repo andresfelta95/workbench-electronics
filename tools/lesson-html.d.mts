@@ -11,6 +11,7 @@ export function linkLessons(
   html: string,
   lookup: (number: string) => { href: string; title: string } | undefined,
 ): string;
+export function localAnchors(html: string, path: string, ids: string[], where?: string): string;
 export function firstMentions<T>(
   lookup: (number: string) => T | undefined,
 ): (number: string) => T | undefined;

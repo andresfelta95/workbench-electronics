@@ -4,9 +4,9 @@ import {
   computed,
   ElementRef,
   inject,
-  Injector,
   input,
   linkedSignal,
+  signal,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -94,6 +94,12 @@ export class Citation {
       linkText: e.url ? shortUrl(e.url) : '',
     };
   });
+}
+
+/** What decides whether the list is open. */
+interface Source {
+  references: LessonReference[];
+  followed: boolean;
 }
 
 /**
@@ -196,31 +202,41 @@ export class LessonSources {
   readonly references = input.required<LessonReference[]>();
   protected readonly t = inject(I18n).t;
 
-  /** Starts closed on every lesson, whatever was open on the last one. */
-  protected readonly open = linkedSignal(() => {
-    this.references();
-    return false;
+  private readonly router = inject(Router);
+
+  /** Whether the last navigation went to this heading's anchor. A new object
+   *  per navigation, so following the same link twice counts twice. */
+  private readonly followed = signal({ sources: this.isSources(this.router.url) });
+
+  /**
+   * On a new lesson the URL decides. On the same one, following the anchor
+   * opens the list and nothing but the reader closes it. The two inputs arrive
+   * in either order: the router ends a navigation before the page hands down
+   * the new lesson's references, so neither may overwrite the other.
+   */
+  protected readonly open = linkedSignal<Source, boolean>({
+    source: () => ({ references: this.references(), followed: this.followed().sources }),
+    computation: ({ references, followed }, previous) =>
+      followed || (previous?.source.references === references && previous.value),
   });
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   constructor() {
-    const router = inject(Router);
-    const injector = inject(Injector);
-    const openIfTarget = (url: string) => {
-      if (this.open() || router.parseUrl(url).fragment !== this.t().lesson.sourcesId) return;
-      this.open.set(true);
-      // On a page opened at this anchor the browser has already scrolled, but
-      // the closed list may have left too little page below to get there.
-      afterNextRender(() => this.heading().nativeElement.scrollIntoView(), { injector });
-    };
-    // The page's first navigation is over before this component exists.
-    afterNextRender(() => openIfTarget(router.url));
-    router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       // Skipped: the link was followed again while the URL already had it.
       if (event instanceof NavigationEnd || event instanceof NavigationSkipped) {
-        openIfTarget(event.url);
+        this.followed.set({ sources: this.isSources(event.url) });
       }
     });
+    // On a page opened at this anchor the browser has already scrolled, but
+    // the closed list may have left too little page below to get there.
+    afterNextRender(() => {
+      if (this.open()) this.heading().nativeElement.scrollIntoView();
+    });
+  }
+
+  private isSources(url: string): boolean {
+    return this.router.parseUrl(url).fragment === this.t().lesson.sourcesId;
   }
 }
