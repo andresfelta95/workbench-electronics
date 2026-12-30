@@ -109,6 +109,7 @@ needed (SPST belongs to module 02).
 | `schLabel` load current, accent | (27, 8.8), `anchor="middle"` |
 | `schCurrent` `I`, pointing right | (21, 4) |
 | `schJunction` × 2, `schGround` | (17, 4), (17, 13); ground at (17, 13) |
+| `schLabel` verdict, "16 bytes: saved" or "16 bytes: lost" (accent) | (30.6, 15), `anchor="end"` |
 
 `plus` is on from 10 µF up, where the part is usually an aluminium
 electrolytic, and off below (a drawing convention of this course, D-4).
@@ -119,7 +120,7 @@ electrolytic, and off below (a drawing convention of this course, D-4).
   power of ten with `t ≤ 0.6 · xMax`, so the line covers 6 % to 60 % of the
   width. Within a decade the slope visibly changes; a new decade changes the
   tick labels. Ticks at 0, half and `xMax`, labelled through `formatSI`.
-- y: 0 to 6 V, ticks labelled `0` and `5` only (`CURVE_MARGIN.left` has no
+- y: 0 to 6.5 V, ticks labelled `0` and `5` only (`CURVE_MARGIN.left` has no
   room for "2.7 V"). `yTitle="V"`, `xTitle="t"`.
 - Series: two points, (0, 5) and (t, threshold). The line **ends at the
   threshold**: after the reset the chip's current is unknown, so nothing is
@@ -328,3 +329,15 @@ load, «reinicio», «detector de caída de tensión (brown-out)».
 | D-8 | Leave out `½ · C · V²` and leakage as a control | Neither is needed for the question. |
 | D-9 | E24 snapping, though capacitors are usually stocked in fewer values | `app-control` has no E6 or E12 option. |
 | D-10 | Two threshold keys, no 1.8 V | At 8 MHz the chip is outside its speed limits below about 2.4 V, so a 1.8 V key would show "saved" for a state the datasheet does not cover. |
+
+## 10. Build deviations
+
+Recorded by the instrument agent on 2026-12-29. Everything else in §2 to §6 was
+built as written.
+
+| Item | Brief | Built | Why |
+|---|---|---|---|
+| Verdict in the drawing | Only in the last readout's note | Also under the chip, "16 bytes: saved" / "16 bytes: lost"; the lost form is in the accent colour | Whether the data was saved should show in the drawing too, not only in the fourth readout |
+| Plot height | y to 6 V | y to 6.5 V | At 6 V the `5` tick label touched the `V` title |
+| Warn note, ES | not specified | «pieza a −20 %: falla» | A longer sentence wraps to two lines at 1280 px |
+| `parseThreshold` | not specified | Takes the number from `parseValue`, not the raw string | Keeps `bod` numeric to the build check |

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, model } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
 import { I18n } from '../core/i18n';
 import { formatSI, logFromSlider, parseValue, sliderFromLog, snapToE24 } from '../core/format';
 
@@ -32,9 +32,9 @@ let nextId = 0;
           inputmode="decimal"
           [id]="id + '-entry'"
           [attr.aria-label]="entryLabel()"
-          [value]="entry()"
-          (change)="commitText(entryEl.value)"
-          (blur)="entry.set(display())"
+          [value]="display()"
+          (change)="commitText(entryEl)"
+          (blur)="showValue(entryEl)"
         />
       </div>
       <input
@@ -199,8 +199,6 @@ export class Control {
   );
 
   protected readonly display = computed(() => this.format(this.value()));
-  /** Follows the value while dragging, but holds whatever is being typed. */
-  protected readonly entry = linkedSignal(() => this.display());
 
   protected readonly position = computed(() => {
     const value = this.value();
@@ -225,10 +223,20 @@ export class Control {
     this.set(raw);
   }
 
-  protected commitText(text: string): void {
-    const parsed = parseValue(text.replace(/[^\d.,pnuµmkKMG-]/g, '').replace(',', '.'), NaN);
+  protected commitText(box: HTMLInputElement): void {
+    const parsed = parseValue(box.value.replace(/[^\d.,pnuµmkKMG-]/g, '').replace(',', '.'), NaN);
     if (Number.isFinite(parsed)) this.set(parsed);
-    this.entry.set(this.display());
+    this.showValue(box);
+  }
+
+  /**
+   * Puts the formatted value back in the box. Written to the element, because
+   * the `[value]` binding only writes when `display()` changes: typing `5.2m`
+   * at 5.2 mA, or text that is not a number, would otherwise stay on screen.
+   */
+  protected showValue(box: HTMLInputElement): void {
+    const text = this.display();
+    if (box.value !== text) box.value = text;
   }
 
   private set(raw: number): void {
@@ -236,6 +244,5 @@ export class Control {
     if (this.e24()) next = Math.min(this.max(), Math.max(this.min(), snapToE24(next)));
     else next = Number(next.toPrecision(3));
     this.value.set(next);
-    this.entry.set(this.format(next));
   }
 }

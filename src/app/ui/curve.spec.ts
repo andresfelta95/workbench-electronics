@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { Curve, CurveMarker, CurveTick } from './curve';
+import { Curve, CurveLevel, CurveMarker, CurveTick } from './curve';
 
 /** Hosts one curve with every input driven by a signal. */
 @Component({
@@ -20,6 +20,7 @@ import { Curve, CurveMarker, CurveTick } from './curve';
       xTitle="RL"
       yTitle="P"
       [markers]="markers()"
+      [level]="level()"
       [label]="label()"
     />
   `,
@@ -33,6 +34,7 @@ class CurveHost {
   readonly xTicks = signal<readonly CurveTick[]>([]);
   readonly yTicks = signal<readonly CurveTick[]>([]);
   readonly markers = signal<readonly CurveMarker[]>([]);
+  readonly level = signal<CurveLevel | null>(null);
   readonly label = signal('Plot of load power against load resistance.');
 }
 
@@ -254,6 +256,43 @@ describe('app-curve', () => {
 
     expect(Number(text('RL').getAttribute('x'))).toBeGreaterThan(plot.right);
     expect(Number(text('P').getAttribute('y'))).toBeLessThan(plot.top + 12);
+  });
+
+  it('draws no level line by default', async () => {
+    const { svg } = await render();
+    expect(svg.querySelector('path.level')).toBeNull();
+    expect(svg.querySelectorAll('text')).toHaveLength(2); // the two titles
+  });
+
+  it('draws the level as a dashed line across the plot, labelled under its right end', async () => {
+    const { svg, plot, update } = await render((h) => {
+      h.yMax.set(6);
+      h.level.set({ at: 3, label: 'reset at 3 V' });
+    });
+    const y = Math.round((plot.top + plot.bottom) / 2);
+    const lines = svg.querySelectorAll('path.level');
+    expect(lines).toHaveLength(1);
+    expect(lines[0].getAttribute('d')).toBe(`M${plot.left} ${y} H${plot.right}`);
+    expect(lines[0].getAttribute('stroke-dasharray')).toBeTruthy();
+    const text = () =>
+      [...svg.querySelectorAll('text')].find((t) => t.textContent?.trim() === 'reset at 3 V')!;
+    expect(text().getAttribute('text-anchor')).toBe('end');
+    expect(Number(text().getAttribute('x'))).toBe(plot.right);
+    expect(Number(text().getAttribute('y'))).toBeGreaterThan(y);
+
+    // Too close to the x axis for a label below: it goes above the line.
+    await update((h) => h.level.set({ at: 0.5, label: 'reset at 3 V' }));
+    const low = Number(/^M\d+ (\d+) /.exec(lines[0].getAttribute('d')!)![1]);
+    expect(Number(text().getAttribute('y'))).toBeLessThan(low);
+  });
+
+  it('skips a level it cannot place', async () => {
+    const { svg, update } = await render((h) => h.level.set({ at: 2, label: 'a' }));
+    expect(svg.querySelector('path.level')).toBeNull();
+    for (const at of [-1, NaN, Infinity]) {
+      await update((h) => h.level.set({ at, label: 'a' }));
+      expect(svg.querySelector('path.level')).toBeNull();
+    }
   });
 
   it('draws no circles and only whole-unit rect and text coordinates', async () => {
