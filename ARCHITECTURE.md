@@ -109,7 +109,8 @@ electronics/
 │   └── LICENSE                 ← CC BY-SA 4.0, content only
 │
 ├── tools/
-│   ├── build-content.mjs       ← the content compiler (621 lines)
+│   ├── build-content.mjs       ← the content compiler (737 lines)
+│   ├── lesson-html.mjs         ← its pure text steps: Markdown, anchors, lesson links, reading time
 │   ├── widget-props.mjs        ← each widget's registered type and known props, read from src
 │   ├── check-glyphs.mjs        ← build gate: instrument text vs the pixel font stack
 │   ├── glyph-coverage.json     ← committed coverage table check-glyphs reads
@@ -134,10 +135,10 @@ electronics/
 │       ├── app.config.ts       ← providers
 │       ├── app.config.server.ts
 │       │
-│       ├── core/               ← services and pure logic (596 lines, plus a 269-line spec)
-│       ├── i18n/ui.ts          ← every UI string, both languages (642 lines; 572 before 01-01)
-│       ├── lesson/             ← the Markdown → components renderer (354 lines; 352 before 01-01)
-│       ├── pages/              ← the five routed views (1051 lines)
+│       ├── core/               ← services and pure logic (643 lines, plus a 279-line spec)
+│       ├── i18n/ui.ts          ← every UI string, both languages (684 lines)
+│       ├── lesson/             ← the Markdown → components renderer (727 lines, plus 308 lines of specs)
+│       ├── pages/              ← the five routed views (1128 lines)
 │       ├── schematic/          ← SVG symbol library (715 lines, plus an 883-line spec)
 │       ├── ui/                 ← panel, control, readout, curve, histogram primitives (1316 lines, plus 545 lines of specs)
 │       │   ├── curve.ts        ← app-curve: static XY plot (00-07), with curve.spec.ts
@@ -154,7 +155,7 @@ electronics/
 └── ARCHITECTURE.md             ← this file
 ```
 
-Roughly 9,800 lines of source, plus ~34,000 words of lesson prose so far
+Roughly 10,300 lines of source, plus ~32,500 words of lesson prose so far
 (8,500 and ~28,000 before 01-01).
 
 ---
@@ -236,22 +237,39 @@ tag:
 
 | Block | Rendered as |
 |---|---|
-| `html` | `<div class="prose" [innerHTML]>` — Angular sanitises it |
+| `html` | `<div class="prose" [innerHTML]>` — Angular sanitises it. A block that opens a section also carries its `heading`, rendered as a real `<h2 [id]>`, because the sanitiser strips `id` |
 | `callout` | A styled `<div role="note">` with a tone: note, warning, key, safety (not `<aside>`, which axe rejects inside `<main>`) |
 | `widget` | `WidgetHost`, which resolves and instantiates the component |
 
 After the body, a lesson with `references:` gets a "Sources and further
 reading" block ("Fuentes y lecturas recomendadas" in Spanish), built from the
 entries the compiler resolved out of `content/bibliography.yaml`. On ES pages an
-entry with a Spanish edition adds an "En español: …" line.
+entry with a Spanish edition adds an "En español: …" line. It is a native
+`<details>` with the heading and the count in its summary, closed by default;
+the list is in the static HTML, and following the heading's anchor opens it,
+Back and Forward included. Any other way into a lesson finds it closed.
+
+**On this page.** `LessonToc` lists the body's `##` headings (`Lesson.headings`)
+plus Sources. The page renders it twice and CSS shows one: from 1100 px a sticky
+rail beside the 780 px instrument column, which marks the current section with
+`aria-current`; below that a closed `<details>` under the header.
+
+**Anchors.** With `<base href="/">` a bare `href="#id"` leaves the page, so
+every in-page link, the skip link included, is a `routerLink` with a
+`fragment`, whose href carries the page's path and works without JavaScript.
+`--anchor-offset` in `styles.scss` keeps targets clear of the masthead: CSS uses
+it as `scroll-margin-top`, and `App` passes it to the `ViewportScroller`, which
+ignores scroll margins.
+
+**Links in prose** are plain HTML from the compiler. `LessonBody` handles clicks
+on links to the site's own pages and hands them to the router, leaving files,
+`download` links and modified or middle clicks to the browser.
 
 `WidgetHost` is the interesting one:
 
 ```ts
 void this.pendingTasks.run(async () => {
-  const component = await loader();
-  this.created = this.container.createComponent(component);
-  this.created.setInput('props', props);
+  this.create(await loadWidget(type), props);
 });
 ```
 
@@ -260,6 +278,11 @@ page before the dynamic import resolves and the instrument is simply **missing
 from the static HTML** — it only appears after hydration, which means search
 engines and no-JS readers never see it. Registering the load as a pending task
 makes the prerenderer wait.
+
+In the browser the lesson's resolver loads its instruments alongside its text,
+and `WidgetHost` creates one that is already loaded at once. The page then has
+its full height when the router restores a scroll position on Back, or looks for
+an anchor; an instrument arriving a frame later would push the text away.
 
 The widget registry is a plain map of `type → () => import(...)`, so a lesson
 downloads only the instruments it references. Each instrument is its own lazy
@@ -274,7 +297,9 @@ keeps the Markdown authorable.
 Three shared primitives under `ui/` mean a new instrument is mostly arithmetic:
 
 - **`Panel`** — the frame. Content-projects into four slots: `panelFigure`,
-  `panelControls`, `panelReadouts`, and an optional `panelAction`. Its
+  `panelReadouts`, `panelControls`, and an optional `panelAction`. That is also
+  the stacking order when narrow, so a phone shows the readings while the reader
+  drags. Its
   `heading` (the nameplate) takes a string or runs of text, any of them
   accented, plus an optional `headingLabel` for the spoken form and an optional
   `headingAlt` that reserves room for the other form, so the nameplate never
@@ -373,8 +398,8 @@ potentiometer (both kinds).
 > input and the build fails with a misleading *"Can't bind to 'x' since it isn't
 > a known property of `:svg:g`"*. This cost a build cycle to find.
 
-What components buy over images: the prose can highlight the part it is
-discussing while the rest dims; current animates along wires via a moving
+What components buy over images: a drawing can highlight one part (`highlight`)
+or dim the rest (`dim`); current animates along wires via a moving
 `stroke-dasharray` at a speed proportional to the actual current; values update
 live; and everything inherits `currentColor`, so one drawing works in both
 themes with nothing exported twice.
@@ -406,9 +431,9 @@ not injected after hydration.
 
 | | Raw | Gzipped |
 |---|---|---|
-| `main.js` | 328 kB | **92 kB** |
-| `styles.css` | 10.1 kB | 2.5 kB |
-| Per-lesson chunk | 7.8–33.4 kB | 2.7–10.2 kB |
+| `main.js` | 335 kB | **93 kB** |
+| `styles.css` | 10.4 kB | 2.6 kB |
+| Per-lesson chunk | 8.6–35.0 kB | 2.8–10.4 kB |
 | Per-instrument chunk | 5.6–22.8 kB | 2.0–6.7 kB |
 
 Gzipped figures are the build's "estimated transfer size" (2026-10-02, from
@@ -422,7 +447,9 @@ the per-lesson row again on 2026-10-28, with 00-06; `power-dissipation` is
 22.8 / 6.7 kB; on 2026-11-04, with 01-01, its lesson chunks are
 24.1 / 7.9 kB (EN) and 27.7 / 9.0 kB (ES) and `tolerance-spread`, which
 bundles `app-histogram`, is 15.5 / 5.3 kB, all inside the ranges above; the
-`main.js` row was re-measured the same day).
+`main.js` row was re-measured the same day). The table was measured again on
+2026-12-29, after headings, lesson links and "On this page"; the figures in
+this paragraph are history.
 
 The initial bundle is Angular itself. Lessons and instruments are code-split and
 fetched on demand.
@@ -436,8 +463,9 @@ production and does nothing but serve files.
 
 ### 5.1 The content compiler — `tools/build-content.mjs`
 
-A 621-line Node script, the only genuinely custom "backend" in the project. It
-runs before every build.
+A 737-line Node script, the only genuinely custom "backend" in the project. It
+runs before every build. Its pure text steps live in `tools/lesson-html.mjs`,
+which the unit tests import.
 
 **Input:** `content/{lang}/{moduleId}/{lessonId}.md`
 
@@ -454,6 +482,22 @@ runs before every build.
    non-numeric value for a numeric prop, or a duplicate or unparsable
    attribute fails the build, as does a malformed `::widget` line outside a
    fence (`<file>:<line>: malformed ::widget directive`) or inside a callout.
+   Along the way it:
+   - marks a paragraph that is exactly one code span as `<p class="formula">`.
+     CSS styles only that class; `:only-child` cannot do the job, because it
+     ignores text and so matches any sentence with one inline code;
+   - cuts the prose at `##` headings and gives each a unique id made from its
+     text (`¿Cuánta potencia puede dar?` → `cuanta-potencia-puede-dar`);
+   - links "lesson 00-03" / "lección 00-03" to that lesson in the same
+     language, with its title in `title`, when it is published. Only the first
+     mention in each `##` section is linked, and never a lesson's own number.
+     Code, headings and existing links are left alone. A reference without its
+     module ("lesson 03") fails the build with its file and line;
+   - gives `[text](#heading)` the page's own path, and fails if the page has no
+     such heading.
+   It also numbers each lesson (`00-03`, module then file name) and computes its
+   `minutes`: EN words / 180 + 2 per instrument, for both languages. A
+   `minutes:` in front matter fails the build.
 4. **Cross-checks the languages.** If `en` and `es` disagree about which modules
    or lessons exist, the build fails. A half-translated lesson cannot ship, and
    the language switcher can never point at a page that does not exist.
@@ -604,8 +648,12 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   Kirchhoff, meter loading, power dissipation, Thévenin, tolerance spread),
   `ui/curve.spec.ts` and `ui/histogram.spec.ts` (the `app-curve` and
   `app-histogram` plots) and `schematic/schematic.spec.ts` (the meter,
-  battery, box, inductor and potentiometer symbols), 294
-  tests (198 before 01-01). `pnpm test:ci` runs them once and needs no `pnpm content` first.
+  battery, box, inductor and potentiometer symbols), and
+  `lesson/lesson-body.spec.ts` (which prose links the router takes),
+  `lesson/lesson-sources.spec.ts` (when the sources list is open) and
+  `lesson/lesson-html.spec.ts` (the compiler's text steps, plus a check that
+  `styles.scss` displays no code as a block except a marked formula), 360
+  tests. `pnpm test:ci` runs them once and needs no `pnpm content` first.
 - **Contrast**: `tools/contrast-table.mjs` reads both palettes (and the
   `prefers-contrast: more` overrides) from `_pixel.scss`, computes WCAG 2.x
   ratios for a fixed pair list and regenerates the table in
@@ -629,13 +677,15 @@ and the Chromium download is cached per Playwright version.
 Two extension points, both deliberately narrow.
 
 **A lesson** is two Markdown files — one per language, same directory, same
-filename — with `slug`, `title`, `summary` and `minutes` in the front matter,
+filename — with `slug`, `title` and `summary` in the front matter,
 plus `references:` ids from `content/bibliography.yaml` (the same ids in both
 languages). Run `pnpm content`. Routing, navigation, prev/next, sitemap and
 prerendering all follow from that. See `README.md`.
 
 **An instrument** is a standalone component taking `props`, registered in
-`lesson/widget-registry.ts` as a dynamic import. Reuse `Panel`, `Control` and
+`lesson/widget-registry.ts` as a dynamic import and named for readers in both
+languages under `instruments` in `i18n/ui.ts` (a missing name is a type error).
+Reuse `Panel`, `Control` and
 `Readout`, draw with the `schematic/` symbols, and format numbers through
 `core/format.ts`. Read each directive attribute as `this.props()['key']` and
 wrap numeric ones in `parseValue`: that is how the build learns which props a

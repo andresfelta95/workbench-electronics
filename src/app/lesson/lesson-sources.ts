@@ -1,4 +1,16 @@
-import { Component, computed, inject, input } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, NavigationSkipped, Router } from '@angular/router';
 import { I18n } from '../core/i18n';
 import type { BibEntry, LessonReference } from '../core/content.types';
 
@@ -84,13 +96,28 @@ export class Citation {
   });
 }
 
-/** "Sources and further reading": the lesson's references, after the body. */
+/** What decides whether the list is open. */
+interface Source {
+  references: LessonReference[];
+  followed: boolean;
+}
+
+/**
+ * "Sources and further reading": the lesson's references, after the body.
+ * Closed until asked for, because a well-sourced lesson has a screenful of
+ * them. The list is still in the static HTML, and following the heading's
+ * anchor opens it.
+ */
 @Component({
   selector: 'app-lesson-sources',
   imports: [Citation],
   template: `
-    <section class="prose sources" aria-labelledby="lesson-sources-heading">
-      <h2 id="lesson-sources-heading">{{ t().lesson.sources }}</h2>
+    <details #box class="prose sources" [open]="open()" (toggle)="open.set(box.open)">
+      <summary>
+        <h2 #heading tabindex="-1" [id]="t().lesson.sourcesId">
+          {{ t().lesson.sources }} <span class="sources__count">({{ references().length }})</span>
+        </h2>
+      </summary>
       <ol class="sources__list">
         @for (ref of references(); track ref.id) {
           <li>
@@ -104,14 +131,60 @@ export class Citation {
           </li>
         }
       </ol>
-    </section>
+    </details>
   `,
   styles: `
     :host {
       display: block;
     }
 
+    /* The heading's rule and space move to the summary, so the whole row is
+       the target; the +/- takes the place of the native triangle. */
+    summary {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5em;
+      margin-top: 1.2em;
+      padding: 0.9em 0;
+      border-top: 1px solid var(--rule);
+      cursor: pointer;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::before {
+      content: '+' / '';
+      flex: none;
+      width: 0.7em;
+      font-family: var(--mono);
+      font-size: var(--step-2);
+      line-height: 1;
+      color: var(--copper);
+    }
+
+    details[open] > summary::before {
+      content: '−' / '';
+    }
+
+    summary h2 {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    summary:hover h2 {
+      color: var(--copper);
+    }
+
+    .sources__count {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
     .sources__list {
+      margin-top: 0.4em;
       overflow-wrap: break-word;
     }
 
@@ -128,4 +201,42 @@ export class Citation {
 export class LessonSources {
   readonly references = input.required<LessonReference[]>();
   protected readonly t = inject(I18n).t;
+
+  private readonly router = inject(Router);
+
+  /** Whether the last navigation went to this heading's anchor. A new object
+   *  per navigation, so following the same link twice counts twice. */
+  private readonly followed = signal({ sources: this.isSources(this.router.url) });
+
+  /**
+   * On a new lesson the URL decides. On the same one, following the anchor
+   * opens the list and nothing but the reader closes it. The two inputs arrive
+   * in either order: the router ends a navigation before the page hands down
+   * the new lesson's references, so neither may overwrite the other.
+   */
+  protected readonly open = linkedSignal<Source, boolean>({
+    source: () => ({ references: this.references(), followed: this.followed().sources }),
+    computation: ({ references, followed }, previous) =>
+      followed || (previous?.source.references === references && previous.value),
+  });
+
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+
+  constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      // Skipped: the link was followed again while the URL already had it.
+      if (event instanceof NavigationEnd || event instanceof NavigationSkipped) {
+        this.followed.set({ sources: this.isSources(event.url) });
+      }
+    });
+    // On a page opened at this anchor the browser has already scrolled, but
+    // the closed list may have left too little page below to get there.
+    afterNextRender(() => {
+      if (this.open()) this.heading().nativeElement.scrollIntoView();
+    });
+  }
+
+  private isSources(url: string): boolean {
+    return this.router.parseUrl(url).fragment === this.t().lesson.sourcesId;
+  }
 }

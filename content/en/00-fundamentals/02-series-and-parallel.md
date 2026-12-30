@@ -2,7 +2,6 @@
 slug: series-and-parallel
 title: Series and Parallel
 summary: Two rules that turn any group of resistors into one value, and why connecting something changes a circuit.
-minutes: 9
 references:
   - id: fluke-11x-manual
     note: "A typical multimeter has 10 MΩ: the Fluke 110 series measures DC volts with more than 10 MΩ of input impedance (Table 7)."

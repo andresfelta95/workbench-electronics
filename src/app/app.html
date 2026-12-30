@@ -1,4 +1,5 @@
-<a class="skip-link" href="#main">{{ t().nav.skipToContent }}</a>
+<!-- A routerLink, not href="#main": with <base href="/"> that would leave the page. -->
+<a class="skip-link" [routerLink]="[]" fragment="main">{{ t().nav.skipToContent }}</a>
 
 <header class="masthead">
   <div class="page masthead__inner">
@@ -18,8 +19,9 @@
 
     <nav class="masthead__nav" [attr.aria-label]="t().nav.menu">
       <a [routerLink]="['/', lang()]" fragment="path">{{ t().nav.curriculum }}</a>
-      <a class="lang" [routerLink]="switchTarget()" [attr.hreflang]="other()" [attr.lang]="other()">
-        {{ t().langSwitch.other }}
+      <a class="lang" [routerLink]="switchTarget()" [attr.hreflang]="other()" [attr.lang]="other()" [attr.aria-label]="t().langSwitch.other">
+        <span class="lang__name">{{ t().langSwitch.other }}</span>
+        <span class="lang__code" aria-hidden="true">{{ other() }}</span>
       </a>
       <button type="button" class="theme" (click)="theme.toggle()" [attr.aria-label]="t().theme.toggle">
         @if (theme.resolved() === 'dark') {

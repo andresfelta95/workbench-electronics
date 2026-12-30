@@ -1,3 +1,5 @@
+import type { WidgetType } from '../lesson/widget-registry';
+
 export type Lang = 'en' | 'es';
 
 export const LANGS: readonly Lang[] = ['en', 'es'] as const;
@@ -6,16 +8,18 @@ export function isLang(value: unknown): value is Lang {
   return value === 'en' || value === 'es';
 }
 
-/** A block of rendered prose. */
+/** A block of rendered prose. A block that opens a section carries its heading
+ *  separately, so the template can give it an id (innerHTML drops ids). */
 export interface HtmlBlock {
   kind: 'html';
+  heading?: { id: string; html: string };
   html: string;
 }
 
 /** An interactive instrument, resolved through the widget registry. */
 export interface WidgetBlock {
   kind: 'widget';
-  type: string;
+  type: WidgetType;
   props: Record<string, string>;
 }
 
@@ -64,14 +68,24 @@ export interface LessonReference extends BibEntry {
   es?: BibEntry;
 }
 
+/** A section heading, for "On this page". `id` is its anchor. */
+export interface LessonHeading {
+  id: string;
+  text: string;
+}
+
 /** Lesson metadata as it appears in the in-bundle curriculum index. */
 export interface LessonMeta {
   id: string;
+  /** The number the prose and the UI use: module, then lesson, "00-03". */
+  number: string;
   slug: string;
   title: string;
   summary: string;
+  /** Computed at build from the EN text and the instruments. */
   minutes: number;
-  widgets: string[];
+  /** Instrument types on the page, without repeats. */
+  widgets: WidgetType[];
 }
 
 /** A full lesson, fetched on demand from public/content/. */
@@ -80,6 +94,8 @@ export interface Lesson extends LessonMeta {
   moduleId: string;
   moduleSlug: string;
   moduleTitle: string;
+  /** The body's `##` headings, in order; Sources is added by the page. */
+  headings: LessonHeading[];
   blocks: LessonBlock[];
   /** "Sources and further reading", in front-matter order; may be empty. */
   references: LessonReference[];

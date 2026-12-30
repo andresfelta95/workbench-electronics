@@ -2,7 +2,6 @@
 slug: ley-de-ohm
 title: La ley de Ohm
 summary: Cómo se relacionan la tensión, la corriente y la resistencia, y cómo comprobar que un resistor aguanta el calor.
-minutes: 10
 references:
   - id: usb-if-usb2
     note: "Un puerto USB da 5 V."

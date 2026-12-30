@@ -67,8 +67,9 @@ export function readRegistry() {
   let literal;
   walk(sf, (node) => {
     if (ts.isVariableDeclaration(node) && node.name.getText(sf) === 'WIDGETS') {
-      if (node.initializer && ts.isObjectLiteralExpression(node.initializer))
-        literal = node.initializer;
+      let value = node.initializer;
+      if (value && ts.isSatisfiesExpression(value)) value = value.expression;
+      if (value && ts.isObjectLiteralExpression(value)) literal = value;
     }
   });
   if (!literal) throw new Error(`${REGISTRY_FILE}: no \`WIDGETS = { … }\` object literal found`);

@@ -2,7 +2,6 @@
 slug: multimetro
 title: Cómo usar un multímetro
 summary: Mide voltios, amperios y ohmios, y descubre cuánto cambia el propio medidor el circuito que mide.
-minutes: 14
 references:
   - id: fluke-abc-safety
     note: "Categorías de medición: CAT IV, CAT III, CAT II y la categoría que esta edición llama CAT 0, para equipos electrónicos y protegidos (tabla 1, p. 2). Si las puntas quedan en los bornes de corriente y se ponen sobre una fuente de tensión, hacen un cortocircuito, así que las entradas de corriente deben tener fusible (p. 5)."
@@ -18,7 +17,7 @@ references:
     note: "Volumen I (corriente continua). Gratis en línea, en inglés."
 ---
 
-Un divisor de tensión toma corriente de su pila todo el tiempo (lección 03).
+Un divisor de tensión toma corriente de su pila todo el tiempo (lección 00-03).
 Para que una pila de 9 V dure más, armas uno con dos resistores de 10 MΩ. Dos
 resistores iguales dan la mitad de la entrada, así que la salida debería ser
 4,5 V. Tocas el divisor con las puntas del multímetro y marca 3 V. ¿Está mal
@@ -30,7 +29,7 @@ propio medidor desvía la lectura.
 
 ## El multímetro y sus bornes
 
-Un **multímetro** (lección 02) reúne tres medidores en una caja. Como
+Un **multímetro** (lección 00-02) reúne tres medidores en una caja. Como
 **voltímetro** mide tensión, como **amperímetro** mide corriente y como
 **óhmetro** mide resistencia. El **selector**, una perilla que gira entre
 posiciones fijas, elige cuál de los tres es.
@@ -74,12 +73,12 @@ intentarlos.
 La tensión se mide entre los extremos de una pieza. Pon el cable rojo en el
 borne V/Ω y el negro en COM, y gira el selector a tensión continua. Toca un
 extremo de la pieza con la punta negra y el otro con la roja. Cada lectura es
-un paso de un lazo de la LVK de la lección 04.
+un paso de un lazo de la LVK de la lección 00-04.
 
-La resistencia de entrada del multímetro (lección 02) queda ahora en paralelo
+La resistencia de entrada del multímetro (lección 00-02) queda ahora en paralelo
 con la pieza. En el Fluke 87V es de 10 MΩ. O sea, el multímetro es una carga,
-como las cargas de la lección 03. La impedancia de salida de un divisor es R1
-en paralelo con R2, y la lectura sigue la fórmula de la lección 03 con el
+como las cargas de la lección 00-03. La impedancia de salida de un divisor es R1
+en paralelo con R2, y la lectura sigue la fórmula de la lección 00-03 con el
 multímetro como carga. El instrumento la escribe arriba:
 
 `Vread = Vtrue · Rin / (Zout + Rin)`
@@ -104,17 +103,17 @@ siendo 4,5 V, porque la proporción no cambió. La impedancia de salida ahora es
 de 5 MΩ, del mismo orden que los 10 MΩ del multímetro. R2 en paralelo con esos
 10 MΩ da 5 MΩ, así que la lectura es `9 V · 5 MΩ / (10 MΩ + 5 MΩ) = 3 V`.
 «Error» marca un 33,33 % por debajo. Esta es la pregunta del principio. Es la
-misma caída de 4,5 V a 3 V que provocó una carga de 10 kΩ en la lección 03,
+misma caída de 4,5 V a 3 V que provocó una carga de 10 kΩ en la lección 00-03,
 con resistores mil veces más grandes. Ahora la carga son los 10 MΩ del
 multímetro.
 
-La solución es la de la lección 03: resistores más pequeños con la misma
+La solución es la de la lección 00-03: resistores más pequeños con la misma
 proporción. La pareja de 10 kΩ da los mismos 4,5 V y mide con un error del
 0,05 %. El precio es más corriente de la pila.
 
 **Dos resistores de 1 MΩ.** Escribe `1M` en R1 y en R2. La impedancia de
 salida es de 500 kΩ y la lectura es de 4,29 V, un 4,76 % por debajo. La
-lección 02 decía que un multímetro de 10 MΩ cambia un resistor de 1 MΩ en un
+lección 00-02 decía que un multímetro de 10 MΩ cambia un resistor de 1 MΩ en un
 9 %. Eso era una resistencia: 1 MΩ en paralelo con 10 MΩ da 909 kΩ, un
 9,09 % menos. Aquí R2 también baja a 909 kΩ, pero la tensión cambia más o
 menos la mitad. El multímetro no ve solo a R2. Ve a R1 y R2 en paralelo,
@@ -131,10 +130,10 @@ error en salidas de hasta unos 100 kΩ.
 ## Medir corriente: en serie
 
 La corriente pasa a través de una rama. Para medirla, abres el circuito en un
-punto y pones el multímetro en el hueco, en serie. Por la LCK (lección 04),
+punto y pones el multímetro en el hueco, en serie. Por la LCK (lección 00-04),
 toda la corriente de la rama pasa entonces por el multímetro.
 
-Por dentro, un amperímetro funciona como el medidor USB de la lección 01. La
+Por dentro, un amperímetro funciona como el medidor USB de la lección 00-01. La
 corriente pasa por un shunt, un resistor diminuto, y el multímetro mide la
 tensión sobre él. Esa tensión es la **caída de tensión del amperímetro** (en
 inglés, «burden voltage»): la pequeña tensión que el amperímetro le quita al
@@ -153,7 +152,7 @@ multímetro como única resistencia del lazo, da un límite superior. Una pila d
 9 V sobre los 1,8 Ω del borne mA empujaría hasta `9 V / 1,8 Ω = 5 A`, más de
 once veces el fusible de 440 mA. Sobre los 0,03 Ω del borne A serían
 `9 V / 0,03 Ω = 300 A`. La corriente real es menor, porque la resistencia
-propia de la pila (lección 07) y los cables la limitan. Aun así son amperios:
+propia de la pila (lección 00-07) y los cables la limitan. Aun así son amperios:
 en el mejor caso se quema el fusible, y en el peor se daña el multímetro o se
 queman los cables. Mide la corriente solo en serie, con el circuito abierto.
 Vuelve a poner el cable rojo en el borne V/Ω apenas termines.
@@ -192,7 +191,7 @@ de 1 kΩ, 1,8 Ω casi no influye.
 
 **Una carga de 22 Ω a 1,5 V.** Escribe `1,5` en «Fuente» y `22` en «Carga».
 Toma la fuente como una fuente de laboratorio puesta en 1,5 V: una pila AA real
-tiene su propia resistencia, que trata la lección 07. Sin el multímetro
+tiene su propia resistencia, que trata la lección 00-07. Sin el multímetro
 circulan `1,5 V / 22 Ω = 68,2 mA`. Con él, `1,5 V / 23,8 Ω = 63 mA`, un 7,56 %
 por debajo. La caída de tensión del amperímetro es de 113 mV, sacados de solo
 1,5 V. Con tensiones bajas y resistencias bajas es donde más se nota la caída
@@ -222,7 +221,7 @@ una millonésima, así que 350 µA son 0,35 mA.
 Primero apaga el circuito. La tensión propia del circuito se sumaría a la del
 multímetro y daría una lectura equivocada. Después saca un extremo de la pieza
 del circuito. Cualquier otro camino entre sus dos extremos queda en paralelo
-con ella (lección 02), y el multímetro mide todo el grupo.
+con ella (lección 00-02), y el multímetro mide todo el grupo.
 
 Un uso real: comprobar que un resistor de tu kit tiene el valor que dicen sus
 rayas de colores. Rara vez marcará justo el valor impreso; el módulo 01 explica
@@ -235,6 +234,6 @@ cuando lo presionas.
 
 :::note Lo que viene ahora
 La próxima lección usa estas lecturas de tensión y corriente para calcular la
-potencia, `P = V · I`, y el calor que produce. La lección 07 mide una pila con
+potencia, `P = V · I`, y el calor que produce. La lección 00-07 mide una pila con
 carga y sin carga, con este mismo multímetro.
 :::

@@ -181,6 +181,15 @@ world, in the prose near where the concept is introduced.
   read a 12 V battery, but its input only takes 0 to 5 V." Then the idea that
   solves it. Then the formula.
 - **One takeaway per lesson.** It should fit in one sentence (ROADMAP §3).
+- **Reach the first instrument early.** It appears within about 450 words.
+  Before it, write only what the reader needs to use it; reference material
+  (codes, lists of values, makers' limits) comes after.
+- **Keep the body to about 2,200 words at most** in each language, as the
+  build counts them (`countWords`, `tools/lesson-html.mjs`). Beyond that, cut
+  digressions or split the lesson.
+- **Number the steps of an instrument walkthrough.** When the reader changes
+  several settings, use a numbered list with one change and its result per
+  item: "Type `1k` in R2. Worst case reads ±9.5 %."
 - **Headings say what the section is about.** "Parallel: more than one path",
   not "Everything is in parallel with something".
 - **Keep the worked examples.** Show each step with units. Every number in the
@@ -191,6 +200,8 @@ world, in the prose near where the concept is introduced.
   the reader should keep; `:::note` is an aside or what comes next;
   `:::warning` is a non-safety pitfall; `:::safety` is a hazard (ROADMAP §3.1).
   A callout is not a place for a slogan.
+- **Write cross-references as "lesson 00-03" / "lección 00-03"**, always with
+  both numbers. The build turns them into links once that lesson is published.
 - **Close on the next step** in one or two sentences. No recap of the lesson.
 
 ## 6. Spanish (ES)
@@ -226,10 +237,11 @@ rules above apply in full: plain, short, every term defined on first use.
 
 ## 7. Course invariants (do not break)
 
-- **Front matter:** `slug`, `title`, `summary` required; `minutes` optional;
+- **Front matter:** `slug`, `title`, `summary` required;
   `references:` (ids from `content/bibliography.yaml`, or `{ id, note }`; at
   least two per lesson, same ids in EN and ES; see §4). `_module.md` has
-  `slug`, `title`, `summary`.
+  `slug`, `title`, `summary`. Do not write `minutes`: the build computes the
+  reading time (words / 180, plus 2 minutes per instrument).
 - **Published ids and slugs never change.** The file name is the id; only the
   slug is translated, and a published slug stays as it is.
 - **Widgets:** keep every `::widget{type="…" …}` line exactly as it is unless
@@ -255,6 +267,9 @@ Run every item for both languages.
       lesson, or defined where it first appears. New terms are added to
       `glossary.md` in EN and ES.
 - [ ] **Examples.** Each concept has at least one true, real-world example.
+- [ ] **Length.** The first instrument appears within about 450 words, the
+      body is at most about 2,200, and multi-step instrument walkthroughs are
+      numbered lists.
 - [ ] **Tells.** None of the ten tells in §2 remain without a reason. At most
       one em dash per paragraph. No bolded slogans.
 - [ ] **Numbers.** Arithmetic re-done by hand; prose matches the instrument to
@@ -262,8 +277,10 @@ Run every item for both languages.
       standard figure is cited in `references:` with a note, EN and ES cite
       the same ids, and any new source is in both `content/bibliography.yaml`
       and `docs/BIBLIOGRAPHY.md` (see §4); `pnpm content` passes.
-- [ ] **Invariants.** Front matter, widget lines, callout syntax and ids
-      unchanged; safety policy respected; EN and ES have the same structure.
+- [ ] **Invariants.** Front matter (no `minutes`), widget lines, callout
+      syntax and ids unchanged; cross-references written "lesson 00-03" /
+      "lección 00-03"; safety policy respected; EN and ES have the same
+      structure.
 
 ## Sources
 

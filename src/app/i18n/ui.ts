@@ -1,4 +1,6 @@
 import type { Lang } from '../core/content.types';
+import type { CountForms } from '../core/format';
+import type { WidgetType } from '../lesson/widget-registry';
 
 /** Every string in the chrome. Lesson prose lives in content/, not here. */
 export interface UiStrings {
@@ -7,7 +9,6 @@ export interface UiStrings {
   htmlTitleSuffix: string;
   nav: {
     curriculum: string;
-    about: string;
     skipToContent: string;
     menu: string;
   };
@@ -17,11 +18,17 @@ export interface UiStrings {
     lede: string;
     startCta: string;
     curriculumCta: string;
+    /** `{n}` is the number of published lessons in the whole course. */
+    status: CountForms;
+    /** Beside the working instrument in the hero. */
+    tryHeading: string;
+    tryBody: string;
     freeHeading: string;
     freeBody: string;
     pathHeading: string;
     pathLede: string;
-    lessonsReady: string;
+    /** `{n}` is the number of published lessons in one module. */
+    lessonsReady: CountForms;
     beingWritten: string;
     principleHeading: string;
     principles: { title: string; body: string }[];
@@ -33,16 +40,21 @@ export interface UiStrings {
     noLessonsBody: string;
     backToCurriculum: string;
   };
+  /** What readers call each instrument, keyed by its `::widget` type. */
+  instruments: Record<WidgetType, string>;
   lesson: {
+    /** Before the lesson's number: "Lesson 00-03". */
+    label: string;
     minutes: string;
     previous: string;
     next: string;
-    inModule: string;
-    backToModule: string;
     onThisPage: string;
     interactive: string;
     /** Heading of the per-lesson bibliography block. */
     sources: string;
+    /** That heading's anchor. The build keeps it free of other headings
+     *  (RESERVED_IDS in tools/lesson-html.mjs). */
+    sourcesId: string;
     /** Prefix for an entry's Spanish-language edition (shown on ES pages). */
     inSpanish: string;
   };
@@ -193,49 +205,54 @@ export interface UiStrings {
     /** Announced (aria-live) only when New batch is pressed. */
     newBatchSpoken: string;
   };
-  theme: { toggle: string; light: string; dark: string };
-  langSwitch: { label: string; other: string };
+  theme: { toggle: string };
+  langSwitch: { other: string };
   notFound: { heading: string; body: string; cta: string };
   footer: { built: string; source: string; license: string; free: string };
 }
 
 const en: UiStrings = {
   siteName: 'Workbench',
-  tagline: 'Interactive electronics, from Ohm’s law to the gerbers',
+  tagline: 'Interactive electronics, from Ohm’s law to your own circuit board',
   htmlTitleSuffix: 'Workbench',
   nav: {
     curriculum: 'Curriculum',
-    about: 'About',
     skipToContent: 'Skip to content',
     menu: 'Menu',
   },
   home: {
     eyebrow: 'Interactive electronics course',
-    heading: 'Every idea comes with a control you can move.',
-    lede: 'A full course in electronics — from what voltage actually is, through op-amps and motor drivers, to a board you can send to a fab. Nothing is explained in words alone: each concept ships with an instrument you drag, and a consequence you see or hear at the same instant.',
+    heading: 'Change a circuit and see what happens.',
+    lede: 'An electronics course for beginners. It starts with what voltage is, and the plan ends with a circuit board you design yourself. Most lessons have a working instrument: you change a value, and the circuit responds.',
     startCta: 'Start with Ohm’s law',
     curriculumCta: 'See the whole path',
-    freeHeading: 'All of it, free, forever.',
-    freeBody:
-      'Most sites teach you the basics and put the part you actually needed behind a paywall. There is no paid tier here and there is not going to be one. The PCB module — trace width, return paths, impedance, the files a fab needs — is the hardest thing to find written well, and it is on the same open page as the first lesson.',
+    status: {
+      one: '{n} lesson is ready. More are being written.',
+      other: '{n} lessons are ready. More are being written.',
+    },
+    tryHeading: 'Try one now',
+    tryBody:
+      'A 9 V supply pushes current through one resistor, R. Move the resistance down and watch the current go up. The first lesson explains why.',
+    freeHeading: 'All of it is free',
+    freeBody: 'There is no paid tier and there never will be. You do not need an account.',
     pathHeading: 'The path',
     pathLede:
-      'Twelve modules in a strict order: each one uses what the last one built. The numbering is dependency, not decoration.',
-    lessonsReady: 'lessons ready',
+      'Twelve modules, in order. Each one uses what the earlier ones taught, so start at 00 if you are new.',
+    lessonsReady: { one: '{n} lesson ready', other: '{n} lessons ready' },
     beingWritten: 'being written',
-    principleHeading: 'How this is built',
+    principleHeading: 'What you will find in a lesson',
     principles: [
       {
-        title: 'Instruments, not illustrations',
-        body: 'An oscilloscope, a Bode plot, a logic analyser, a trace-width calculator. Real tools you operate, drawn live from the numbers you set — not screenshots of somebody else’s bench.',
+        title: 'Instruments you operate',
+        body: 'The lessons that are ready let you load a voltage divider, put a multimeter into a circuit, heat up a resistor and draw current from a battery. Move a slider or type a value, and the readings follow.',
       },
       {
-        title: 'Schematics you can interrogate',
-        body: 'Every circuit is drawn as vector symbols, not a flat image. The text highlights the part it is talking about, current animates along the wires, and the values update as you change them.',
+        title: 'Circuits drawn live',
+        body: 'Each instrument draws its circuit with the values you set. In most of them, moving dashes show where current flows, and they speed up when there is more of it.',
       },
       {
-        title: 'Written for someone who can already code',
-        body: 'You are not afraid of a formula or a slider, so the pace assumes that. What it does not assume is that you know what a return path is, or why your divider sags.',
+        title: 'Written for beginners',
+        body: 'You do not need to know any electronics words: each one is explained where it first appears. To try things at your own table, get a breadboard (a board you push parts into, with no soldering) and a cheap multimeter.',
       },
     ],
   },
@@ -244,18 +261,28 @@ const en: UiStrings = {
     lessons: 'Lessons',
     noLessonsYet: 'Being written',
     noLessonsBody:
-      'This module is planned and scoped but its lessons are not published yet. The modules ahead of it are, and they come first for a reason.',
+      'This module is planned, but none of its lessons is ready yet. The list of all modules shows which ones you can read now.',
     backToCurriculum: 'All modules',
   },
+  instruments: {
+    'ohm-law': 'Ohm’s law',
+    'resistor-network': 'Series and parallel',
+    divider: 'Voltage divider',
+    kirchhoff: 'Kirchhoff’s laws',
+    'meter-loading': 'Meter loading',
+    'power-dissipation': 'Resistor power and heat',
+    thevenin: 'Real source and load',
+    'tolerance-spread': 'Tolerance spread',
+  },
   lesson: {
+    label: 'Lesson',
     minutes: 'min',
     previous: 'Previous',
     next: 'Next',
-    inModule: 'in',
-    backToModule: 'Back to module',
     onThisPage: 'On this page',
     interactive: 'Interactive',
     sources: 'Sources and further reading',
+    sourcesId: 'sources',
     inSpanish: 'In Spanish:',
   },
   callout: {
@@ -401,8 +428,8 @@ const en: UiStrings = {
     shapeFlatSpoken: 'flat',
     newBatchSpoken: 'Batch {k}: 95% of builds within {rel95}, furthest {farRel} off.',
   },
-  theme: { toggle: 'Switch theme', light: 'Light', dark: 'Dark' },
-  langSwitch: { label: 'Language', other: 'Español' },
+  theme: { toggle: 'Switch theme' },
+  langSwitch: { other: 'Español' },
   notFound: {
     heading: 'Open circuit',
     body: 'There is no page at this address. The connection goes nowhere.',
@@ -418,41 +445,46 @@ const en: UiStrings = {
 
 const es: UiStrings = {
   siteName: 'Banco de Trabajo',
-  tagline: 'Electrónica interactiva, de la ley de Ohm a los gerbers',
+  tagline: 'Electrónica interactiva, de la ley de Ohm a tu propia placa',
   htmlTitleSuffix: 'Banco de Trabajo',
   nav: {
     curriculum: 'Temario',
-    about: 'Acerca de',
     skipToContent: 'Ir al contenido',
     menu: 'Menú',
   },
   home: {
     eyebrow: 'Curso interactivo de electrónica',
-    heading: 'Cada idea trae un control que puedes mover.',
-    lede: 'Un curso completo de electrónica: desde qué es realmente la tensión, pasando por amplificadores operacionales y controladores de motores, hasta una placa que puedes mandar a fabricar. Nada se explica solo con palabras: cada concepto lleva un instrumento que arrastras y una consecuencia que ves u oyes en el mismo instante.',
+    heading: 'Cambia un circuito y mira qué pasa.',
+    lede: 'Un curso de electrónica para principiantes. Empieza por qué es la tensión, y el plan termina con una placa de circuito que diseñas tú. Casi todas las lecciones traen un instrumento que funciona: cambias un valor y el circuito responde.',
     startCta: 'Empezar por la ley de Ohm',
     curriculumCta: 'Ver la ruta completa',
-    freeHeading: 'Todo, gratis, siempre.',
-    freeBody:
-      'Casi todos los sitios te enseñan lo básico y dejan detrás de un muro de pago justo la parte que necesitabas. Aquí no hay plan de pago y no lo va a haber. El módulo de PCB —ancho de pista, caminos de retorno, impedancia, los archivos que pide un fabricante— es lo más difícil de encontrar bien escrito, y está en la misma página abierta que la primera lección.',
+    status: {
+      one: 'Hay {n} lección lista. Se están escribiendo más.',
+      other: 'Hay {n} lecciones listas. Se están escribiendo más.',
+    },
+    tryHeading: 'Prueba uno ahora',
+    tryBody:
+      'Una fuente de 9 V hace pasar corriente por un resistor, R. Baja la resistencia y mira cómo sube la corriente. La primera lección explica por qué.',
+    freeHeading: 'Todo es gratis',
+    freeBody: 'No hay plan de pago y no lo va a haber. Tampoco necesitas una cuenta.',
     pathHeading: 'La ruta',
     pathLede:
-      'Doce módulos en orden estricto: cada uno usa lo que construyó el anterior. La numeración es dependencia, no decoración.',
-    lessonsReady: 'lecciones listas',
+      'Doce módulos, en orden. Cada uno usa lo que enseñaron los anteriores, así que empieza por el 00 si es tu primera vez.',
+    lessonsReady: { one: '{n} lección lista', other: '{n} lecciones listas' },
     beingWritten: 'en preparación',
-    principleHeading: 'Cómo está hecho',
+    principleHeading: 'Qué vas a encontrar en una lección',
     principles: [
       {
-        title: 'Instrumentos, no ilustraciones',
-        body: 'Un osciloscopio, un diagrama de Bode, un analizador lógico, una calculadora de ancho de pista. Herramientas de verdad que manejas, dibujadas en vivo a partir de los valores que pones, no capturas del banco de otro.',
+        title: 'Instrumentos que manejas',
+        body: 'En las lecciones que ya están listas conectas una carga a un divisor de tensión, pones un multímetro en un circuito, calientas un resistor y le sacas corriente a una pila. Mueve un control o escribe un valor, y las lecturas cambian.',
       },
       {
-        title: 'Esquemas que puedes explorar',
-        body: 'Cada circuito se dibuja con símbolos vectoriales, no como una imagen plana. El texto resalta la pieza de la que habla, una animación muestra la corriente recorriendo los cables y los valores se actualizan mientras los cambias.',
+        title: 'Circuitos dibujados en vivo',
+        body: 'Cada instrumento dibuja su circuito con los valores que pones. En casi todos, unas rayas en movimiento muestran por dónde circula la corriente, y van más rápido cuando hay más.',
       },
       {
-        title: 'Escrito para quien ya sabe programar',
-        body: 'No te asusta una fórmula ni un control deslizante, así que el ritmo lo da por hecho. Lo que no da por hecho es que sepas qué es un camino de retorno, ni por qué baja la salida de tu divisor.',
+        title: 'Escrito para principiantes',
+        body: 'No necesitas saber ninguna palabra de electrónica: cada una se explica donde aparece por primera vez. Para probar cosas en tu propia mesa, consigue una protoboard (una placa donde insertas las piezas, sin soldar) y un multímetro barato.',
       },
     ],
   },
@@ -461,18 +493,28 @@ const es: UiStrings = {
     lessons: 'Lecciones',
     noLessonsYet: 'En preparación',
     noLessonsBody:
-      'Este módulo está planificado y acotado, pero sus lecciones todavía no están publicadas. Las de los módulos anteriores sí, y van primero por algo.',
+      'Este módulo está planificado, pero todavía no tiene ninguna lección lista. La lista de todos los módulos muestra cuáles puedes leer ya.',
     backToCurriculum: 'Todos los módulos',
   },
+  instruments: {
+    'ohm-law': 'Ley de Ohm',
+    'resistor-network': 'Serie y paralelo',
+    divider: 'Divisor de tensión',
+    kirchhoff: 'Leyes de Kirchhoff',
+    'meter-loading': 'Efecto de carga del multímetro',
+    'power-dissipation': 'Potencia y calor en un resistor',
+    thevenin: 'Fuente real y carga',
+    'tolerance-spread': 'Dispersión por tolerancia',
+  },
   lesson: {
+    label: 'Lección',
     minutes: 'min',
     previous: 'Anterior',
     next: 'Siguiente',
-    inModule: 'en',
-    backToModule: 'Volver al módulo',
     onThisPage: 'En esta página',
     interactive: 'Interactivo',
     sources: 'Fuentes y lecturas recomendadas',
+    sourcesId: 'fuentes',
     inSpanish: 'En español:',
   },
   callout: {
@@ -624,8 +666,8 @@ const es: UiStrings = {
     newBatchSpoken:
       'Lote {k}: el 95 % de los montajes, dentro de {rel95}; el más alejado, a {farRel}.',
   },
-  theme: { toggle: 'Cambiar tema', light: 'Claro', dark: 'Oscuro' },
-  langSwitch: { label: 'Idioma', other: 'English' },
+  theme: { toggle: 'Cambiar tema' },
+  langSwitch: { other: 'English' },
   notFound: {
     heading: 'Circuito abierto',
     body: 'No hay ninguna página en esta dirección. La conexión no lleva a ninguna parte.',

@@ -6,22 +6,14 @@
 
 .hero {
   display: grid;
-  gap: clamp(28px, 5vw, 56px);
-  padding-block: clamp(40px, 8vw, 84px) clamp(32px, 5vw, 56px);
-  align-items: center;
-}
-
-@media (min-width: 900px) {
-  .hero {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  }
+  gap: clamp(28px, 4vw, 44px);
+  padding-block: clamp(32px, 5vw, 60px) clamp(32px, 5vw, 56px);
 }
 
 .hero__text {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 60ch;
 }
 
 h1 {
@@ -72,29 +64,67 @@ h1 {
   color: var(--bg);
 }
 
-.hero__figure {
-  margin: 0;
-  border: 1px solid var(--rule);
-  background: var(--surface);
-  padding: 20px;
-  color: var(--ink);
-}
-
-.hero__figure svg {
-  width: 100%;
-  height: auto;
-}
-
-.hero__labels text {
+.hero__status {
   font-family: var(--mono);
-  font-size: 11px;
-  fill: var(--ink);
+  font-size: 12.5px;
+  color: var(--signal);
 }
 
-.hero__accent text {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  fill: var(--copper);
+/* The instrument keeps the 780 px it has in a lesson, where its drawing and
+   controls sit side by side; the caption takes the column that leaves. */
+.hero__instrument {
+  display: grid;
+  gap: 16px 40px;
+  max-width: 780px;
+}
+
+.hero__instrument figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hero__instrument h2 {
+  font-size: var(--step-2);
+}
+
+.hero__instrument p {
+  color: var(--muted);
+  max-width: 54ch;
+}
+
+/* Room for the instrument while its chunk loads, when the reader comes here
+   from another page of the site. A prerendered page already contains it. */
+.hero__panel {
+  min-height: 785px;
+}
+
+@media (min-width: 760px) {
+  .hero__panel {
+    min-height: 466px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .hero__panel {
+    min-height: 543px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .hero__instrument {
+    grid-template-columns: minmax(0, 780px) minmax(0, 1fr);
+    max-width: none;
+  }
+
+  .hero__instrument figcaption {
+    grid-column: 2;
+  }
+
+  .hero__panel {
+    grid-column: 1;
+    grid-row: 1;
+  }
 }
 
 /* Free banner ------------------------------------------------------------ */
@@ -167,7 +197,6 @@ h1 {
 .path,
 .principles {
   padding-block: clamp(28px, 5vw, 52px);
-  scroll-margin-top: 80px;
 }
 
 .modules {

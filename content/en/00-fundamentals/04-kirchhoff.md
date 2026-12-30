@@ -2,7 +2,6 @@
 slug: kirchhoff
 title: Kirchhoff's Laws
 summary: "At every node, current in equals current out, and around every loop the voltages add up to zero: two rules that solve circuits series and parallel cannot."
-minutes: 11
 references:
   - id: usb-if-usb2
     note: "A USB port gives 5 V. In a bus-powered hub, the current in the cable from the computer feeds the hub and its ports (section 7.2.1)."
@@ -26,14 +25,14 @@ to make electricity. Both feed the lights, the radio and everything else on the
 car's 12 V system. Is the battery helping to run the lights, or is the
 alternator charging the battery? That depends on the two voltages.
 
-The series and parallel rules from lesson 02 cannot answer this. With a source
+The series and parallel rules from lesson 00-02 cannot answer this. With a source
 in each of two paths, no resistor is purely in series or purely in parallel
 with another. Kirchhoff's laws can, and they work for any circuit of sources
 and resistors.
 
 ## Nodes, branches and loops
 
-A **node** is a point where two or more parts connect (lesson 02). All the wire
+A **node** is a point where two or more parts connect (lesson 00-02). All the wire
 joining them counts as one node, and some books call it a **junction**. In the
 instrument below, node A is where R1, R2 and R3 meet. Ground is a node too.
 
@@ -86,7 +85,7 @@ gets a sign as you walk past it:
   drop: −I × R.
 - **Through a resistor against its current**, you gain it: +I × R.
 
-Lesson 01's LED circuit is a single loop. The USB port gives a 5 V rise, the
+Lesson 00-01's LED circuit is a single loop. The USB port gives a 5 V rise, the
 LED takes about 2.0 V and the resistor takes 3.0 V: `5 V − 2.0 V − 3.0 V = 0`.
 
 :::key
@@ -159,14 +158,14 @@ work out that value before you try it.
 
 If no current flows through R3, it has no voltage across it, so V_A equals V2.
 With R3 carrying nothing, V1, R1 and R2 are a plain voltage divider from lesson
-03: `V_A = 9 V × 1 kΩ / 2 kΩ = 4.5 V`. So V2 must be 4.5 V. Type 4.5 into the
+00-03: `V_A = 9 V × 1 kΩ / 2 kΩ = 4.5 V`. So V2 must be 4.5 V. Type 4.5 into the
 V2 box: I3 reads 0 A, "no current". Above 4.5 V, V2 helps to feed R2. Below it,
 V1 charges V2.
 
 ## You have used these laws already
 
-The series rule in lesson 02 is KCL: a node with only two parts on it has one
-current in and the same current out. The divider in lesson 03 used both laws:
+The series rule in lesson 00-02 is KCL: a node with only two parts on it has one
+current in and the same current out. The divider in lesson 00-03 used both laws:
 KCL gave one current through R₁ and R₂, and KVL gave
 `V_in = I × R₁ + I × R₂`.
 

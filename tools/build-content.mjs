@@ -26,9 +26,21 @@
  *   body markdown
  *   :::
  *
+ * Prose. A paragraph that is one code span and nothing else is a display
+ * formula (`<p class="formula">`). "lesson 00-03" ("lección 00-03") becomes a
+ * link to that lesson in the same language if it is published, at its first
+ * mention in each `##` section; without the module number ("lesson 03") it
+ * fails the build. Every `##`
+ * heading gets an id made from its text, for "On this page" and for deep links.
+ * See tools/lesson-html.mjs.
+ *
+ * A lesson's number, `00-03`, is its module's number and its file name's.
+ * Reading time is computed from the EN text and its instruments, and used for
+ * both languages; a `minutes:` in front matter fails the build.
+ *
  * Front matter. `_module.md`: slug, title, summary (all required); it never
- * takes `references:`. Each lesson: slug, title, summary (required), minutes
- * (optional, default 5) and `references:` (optional), a list of ids into the
+ * takes `references:`. Each lesson: slug, title, summary (required) and
+ * `references:` (optional), a list of ids into the
  * shared `content/bibliography.yaml`, each either a bare id or
  * `{ id, note }` where the note is in the lesson's language:
  *
@@ -53,7 +65,18 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
-import { marked } from 'marked';
+import {
+  bareLessonRefs,
+  countWords,
+  firstMentions,
+  headingIds,
+  linkLessons,
+  localAnchors,
+  readingMinutes,
+  renderMarkdown,
+  renderSections,
+  SOURCES_IDS,
+} from './lesson-html.mjs';
 import { REGISTRY_FILE, fenceStep, loadFormat, readWidgetSchema } from './widget-props.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -64,8 +87,6 @@ const LESSON_DIR = path.join(GEN_DIR, 'lessons');
 const LANGS = ['en', 'es'];
 const ORIGIN = 'https://electronics.paisbru.com';
 const CALLOUT_KINDS = new Set(['note', 'warning', 'key', 'safety']);
-
-marked.setOptions({ gfm: true, breaks: false });
 
 const WIDGET_RE = /^::widget\{(.*)\}\s*$/;
 const WIDGET_IN_CALLOUT =
@@ -117,9 +138,12 @@ function checkWidget(type, props, where) {
 }
 
 /** Split raw markdown into ordered blocks the Angular renderer can walk.
+ *  `lookup` finds a published lesson by number, for the lesson links;
  *  `lineOffset` is the number of front-matter lines, for error positions. */
-function toBlocks(markdown, ctx, lineOffset = 0) {
+function toBlocks(markdown, ctx, lookup, lineOffset = 0) {
   const blocks = [];
+  const uniqueId = headingIds();
+  let sectionLookup = firstMentions(lookup);
   const lines = markdown.split(/\r?\n/);
   let buffer = [];
   let fence = null;
@@ -127,7 +151,11 @@ function toBlocks(markdown, ctx, lineOffset = 0) {
   const flush = () => {
     const text = buffer.join('\n').trim();
     buffer = [];
-    if (text) blocks.push({ kind: 'html', html: marked.parse(text) });
+    if (!text) return;
+    for (const section of renderSections(text, uniqueId)) {
+      if (section.heading) sectionLookup = firstMentions(lookup);
+      blocks.push({ kind: 'html', ...section, html: linkLessons(section.html, sectionLookup) });
+    }
   };
 
   for (let i = 0; i < lines.length; i++) {
@@ -185,7 +213,7 @@ function toBlocks(markdown, ctx, lineOffset = 0) {
         kind: 'callout',
         tone: kind,
         title,
-        html: marked.parse(inner.join('\n').trim()),
+        html: linkLessons(renderMarkdown(inner.join('\n').trim()), sectionLookup),
       });
       continue;
     }
@@ -400,6 +428,15 @@ function resolveReferences(value, bib, lang, ctx) {
   });
 }
 
+/** The site writes a lesson's number as 00-03, and only that form can be linked. */
+function checkLessonRefs(source, ctx) {
+  const [bare] = bareLessonRefs(source);
+  if (!bare) return;
+  throw new Error(
+    `content/${ctx}:${bare.line}: "${bare.text}" names a lesson without its module; write it as 00-03`,
+  );
+}
+
 function requireField(data, field, ctx) {
   const value = data[field];
   if (value === undefined || value === null || value === '') {
@@ -408,13 +445,16 @@ function requireField(data, field, ctx) {
   return value;
 }
 
-async function readModule(lang, moduleId, bib) {
+/** Reads a module's metadata and its lessons' sources; nothing is rendered yet. */
+async function readModule(lang, moduleId) {
   const dir = path.join(CONTENT_DIR, lang, moduleId);
   const modulePath = path.join(dir, '_module.md');
   if (!existsSync(modulePath)) throw new Error(`${lang}/${moduleId}: no _module.md`);
 
-  const parsed = matter(await readFile(modulePath, 'utf8'));
+  const moduleSource = await readFile(modulePath, 'utf8');
+  const parsed = matter(moduleSource);
   const ctx = `${lang}/${moduleId}/_module.md`;
+  checkLessonRefs(moduleSource, ctx);
   if (parsed.data['references'] !== undefined) {
     throw new Error(`${ctx}: references: belongs in lessons, not in _module.md`);
   }
@@ -424,7 +464,9 @@ async function readModule(lang, moduleId, bib) {
     slug: String(requireField(parsed.data, 'slug', ctx)),
     title: String(requireField(parsed.data, 'title', ctx)),
     summary: String(requireField(parsed.data, 'summary', ctx)),
-    intro: parsed.content.trim() ? marked.parse(parsed.content.trim()) : '',
+    intro: parsed.content.trim() // A module page has no headings of its own to link to.
+      ? localAnchors(renderMarkdown(parsed.content.trim()), '', [], `content/${ctx}`)
+      : '',
     lessons: [],
   };
 
@@ -435,26 +477,72 @@ async function readModule(lang, moduleId, bib) {
     const lessonCtx = `${lang}/${moduleId}/${file}`;
     const source = await readFile(path.join(dir, file), 'utf8');
     const lesson = matter(source);
-    const frontMatterLines = source.split(/\r?\n/).length - lesson.content.split(/\r?\n/).length;
-    const blocks = toBlocks(lesson.content, `content/${lessonCtx}`, frontMatterLines);
-    const minutes = Number(lesson.data['minutes'] ?? 0);
+    checkLessonRefs(source, lessonCtx);
+    if ('minutes' in lesson.data) {
+      throw new Error(
+        `${lessonCtx}: remove minutes: from the front matter; reading time is computed from the text`,
+      );
+    }
+    const ordinal = /^(\d{2})-/.exec(lessonId)?.[1];
+    if (!ordinal)
+      throw new Error(`${lessonCtx}: a lesson file name starts with two digits and "-"`);
+    const number = `${meta.number}-${ordinal}`;
+    if (meta.lessons.some((other) => other.number === number)) {
+      throw new Error(`${lessonCtx}: another lesson is already number ${number}`);
+    }
 
     meta.lessons.push({
       id: lessonId,
+      number,
       slug: String(requireField(lesson.data, 'slug', lessonCtx)),
       title: String(requireField(lesson.data, 'title', lessonCtx)),
       summary: String(requireField(lesson.data, 'summary', lessonCtx)),
-      minutes: Number.isFinite(minutes) && minutes > 0 ? minutes : 5,
-      widgets: blocks.filter((b) => b.kind === 'widget').map((b) => b.type),
-      blocks,
-      references: resolveReferences(lesson.data['references'], bib, lang, lessonCtx),
+      ctx: lessonCtx,
+      content: lesson.content,
+      frontMatterLines: source.split(/\r?\n/).length - lesson.content.split(/\r?\n/).length,
+      references: lesson.data['references'],
     });
   }
 
   return meta;
 }
 
-async function buildLang(lang, bib) {
+/** Turns a lesson's source into blocks, in place. `lookup` as in toBlocks. */
+function renderLesson(lesson, { lang, bib, lookup, minutes, href }) {
+  const { ctx, content, frontMatterLines, ...meta } = lesson;
+  const blocks = toBlocks(
+    content,
+    `content/${ctx}`,
+    // A lesson that names itself gets no link to the page the reader is on.
+    (number) => (number === lesson.number ? undefined : lookup(number)),
+    frontMatterLines,
+  );
+  const widgets = blocks.filter((b) => b.kind === 'widget').map((b) => b.type);
+  const headings = blocks.flatMap((b) =>
+    b.heading ? [{ id: b.heading.id, text: b.heading.text }] : [],
+  );
+  const references = resolveReferences(lesson.references, bib, lang, ctx);
+  const ids = headings.map((h) => h.id);
+  if (references.length) ids.push(SOURCES_IDS[lang]);
+  const anchored = (html) => localAnchors(html, href, ids, `content/${ctx}`);
+  return {
+    ...meta,
+    minutes: minutes ?? readingMinutes(countWords(content), widgets.length),
+    widgets: [...new Set(widgets)],
+    headings,
+    blocks: blocks.map((b) => {
+      if (b.kind === 'widget') return b;
+      const block = { ...b, html: anchored(b.html) };
+      if (b.heading) block.heading = { id: b.heading.id, html: anchored(b.heading.html) };
+      return block;
+    }),
+    references,
+  };
+}
+
+/** `minutes`: `{moduleId}/{lessonId}` -> reading time, filled in by the first
+ *  language built (EN) and reused by the other. */
+async function buildLang(lang, bib, minutes) {
   const langDir = path.join(CONTENT_DIR, lang);
   const moduleIds = (await readdir(langDir, { withFileTypes: true }))
     .filter((e) => e.isDirectory())
@@ -462,7 +550,32 @@ async function buildLang(lang, bib) {
     .sort();
 
   const modules = [];
-  for (const id of moduleIds) modules.push(await readModule(lang, id, bib));
+  for (const id of moduleIds) modules.push(await readModule(lang, id));
+
+  // Every lesson must be known before any is rendered: a link can point ahead.
+  const published = new Map();
+  for (const mod of modules) {
+    for (const lesson of mod.lessons) {
+      published.set(lesson.number, {
+        href: `/${lang}/${mod.slug}/${lesson.slug}`,
+        title: lesson.title,
+      });
+    }
+  }
+  for (const mod of modules) {
+    mod.lessons = mod.lessons.map((lesson) => {
+      const key = `${mod.id}/${lesson.id}`;
+      const rendered = renderLesson(lesson, {
+        lang,
+        bib,
+        lookup: (number) => published.get(number),
+        minutes: minutes.get(key),
+        href: published.get(lesson.number).href,
+      });
+      minutes.set(key, rendered.minutes);
+      return rendered;
+    });
+  }
 
   // Emit one TS module per lesson; the index keeps metadata only.
   const loaders = [];
@@ -486,11 +599,13 @@ async function buildLang(lang, bib) {
               moduleSlug: mod.slug,
               moduleTitle: mod.title,
               id: lesson.id,
+              number: lesson.number,
               slug: lesson.slug,
               title: lesson.title,
               summary: lesson.summary,
               minutes: lesson.minutes,
               widgets: lesson.widgets,
+              headings: lesson.headings,
               blocks: lesson.blocks,
               references: lesson.references,
             },
@@ -513,7 +628,7 @@ async function buildLang(lang, bib) {
       title: mod.title,
       summary: mod.summary,
       intro: mod.intro,
-      lessons: mod.lessons.map(({ blocks, references, ...rest }) => rest),
+      lessons: mod.lessons.map(({ blocks, headings, references, ...rest }) => rest),
     })),
   };
 }
@@ -551,8 +666,9 @@ async function main() {
   const curricula = {};
   const citations = {};
   const loaders = [];
+  const minutes = new Map();
   for (const lang of LANGS) {
-    const built = await buildLang(lang, bib);
+    const built = await buildLang(lang, bib, minutes);
     loaders.push(...built.loaders);
     citations[lang] = built.citations;
     delete built.loaders;

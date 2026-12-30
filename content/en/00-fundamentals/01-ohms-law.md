@@ -2,7 +2,6 @@
 slug: ohms-law
 title: Ohm's Law
 summary: How voltage, current and resistance are linked, and how to check that a resistor can take the heat.
-minutes: 10
 references:
   - id: usb-if-usb2
     note: "A USB port gives 5 V."

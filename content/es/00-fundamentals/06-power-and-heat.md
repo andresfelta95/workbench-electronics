@@ -2,12 +2,11 @@
 slug: potencia-y-calor
 title: Potencia, calor y resistencia térmica
 summary: Calcula cuánto se calienta un resistor, por qué una pieza en su potencia nominal todavía puede quemarte y por qué esa potencia se reduce con aire caliente.
-minutes: 13
 references:
   - id: stackpole-cf
     note: "CF14 con potencia nominal de 0,25 W y CF1 de 1 W a 70 °C (p. 1). Cuerpos de 6,00 mm por 2,30 mm y de 11,00 mm por 4,50 mm (p. 2). Reducción de la potencia nominal desde el 100 % a 70 °C hasta el 0 % a 155 °C, el tope del rango de funcionamiento (p. 3). Aumento de la temperatura superficial a plena potencia nominal, medido en el centro del cuerpo: unos 32 °C en el CF14 y unos 85 °C en el CF1, leídos de la curva de la p. 9. La hoja de datos no imprime θ; 128 °C/W y 85 °C/W se deducen de esa curva (valores típicos)."
   - id: yageo-cfr
-    note: "La misma reducción de la potencia nominal según un segundo fabricante: 100 % hasta 70 °C, 0 % a 155 °C (p. 3). El CFR-25 de la lección 01 tiene una potencia nominal de 1/4 W a 70 °C (tabla 1)."
+    note: "La misma reducción de la potencia nominal según un segundo fabricante: 100 % hasta 70 °C, 0 % a 155 °C (p. 3). El CFR-25 de la lección 00-01 tiene una potencia nominal de 1/4 W a 70 °C (tabla 1)."
   - id: vishay-mbx-sma
     note: "La curva de otro fabricante da números parecidos: unos 140 °C/W en su tamaño 0207 y unos 85 °C/W en su tamaño 0414, deducidos de la curva de aumento de temperatura (p. 8). El aumento de temperatura depende de cuánto calor pasa a la placa de circuito (Application Information, p. 2)."
   - id: ti-spra953
@@ -27,7 +26,7 @@ references:
 ---
 
 Supón que un resistor de 100 Ω está conectado a los 5 V de un puerto USB. Es
-un resistor de 1/4 W de un kit de iniciación. La comprobación de la lección 01 da
+un resistor de 1/4 W de un kit de iniciación. La comprobación de la lección 00-01 da
 `P = V² / R = 5² / 100 = 0,25 W`, que es justo su potencia nominal. La
 comprobación pasa. ¿Está el resistor lo bastante frío como para tocarlo?
 
@@ -36,10 +35,10 @@ nominal: cuántos grados se calienta por cada vatio.
 
 ## De la potencia a la temperatura
 
-Un resistor convierte en calor toda la potencia que recibe (lección 01). El
-multímetro de la lección 05 te da los dos números que necesitas. Entre los
+Un resistor convierte en calor toda la potencia que recibe (lección 00-01). El
+multímetro de la lección 00-05 te da los dos números que necesitas. Entre los
 extremos de este resistor medirías 5 V, y a través de él 50 mA, así que
-`P = V · I = 5 V · 50 mA = 250 mW`. El divisor de la lección 03 hace lo mismo:
+`P = V · I = 5 V · 50 mA = 250 mW`. El divisor de la lección 00-03 hace lo mismo:
 convierte su corriente en calor todo el tiempo.
 
 El calor sale de la pieza hacia el aire que la rodea. Cuando conectas la
@@ -205,7 +204,7 @@ es también el tope del rango de temperatura de funcionamiento de la pieza. Esta
 bajada se llama **reducción de la potencia nominal** (en las hojas de datos en
 inglés, «derating»), y su gráfico en una hoja de datos es la **curva de
 reducción**. Stackpole y Yageo imprimen la misma curva para sus piezas de
-película de carbono. Así que el 1/4 W de la lección 01 en realidad significa
+película de carbono. Así que el 1/4 W de la lección 00-01 en realidad significa
 1/4 W a 70 °C o menos.
 
 El aire de una habitación está lejos de 70 °C. El aire dentro de una caja
@@ -283,14 +282,14 @@ Aquí la solución es la pieza de 1 W. Elige 1 W: «Potencia nominal usada» baj
 está dentro de su potencia nominal, pero sigue calentándose mucho. Móntala
 donde nada la toque.
 
-El último ejemplo de la lección 01 ponía 22 V sobre un resistor de 220 Ω y
+El último ejemplo de la lección 00-01 ponía 22 V sobre un resistor de 220 Ω y
 1/4 W: `22² / 220 = 2,2 W`. Elige 1/4 W y escribe `22` en «Fuente». El
 instrumento muestra 2,2 W y «Potencia nominal usada» en 880 %. Incluso la
 pieza de 1 W queda en 220 %. Ninguna de las dos lo aguanta. La respuesta es una
 resistencia más grande, una tensión más baja o una pieza con mucha más potencia
 nominal.
 
-La lección 02 mostró que dos resistores iguales de 1/4 W en paralelo pueden
+La lección 00-02 mostró que dos resistores iguales de 1/4 W en paralelo pueden
 repartirse 1/2 W. Para la potencia, eso sigue valiendo. Pero dos piezas tibias
 una al lado de la otra calientan el aire que las rodea, así que cada una queda
 más caliente que si estuviera sola. Deja espacio entre las piezas calientes.
@@ -304,7 +303,7 @@ circuito se calientan de la misma forma cuando las atraviesa corriente
 (módulo 11).
 
 :::note Lo que viene ahora
-La lección 07 estudia la resistencia que hay dentro de una pila, que convierte
+La lección 00-07 estudia la resistencia que hay dentro de una pila, que convierte
 potencia en calor dentro de la propia pila. Mide una pila con carga y sin
-carga, con el multímetro de la lección 05.
+carga, con el multímetro de la lección 00-05.
 :::

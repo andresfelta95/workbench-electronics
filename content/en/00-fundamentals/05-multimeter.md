@@ -2,7 +2,6 @@
 slug: multimeter
 title: Using a Multimeter
 summary: Measure volts, amps and ohms, and see how much the meter itself changes the circuit it measures.
-minutes: 14
 references:
   - id: fluke-abc-safety
     note: "Measurement categories: CAT IV, CAT III, CAT II, and the category this printing calls CAT 0 for electronic and protected equipment (Table 1, p. 2). Leads left in the current jacks and put across a voltage source make a short circuit, so the current inputs must be fused (p. 5)."
@@ -18,7 +17,7 @@ references:
     note: "Volume I (DC). Free online."
 ---
 
-A voltage divider takes current from its battery all the time (lesson 03). To
+A voltage divider takes current from its battery all the time (lesson 00-03). To
 make a 9 V battery last, you build one from two 10 MΩ resistors. Equal
 resistors give half the input, so the output should be 4.5 V. You touch your
 multimeter to it and it reads 3 V. Is the divider wrong?
@@ -29,7 +28,7 @@ throws the reading off.
 
 ## The meter and its jacks
 
-A **multimeter** (lesson 02) is three meters in one box. As a **voltmeter** it
+A **multimeter** (lesson 00-02) is three meters in one box. As a **voltmeter** it
 measures voltage, as an **ammeter** it measures current, and as an
 **ohmmeter** it measures resistance. The **dial**, a knob that turns to fixed
 positions, picks which one it is.
@@ -68,12 +67,12 @@ course never does, not permission to try it.
 Voltage is measured across a part. Put the red lead in the V/Ω jack and the
 black lead in COM, and turn the dial to DC volts. Touch the black probe to one
 end of the part and the red probe to the other. Each reading is one step of a
-KVL loop from lesson 04.
+KVL loop from lesson 00-04.
 
-The meter's input resistance (lesson 02) now sits in parallel with the part.
+The meter's input resistance (lesson 00-02) now sits in parallel with the part.
 On the Fluke 87V it is 10 MΩ. So the meter is a load, like the loads in lesson
-03. A divider's output impedance is R1 in parallel with R2, and the
-reading follows lesson 03's formula with the meter as the load. The instrument
+00-03. A divider's output impedance is R1 in parallel with R2, and the
+reading follows lesson 00-03's formula with the meter as the load. The instrument
 writes it at the top:
 
 `Vread = Vtrue · Rin / (Zout + Rin)`
@@ -96,15 +95,15 @@ output impedance is 10 kΩ in parallel with 10 kΩ, which is 5 kΩ. The meter's
 the same order as the meter's 10 MΩ. R2 in parallel with that 10 MΩ is 5 MΩ, so
 the reading is `9 V · 5 MΩ / (10 MΩ + 5 MΩ) = 3 V`. Error shows 33.33 % low.
 This is the opening question. It is the same drop from 4.5 V to 3 V that a
-10 kΩ load caused in lesson 03, with resistors a thousand times larger. The
+10 kΩ load caused in lesson 00-03, with resistors a thousand times larger. The
 meter's 10 MΩ is the load now.
 
-The fix is lesson 03's fix: smaller resistors with the same ratio. The 10 kΩ
+The fix is lesson 00-03's fix: smaller resistors with the same ratio. The 10 kΩ
 pair gives the same 4.5 V and reads within 0.05 %. The cost is more current
 from the battery.
 
 **Two 1 MΩ resistors.** Type `1M` into R1 and R2. The output impedance is
-500 kΩ and the reading is 4.29 V, 4.76 % low. Lesson 02 said a 10 MΩ meter
+500 kΩ and the reading is 4.29 V, 4.76 % low. Lesson 00-02 said a 10 MΩ meter
 changes a lone 1 MΩ resistor by 9 %. That was a resistance: 1 MΩ in parallel
 with 10 MΩ is 909 kΩ, 9.09 % less. Here R2 also drops to 909 kΩ, but the
 voltage moves about half as much. The meter does not see R2 alone. It sees R1
@@ -120,10 +119,10 @@ about 100 kΩ.
 ## Measuring current: in series
 
 Current flows through a branch. To measure it, you break the circuit at one
-point and put the meter in the gap, in series. By KCL (lesson 04), the whole
+point and put the meter in the gap, in series. By KCL (lesson 00-04), the whole
 branch current then flows through the meter.
 
-Inside, an ammeter works like lesson 01's USB power meter. The current flows
+Inside, an ammeter works like lesson 00-01's USB power meter. The current flows
 through a shunt, a tiny resistor, and the meter measures the voltage across
 it. That voltage is the **burden voltage**: the small voltage the ammeter
 takes from the circuit it measures. The Fluke 87V's manual gives typical
@@ -140,7 +139,7 @@ almost no resistance, like a plain wire. Ohm's law with only the meter in the
 loop gives an upper bound. A 9 V battery across the mA jack's 1.8 Ω would push
 up to `9 V / 1.8 Ω = 5 A`, more than eleven times the 440 mA fuse. Across the
 A jack's 0.03 Ω, it would be `9 V / 0.03 Ω = 300 A`. The real current is
-lower, because the battery's own resistance (lesson 07) and the leads limit
+lower, because the battery's own resistance (lesson 00-07) and the leads limit
 it. It is still amps: at best the fuse blows, and at worst the meter is
 damaged or the leads burn. Measure current only in series, with the circuit
 broken. Move the red lead back to the V/Ω jack as soon as you finish.
@@ -176,7 +175,7 @@ With it, the loop has 1001.8 Ω, so `9 V / 1001.8 Ω = 8.98 mA`. Error shows
 
 **A 22 Ω load at 1.5 V.** Type `1.5` in Supply and `22` in Load. Take the
 supply as a bench supply set to 1.5 V: a real AA cell has its own resistance,
-which lesson 07 covers. Without the meter, `1.5 V / 22 Ω = 68.2 mA` flows.
+which lesson 00-07 covers. Without the meter, `1.5 V / 22 Ω = 68.2 mA` flows.
 With it, `1.5 V / 23.8 Ω = 63 mA`, 7.56 % low. The burden voltage is 113 mV,
 taken out of only 1.5 V. Low voltage and low resistance are where burden
 voltage matters most.
@@ -203,7 +202,7 @@ a millionth, so 350 µA is 0.35 mA.
 Turn the circuit's power off first. The circuit's own voltage would add to the
 meter's and give a wrong reading. Then lift one end of the part out of the
 circuit. Any other path between its two ends is in parallel with it (lesson
-02), and the meter measures the whole group.
+00-02), and the meter measures the whole group.
 
 A real use: check that a resistor from your kit is the value its colored
 stripes say. It will rarely read the printed value exactly; module 01 explains
@@ -215,6 +214,6 @@ inside, or that a switch connects when you press it.
 
 :::note What comes next
 The next lesson uses these voltage and current readings to find power,
-`P = V · I`, and the heat it makes. Lesson 07 takes readings with and without
+`P = V · I`, and the heat it makes. Lesson 00-07 takes readings with and without
 a load on a battery, with this same meter.
 :::

@@ -47,6 +47,42 @@ h1 {
   color: var(--faint);
 }
 
+/* "On this page": a disclosure under the header, or, once the page has room
+   for it, a rail beside the 780 px instrument column. */
+.lesson__content {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+
+.toc--rail {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .toc--inline {
+    display: none;
+  }
+
+  .toc--rail {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .lesson__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 780px) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+
+  .lesson__content {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
 .pager {
   display: grid;
   gap: 12px;

@@ -2,7 +2,6 @@
 slug: voltage-divider
 title: The Voltage Divider, and What Loading Does to It
 summary: How two resistors make a smaller voltage, and why the output drops when you connect something to it.
-minutes: 12
 references:
   - id: fluke-11x-manual
     note: "A multimeter's 10 MΩ: the Fluke 110 series measures DC volts with more than 10 MΩ of input impedance (Table 7)."
