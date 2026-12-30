@@ -248,7 +248,7 @@ const en: UiStrings = {
       },
       {
         title: 'Circuits drawn live',
-        body: 'Each instrument draws its circuit with the values you set. Moving dashes show where current flows, and they speed up when there is more of it.',
+        body: 'Each instrument draws its circuit with the values you set. In most of them, moving dashes show where current flows, and they speed up when there is more of it.',
       },
       {
         title: 'Written for beginners',
@@ -459,8 +459,8 @@ const es: UiStrings = {
     startCta: 'Empezar por la ley de Ohm',
     curriculumCta: 'Ver la ruta completa',
     status: {
-      one: 'Hay {n} lección lista. Las demás se están escribiendo.',
-      other: 'Hay {n} lecciones listas. Las demás se están escribiendo.',
+      one: 'Hay {n} lección lista. Se están escribiendo más.',
+      other: 'Hay {n} lecciones listas. Se están escribiendo más.',
     },
     tryHeading: 'Prueba uno ahora',
     tryBody:
@@ -480,7 +480,7 @@ const es: UiStrings = {
       },
       {
         title: 'Circuitos dibujados en vivo',
-        body: 'Cada instrumento dibuja su circuito con los valores que pones. Unas rayas en movimiento muestran por dónde circula la corriente, y van más rápido cuando hay más.',
+        body: 'Cada instrumento dibuja su circuito con los valores que pones. En casi todos, unas rayas en movimiento muestran por dónde circula la corriente, y van más rápido cuando hay más.',
       },
       {
         title: 'Escrito para principiantes',

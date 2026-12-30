@@ -235,9 +235,9 @@ interface KeyOption<K> {
       margin-top: calc(4 * var(--px));
     }
 
-    /* A 2 × 2 grid down to a 375 px phone, one column below that. The range
-       notes ("4.275 V to 4.725 V") take two lines there, and unbroken() keeps
-       each number with its unit. */
+    /* A 2 × 2 grid down to a 340 px phone, one column at 320 px. On a phone
+       the range notes ("4.275 V to 4.725 V") take two lines, and unbroken()
+       keeps each number with its unit. */
     div[panelReadouts] {
       grid-template-columns: repeat(auto-fit, minmax(max(130px, 40%), 1fr));
     }

@@ -155,7 +155,7 @@ electronics/
 └── ARCHITECTURE.md             ← this file
 ```
 
-Roughly 10,300 lines of source, plus ~34,000 words of lesson prose so far
+Roughly 10,300 lines of source, plus ~32,500 words of lesson prose so far
 (8,500 and ~28,000 before 01-01).
 
 ---
@@ -429,7 +429,7 @@ not injected after hydration.
 |---|---|---|
 | `main.js` | 334 kB | **93 kB** |
 | `styles.css` | 10.4 kB | 2.6 kB |
-| Per-lesson chunk | 8.6–34.1 kB | 2.8–10.3 kB |
+| Per-lesson chunk | 8.6–35.0 kB | 2.8–10.4 kB |
 | Per-instrument chunk | 5.6–22.8 kB | 2.0–6.7 kB |
 
 Gzipped figures are the build's "estimated transfer size" (2026-10-02, from
