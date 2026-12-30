@@ -2,21 +2,31 @@
   <article class="page lesson">
     <nav class="crumb">
       <a [routerLink]="['/', lang(), lesson.moduleSlug]">
-        {{ t().module.label }} {{ position() }} · {{ lesson.moduleTitle }}
+        {{ t().module.label }} {{ module()?.number }} · {{ lesson.moduleTitle }}
       </a>
     </nav>
 
     <header class="lesson__head">
       <h1>{{ lesson.title }}</h1>
       <p class="lesson__summary">{{ lesson.summary }}</p>
-      <p class="lesson__meta">{{ lesson.minutes }} {{ t().lesson.minutes }}</p>
+      <p class="lesson__meta">
+        {{ t().lesson.label }} {{ lesson.number }} · {{ lesson.minutes }} {{ t().lesson.minutes }}
+      </p>
     </header>
 
-    <app-lesson-body [blocks]="lesson.blocks" />
+    <app-lesson-toc class="toc--inline" variant="inline" [headings]="headings()" />
 
-    @if (lesson.references.length > 0) {
-      <app-lesson-sources [references]="lesson.references" />
-    }
+    <div class="lesson__columns">
+      <app-lesson-toc class="toc--rail" variant="rail" [headings]="headings()" />
+
+      <div class="lesson__content">
+        <app-lesson-body [blocks]="lesson.blocks" />
+
+        @if (lesson.references.length > 0) {
+          <app-lesson-sources [references]="lesson.references" />
+        }
+      </div>
+    </div>
 
     <nav class="pager" [attr.aria-label]="t().lesson.next">
       @if (neighbours().previous; as previous) {

@@ -13,7 +13,7 @@ function toParts(heading: string | readonly PanelHeadingPart[]): readonly PanelH
 }
 
 /**
- * The shared frame every instrument sits in: caption, drawing, controls, readouts.
+ * The shared frame every instrument sits in: caption, drawing, readouts, controls.
  *
  * It is also the root of the pixel-art skin: the host carries `.pix`, which is
  * where every `--pix-*` token and the `--px` unit are defined (see
@@ -50,8 +50,8 @@ function toParts(heading: string | readonly PanelHeadingPart[]): readonly PanelH
       }
       <div class="panel__main">
         <div class="panel__figure"><ng-content select="[panelFigure]" /></div>
-        <div class="panel__controls"><ng-content select="[panelControls]" /></div>
         <div class="panel__readouts"><ng-content select="[panelReadouts]" /></div>
+        <div class="panel__controls"><ng-content select="[panelControls]" /></div>
       </div>
       <ng-content />
     </section>
@@ -141,7 +141,8 @@ function toParts(heading: string | readonly PanelHeadingPart[]): readonly PanelH
         calc(2 * var(--px)) calc(2 * var(--px));
     }
 
-    /* Narrow panels stack the screen over the controls. */
+    /* Narrow panels stack: screen, readouts, controls. The readouts come before
+       the controls so a phone shows the numbers while a finger drags. */
     .panel__main {
       display: grid;
     }
@@ -172,8 +173,7 @@ function toParts(heading: string | readonly PanelHeadingPart[]): readonly PanelH
        alone (the controls span both rows and their extra height lands in the
        1fr row), so the screen always hugs the drawing; the bay stretches to
        the bottom, so no bare case is left under the screen. The left column
-       gets the larger share, so the drawing is as big as the panel allows.
-       DOM order, and therefore tab order, is unchanged. */
+       gets the larger share, so the drawing is as big as the panel allows. */
     @container panel (min-width: 680px) {
       .panel__main {
         grid-template-columns: minmax(0, 3fr) minmax(250px, 2fr);

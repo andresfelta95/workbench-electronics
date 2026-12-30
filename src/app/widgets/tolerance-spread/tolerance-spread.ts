@@ -235,10 +235,11 @@ interface KeyOption<K> {
       margin-top: calc(4 * var(--px));
     }
 
-    /* A 2 × 2 grid on wide panels; one column on phones, where two columns
-       would break the range notes ("4.275 V to 4.725 V") before their unit. */
+    /* A 2 × 2 grid down to a 375 px phone, one column below that. The range
+       notes ("4.275 V to 4.725 V") take two lines there, and unbroken() keeps
+       each number with its unit. */
     div[panelReadouts] {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(max(130px, 40%), 1fr));
     }
 
     /* Positioned, so the visually hidden live region below is anchored here
@@ -371,19 +372,19 @@ export class ToleranceSpreadWidget {
       {
         label: w.worstCase,
         value: `±${this.percent(worst.rel)}`,
-        note: fill(w.rangeTo, { low: this.volts(worst.low), high: this.volts(worst.high) }),
+        note: fill(w.rangeTo, { low: this.unbroken(worst.low), high: this.unbroken(worst.high) }),
         tone: 'plain',
       },
       {
         label: w.ninetyFiveOfBuilds,
         value: this.rel95Text(),
-        note: fill(w.rangeTo, { low: this.volts(stats.lo95), high: this.volts(stats.hi95) }),
+        note: fill(w.rangeTo, { low: this.unbroken(stats.lo95), high: this.unbroken(stats.hi95) }),
         tone: 'accent',
       },
       {
         label: fill(w.furthestOf, { n: String(BUILDS) }),
         value: this.farRelText(),
-        note: fill(w.furthestNote, { v: this.volts(stats.furthest), k: String(this.batch()) }),
+        note: fill(w.furthestNote, { v: this.unbroken(stats.furthest), k: String(this.batch()) }),
         tone: 'plain',
       },
     ];
@@ -442,6 +443,11 @@ export class ToleranceSpreadWidget {
 
   protected volts(value: number): string {
     return formatSI(value, 'V', this.i18n.lang(), VOLT_FIGURES);
+  }
+
+  /** The same text for a note that may wrap: no line break before the unit. */
+  private unbroken(value: number): string {
+    return this.volts(value).replace(' ', '\u00a0');
   }
 
   /** A resistor's value with its tolerance: `10 kΩ ±5%` / `10 kΩ ±5 %`. */

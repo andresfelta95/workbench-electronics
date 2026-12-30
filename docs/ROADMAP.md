@@ -172,7 +172,7 @@ passes.
 | 2. **Instrument brief** | For each instrument, one file `docs/briefs/<widget-type>.md` (see `docs/briefs/README.md`): the one question it answers (ARCHITECTURE §6), props, controls, readouts, the consequence the reader sees; the formula source | If the takeaway could be a sentence, the instrument is cut |
 | 3. **Symbols and primitives** | Any missing schematic symbol (from the A1 table) or `ui/` primitive | Built once and reused, never drawn inline in a widget |
 | 4. **Instrument build** | Standalone component in the pixel-art skin, registered in `widget-registry.ts`, arithmetic in a pure function with a spec | Keyboard-only operation, 375 px layout, both themes, axe clean, text equivalent for any trace or audio, A7 glyph check passes, prose worked example reproducible by typing values |
-| 5. **EN prose** | `content/en/<module>/<nn-id>.md` with worked example and callouts | Numbers in prose match the instrument to the displayed precision; required `:::safety` callouts present |
+| 5. **EN prose** | `content/en/<module>/<nn-id>.md` with worked example and callouts | Numbers in prose match the instrument to the displayed precision; required `:::safety` callouts present; first instrument within about 450 words; body at most about 2,200 words |
 | 6. **ES prose** | `content/es/...`, same ids, translated slug | `pnpm content` cross-check passes; locale decimals (`4,5 V`); same callouts as EN |
 | 7. **References** | `references:` ids per lesson (same ids in EN and ES); new entries in `content/bibliography.yaml` and `docs/BIBLIOGRAPHY.md` | Every quantitative claim (rule of thumb, standard, datasheet figure) traceable to a source |
 | 8. **Review** | Technical (maths, §3.1 safety), pedagogical, and accessibility review | Module checklist (REVIEW §6 template) ticked in `docs/REVIEW.md` §7 |
@@ -292,6 +292,11 @@ meter, `Rint = (Voc − V) / I`, and carries three `:::safety` callouts (never
 short a battery; Li-ion shorts start fires; coin cells away from children).
 Lead-acid and Li-ion presets are out (D-1, D-10). Next: module 01 (below).
 
+**Open follow-up (2026-12-29):** two published lessons are longer than the
+2,200-word limit in §3 step 5: 00-07 (3,354 words by a plain count, 3,144 as
+the build counts them) and 00-06 (2,495 and 2,332). Cut or split them in a
+later change.
+
 **Count:** 7 lessons (7 done, 0 to write) · 7 instruments (7 built, 0 new) · 0 without instrument.
 
 ### 01: Passive Components (1 of 5 done)
@@ -323,8 +328,10 @@ D-23) and the furthest build. Tempco is prose only (D-14). The lesson carries
 one `:::safety` callout, "Measuring resistors safely", before its bench step
 (D-18). The figures the prose quotes are the brief's worked examples W-1 to
 W-4, and the built instrument reproduces every one of them (verified
-2026-11-04, docs/REVIEW.md). Next:
-01-02 capacitors.
+2026-11-04, docs/REVIEW.md). On 2026-12-29 the lesson was reordered and cut to
+meet the length limits in §3 step 5: the worst case and the instrument come
+first; colour codes, standard values, and temperature and age follow the key
+callout. Next: 01-02 capacitors.
 
 **Count:** 5 lessons (1 done, 4 to write) · 4 instruments (1 built, 3 new) · 1 without instrument (05).
 

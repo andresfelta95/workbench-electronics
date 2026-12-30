@@ -36,6 +36,8 @@
 
   --measure: 68ch;
   --page: 1180px;
+  /* Masthead height plus air: where a followed anchor lands (core/anchors.ts). */
+  --anchor-offset: 84px;
   --radius: 3px;
 
   --step-0: 1.0625rem;
@@ -222,6 +224,10 @@ svg {
   border-top: 1px solid var(--rule);
 }
 
+[id] {
+  scroll-margin-top: var(--anchor-offset);
+}
+
 .prose h3 {
   font-size: var(--step-1);
   margin-top: 1.7em;
@@ -258,7 +264,20 @@ svg {
   white-space: nowrap;
 }
 
-.prose p > code:only-child {
+/* On a narrow screen a whole calculation may not fit on one line. */
+@media (max-width: 480px) {
+  .prose code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
+
+/* A display formula: a paragraph that is one code span and nothing else. The
+   build marks it (tools/lesson-html.mjs); CSS cannot tell it from a sentence
+   with one inline code, because :only-child ignores text. */
+.prose p.formula > code {
   display: block;
   white-space: normal;
   background: var(--surface);

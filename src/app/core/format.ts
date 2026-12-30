@@ -121,6 +121,17 @@ export function snapToE24(value: number): number {
   return Number((best * decade).toPrecision(3));
 }
 
+/** A counted sentence in both numbers; `{n}` is replaced by the count. */
+export interface CountForms {
+  one: string;
+  other: string;
+}
+
+/** "1 lesson ready", "7 lessons ready". English and Spanish split the same way. */
+export function formatCount(forms: CountForms, n: number): string {
+  return (n === 1 ? forms.one : forms.other).replace('{n}', String(n));
+}
+
 /** Maps a slider position (0..1) onto a logarithmic value range. */
 export function logFromSlider(position: number, min: number, max: number): number {
   const lo = Math.log10(min);

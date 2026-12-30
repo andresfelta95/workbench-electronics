@@ -6,10 +6,11 @@ import {
   input,
   PendingTasks,
   signal,
+  type Type,
   ViewContainerRef,
 } from '@angular/core';
 import { I18n } from '../core/i18n';
-import { WIDGETS } from './widget-registry';
+import { WIDGETS, type WidgetType } from './widget-registry';
 
 /**
  * Resolves a `::widget{type="…"}` directive to a component and instantiates it.
@@ -37,7 +38,7 @@ import { WIDGETS } from './widget-registry';
   `,
 })
 export class WidgetHost {
-  readonly type = input.required<string>();
+  readonly type = input.required<WidgetType>();
   readonly props = input<Record<string, string>>({});
 
   protected readonly i18n = inject(I18n);
@@ -51,7 +52,7 @@ export class WidgetHost {
     effect(() => {
       const type = this.type();
       const props = this.props();
-      const loader = WIDGETS[type];
+      const loader: (() => Promise<Type<unknown>>) | undefined = WIDGETS[type];
       this.created?.destroy();
       this.created = null;
 

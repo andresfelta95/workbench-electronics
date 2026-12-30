@@ -1,4 +1,5 @@
 import {
+  formatCount,
   formatNumber,
   formatPercent,
   formatSI,
@@ -11,6 +12,15 @@ import {
 
 /** es-ES puts a no-break space before the percent sign. */
 const NBSP = ' ';
+
+describe('formatCount', () => {
+  it('uses the singular for one and the plural for the rest', () => {
+    const forms = { one: '{n} lesson ready', other: '{n} lessons ready' };
+    expect(formatCount(forms, 1)).toBe('1 lesson ready');
+    expect(formatCount(forms, 7)).toBe('7 lessons ready');
+    expect(formatCount(forms, 0)).toBe('0 lessons ready');
+  });
+});
 
 describe('formatSI', () => {
   it('picks the engineering prefix for each decade', () => {

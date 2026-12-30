@@ -4,8 +4,11 @@ import type { Type } from '@angular/core';
  * Every interactive instrument the lesson prose can reference with
  * `::widget{type="…"}`. Each entry is a dynamic import, so a lesson only ever
  * downloads the instruments it actually uses.
+ *
+ * Every type also needs a name readers see, in `instruments` in i18n/ui.ts;
+ * the build fails until both languages have one.
  */
-export const WIDGETS: Record<string, () => Promise<Type<unknown>>> = {
+export const WIDGETS = {
   'ohm-law': () => import('../widgets/ohm-law/ohm-law').then((m) => m.OhmLawWidget),
   'resistor-network': () =>
     import('../widgets/resistor-network/resistor-network').then((m) => m.ResistorNetworkWidget),
@@ -18,4 +21,6 @@ export const WIDGETS: Record<string, () => Promise<Type<unknown>>> = {
   thevenin: () => import('../widgets/thevenin/thevenin').then((m) => m.TheveninWidget),
   'tolerance-spread': () =>
     import('../widgets/tolerance-spread/tolerance-spread').then((m) => m.ToleranceSpreadWidget),
-};
+} satisfies Record<string, () => Promise<Type<unknown>>>;
+
+export type WidgetType = keyof typeof WIDGETS;
