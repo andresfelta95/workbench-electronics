@@ -232,6 +232,23 @@ export interface UiStrings {
     holdupMarginSpoken: string;
     holdupLostSpoken: string;
     holdupCurveSpoken: string;
+    /** MLCC derating instrument. The size keys (0805…) are codes, not words. */
+    partSize: string;
+    dcVoltage: string;
+    capacitanceLeft: string;
+    /** `{v}` is the DC voltage. */
+    atVoltage: string;
+    /** No value in this label: readout labels are set in capitals, and a
+     *  capital µ looks like the M of mega. Short in Spanish, so the reading
+     *  does not grow a line when its note becomes lessThanHalf. */
+    ofNominalValue: string;
+    lessThanHalf: string;
+    typicalValue: string;
+    /** The plot's label on the dashed line at the nominal value, `{c}`. */
+    nominalMark: string;
+    deratingSpoken: string;
+    deratingCircuitSpoken: string;
+    deratingCurveSpoken: string;
   };
   theme: { toggle: string };
   langSwitch: { other: string };
@@ -299,6 +316,7 @@ const en: UiStrings = {
     divider: 'Voltage divider',
     kirchhoff: 'Kirchhoff’s laws',
     'meter-loading': 'Meter loading',
+    'mlcc-derating': 'Ceramic capacitor under DC voltage',
     'power-dissipation': 'Resistor power and heat',
     thevenin: 'Real source and load',
     'tolerance-spread': 'Tolerance spread',
@@ -479,6 +497,19 @@ const en: UiStrings = {
     holdupLostSpoken: 'Saving {n} bytes takes {need}, so the data is lost.',
     holdupCurveSpoken:
       'Voltage across the capacitor against time. It falls in a straight line from {supply} and reaches the {threshold} reset threshold after {t}.',
+    partSize: 'Size',
+    dcVoltage: 'DC voltage',
+    capacitanceLeft: 'Capacitance left',
+    atVoltage: 'at {v}',
+    ofNominalValue: 'Of the nominal value',
+    lessThanHalf: 'less than half',
+    typicalValue: 'typical',
+    nominalMark: 'nominal {c}',
+    deratingSpoken: 'Capacitance of a 4.7 microfarad X7R ceramic capacitor against DC voltage',
+    deratingCircuitSpoken:
+      'A {v} DC source across capacitor C, a ceramic part of size {size} with a nominal value of {nominal}. At {v} it has {c} left, {share} of the nominal value.',
+    deratingCurveSpoken:
+      'Capacitance against DC voltage for a {size} part. It starts at {nominal} with no voltage, is {c} at {v} and ends at {cEnd} at {vEnd}.',
   },
   theme: { toggle: 'Switch theme' },
   langSwitch: { other: 'Español' },
@@ -555,6 +586,7 @@ const es: UiStrings = {
     divider: 'Divisor de tensión',
     kirchhoff: 'Leyes de Kirchhoff',
     'meter-loading': 'Efecto de carga del multímetro',
+    'mlcc-derating': 'Condensador cerámico con tensión continua',
     'power-dissipation': 'Potencia y calor en un resistor',
     thevenin: 'Fuente real y carga',
     'tolerance-spread': 'Dispersión por tolerancia',
@@ -708,8 +740,7 @@ const es: UiStrings = {
     furthestOf: 'El más alejado de {n}',
     furthestNote: '{v}, lote {k}',
     worstCaseBand: 'peor caso',
-    toleranceSpreadSpoken:
-      'Vout = Vin × R2 / (R1 + R2), cada resistor dentro de su tolerancia',
+    toleranceSpreadSpoken: 'Vout = Vin × R2 / (R1 + R2), cada resistor dentro de su tolerancia',
     toleranceCircuitSpoken:
       'Una fuente de {vin} alimenta R1, {r1}, y R2, {r2}, ambos con una tolerancia de {tol}. Con piezas exactas, la salida sería {nominal}.',
     histogramSpoken:
@@ -742,6 +773,20 @@ const es: UiStrings = {
     holdupLostSpoken: 'Guardar {n} bytes requiere {need}, así que los datos se pierden.',
     holdupCurveSpoken:
       'Tensión en el condensador a lo largo del tiempo. Baja en línea recta desde {supply} y llega al umbral de reinicio, {threshold}, después de {t}.',
+    partSize: 'Tamaño',
+    dcVoltage: 'Tensión continua',
+    capacitanceLeft: 'Capacitancia que queda',
+    atVoltage: 'a {v}',
+    ofNominalValue: 'Del nominal',
+    lessThanHalf: 'menos de la mitad',
+    typicalValue: 'típico',
+    nominalMark: 'nominal {c}',
+    deratingSpoken:
+      'Capacitancia de un condensador cerámico X7R de 4,7 microfaradios según la tensión continua',
+    deratingCircuitSpoken:
+      'Una fuente de tensión continua de {v} conectada al condensador C, una pieza cerámica de tamaño {size} con un valor nominal de {nominal}. A {v} le quedan {c}, el {share} del valor nominal.',
+    deratingCurveSpoken:
+      'Capacitancia según la tensión continua para una pieza de tamaño {size}. Empieza en {nominal} sin tensión, es de {c} a {v} y termina en {cEnd} a {vEnd}.',
   },
   theme: { toggle: 'Cambiar tema' },
   langSwitch: { other: 'English' },

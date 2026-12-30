@@ -17,6 +17,8 @@ export const WIDGETS = {
   kirchhoff: () => import('../widgets/kirchhoff/kirchhoff').then((m) => m.KirchhoffWidget),
   'meter-loading': () =>
     import('../widgets/meter-loading/meter-loading').then((m) => m.MeterLoadingWidget),
+  'mlcc-derating': () =>
+    import('../widgets/mlcc-derating/mlcc-derating').then((m) => m.MlccDeratingWidget),
   'power-dissipation': () =>
     import('../widgets/power-dissipation/power-dissipation').then((m) => m.PowerDissipationWidget),
   thevenin: () => import('../widgets/thevenin/thevenin').then((m) => m.TheveninWidget),
