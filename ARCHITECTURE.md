@@ -135,15 +135,16 @@ electronics/
 │       ├── app.config.ts       ← providers
 │       ├── app.config.server.ts
 │       │
-│       ├── core/               ← services and pure logic (643 lines, plus a 279-line spec)
-│       ├── i18n/ui.ts          ← every UI string, both languages (684 lines)
-│       ├── lesson/             ← the Markdown → components renderer (727 lines, plus 308 lines of specs)
+│       ├── core/               ← services and pure logic (646 lines, plus a 285-line spec)
+│       ├── i18n/ui.ts          ← every UI string, both languages (761 lines)
+│       ├── lesson/             ← the Markdown → components renderer (728 lines, plus 308 lines of specs)
 │       ├── pages/              ← the five routed views (1128 lines)
-│       ├── schematic/          ← SVG symbol library (715 lines, plus an 883-line spec)
-│       ├── ui/                 ← panel, control, readout, curve, histogram primitives (1316 lines, plus 545 lines of specs)
+│       ├── schematic/          ← SVG symbol library (724 lines, plus a 928-line spec)
+│       ├── ui/                 ← panel, control, readout, curve, histogram primitives (1368 lines, plus 701 lines of specs)
 │       │   ├── curve.ts        ← app-curve: static XY plot (00-07), with curve.spec.ts
 │       │   └── histogram.ts    ← app-histogram: static histogram (01-01), with histogram.spec.ts
-│       ├── widgets/            ← the instruments (4016 lines, plus 2038 lines of maths specs; 3326 and 1553 before 01-01)
+│       ├── widgets/            ← the instruments (4474 lines, plus 2163 lines of maths specs)
+│       │   ├── cap-holdup/     ← 01-02's instrument; arithmetic in cap-holdup-math.ts + spec
 │       │   ├── thevenin/       ← 00-07's instrument; arithmetic in thevenin-math.ts + spec
 │       │   └── tolerance-spread/ ← 01-01's instrument; arithmetic in tolerance-spread-math.ts + spec
 │       └── content-generated/  ← BUILD OUTPUT, git-ignored
@@ -155,7 +156,7 @@ electronics/
 └── ARCHITECTURE.md             ← this file
 ```
 
-Roughly 10,300 lines of source, plus ~32,500 words of lesson prose so far
+Roughly 10,900 lines of source, plus ~36,900 words of lesson prose so far
 (8,500 and ~28,000 before 01-01).
 
 ---
@@ -307,7 +308,9 @@ Three shared primitives under `ui/` mean a new instrument is mostly arithmetic:
   `docs/DESIGN-PIXEL-ART.md`).
 - **`Control`** — a labelled slider **paired with a text box**. The text box is
   not decoration: it is how a keyboard user operates the instrument, and how a
-  reader reproduces the lesson's worked example exactly. It handles logarithmic
+  reader reproduces the lesson's worked example exactly. On Enter or blur it
+  always shows the formatted current value, so `5.2m` becomes `5.2 mA` and text
+  that is not a number reverts. It handles logarithmic
   travel (right for resistance across five decades, wrong for a supply voltage)
   and optional snapping to the E24 series so only buyable values appear.
 - **`Readout`** — one measured value with a label, optional note, and a semantic
@@ -317,7 +320,9 @@ Two smaller ones serve instruments that need a graph:
 
 - **`Curve`** (`app-curve`, `ui/curve.ts`, added in 00-07) — a static XY plot:
   one series, log or linear x, linear y from 0, tick labels, axis titles and
-  markers (hollow or filled, with an optional dashed guide to the x axis). It
+  markers (hollow or filled, with an optional dashed guide to the x axis), and
+  an optional `level` `{ at, label }`: a dashed horizontal line such as a
+  threshold, labelled under its right end (01-02). It
   renders one `<svg role="img">` whose spoken `label` carries the headline
   numbers; nothing on it is interactive, so a widget drives it from an
   `app-control`. It is not ROADMAP A2's `app-trace` (cursors, scope and Bode
@@ -551,7 +556,7 @@ the parameterised ones from the generated curriculum:
 
 Adding a lesson to `content/` is therefore all it takes to get a new static
 page — the route list is derived, never hand-maintained. The current build
-produces **43 prerendered routes** (41 before 01-01, which
+produces **45 prerendered routes** (43 before 01-02, which
 adds its EN and ES pages).
 
 `lessonResolver` matters here. Loading the lesson in a resolver rather than
@@ -645,14 +650,16 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   either check.
 - **Unit tests**: `ng test` (Vitest in jsdom) runs `core/format.spec.ts`,
   one `*-math.spec.ts` per widget (Ohm's law, series/parallel, divider,
-  Kirchhoff, meter loading, power dissipation, Thévenin, tolerance spread),
+  Kirchhoff, meter loading, power dissipation, Thévenin, tolerance spread,
+  capacitor hold-up),
+  `ui/control.spec.ts` (what the text box shows after a commit),
   `ui/curve.spec.ts` and `ui/histogram.spec.ts` (the `app-curve` and
   `app-histogram` plots) and `schematic/schematic.spec.ts` (the meter,
-  battery, box, inductor and potentiometer symbols), and
+  battery, box, inductor, potentiometer and capacitor symbols), and
   `lesson/lesson-body.spec.ts` (which prose links the router takes),
   `lesson/lesson-sources.spec.ts` (when the sources list is open) and
   `lesson/lesson-html.spec.ts` (the compiler's text steps, plus a check that
-  `styles.scss` displays no code as a block except a marked formula), 360
+  `styles.scss` displays no code as a block except a marked formula), 387
   tests. `pnpm test:ci` runs them once and needs no `pnpm content` first.
 - **Contrast**: `tools/contrast-table.mjs` reads both palettes (and the
   `prefers-contrast: more` overrides) from `_pixel.scss`, computes WCAG 2.x

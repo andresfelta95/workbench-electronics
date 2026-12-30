@@ -21,6 +21,14 @@ export interface CurveMarker {
   readonly guide?: boolean;
 }
 
+/** A horizontal reference line at `at` (in y data units), dashed from the y
+ *  axis to the plot's right edge. `label` is drawn under its right end, or over
+ *  it when the line is too close to the x axis. */
+export interface CurveLevel {
+  readonly at: number;
+  readonly label: string;
+}
+
 /** Units of the 10-unit grid, as the schematic canvas. */
 const GRID = 10;
 
@@ -40,6 +48,9 @@ const AXIS_TEXT_DROP = 5;
 /** Marker labels closer than this to a plot edge anchor to that edge's side,
  *  so they never leave the drawing. */
 const LABEL_EDGE = 40;
+/** The level label's baseline below the line, and above it. */
+const LEVEL_LABEL_BELOW = 14;
+const LEVEL_LABEL_ABOVE = 6;
 
 interface PlacedTick {
   readonly pos: number;
@@ -61,15 +72,16 @@ interface PlacedMarker {
 
 /**
  * A minimal static XY plot: one series as a polyline, a log or linear x axis,
- * a linear y axis from 0, ticks with caller-formatted labels, and hollow or
- * filled square markers. Nothing on it is interactive; the widget's own
- * control is its cursor. (ROADMAP A2's `app-trace` is the larger primitive for
- * scope and Bode traces; it may absorb or wrap this one.)
+ * a linear y axis from 0, ticks with caller-formatted labels, hollow or filled
+ * square markers, and an optional dashed level line. Nothing on it is
+ * interactive; the widget's own control is its cursor. (ROADMAP A2's
+ * `app-trace` is the larger primitive for scope and Bode traces; it may absorb
+ * or wrap this one.)
  *
  * Pixel skin: `crispEdges`, stroke 2 with square caps, every coordinate
  * rounded to a whole unit, squares rather than circles. Colours come from the
  * `--pix-*` screen tokens (ink for the curve, titles and hollow marker, muted
- * for axes, ticks and guide, hot for the filled marker), with the prose tokens
+ * for axes, ticks, guide and level, hot for the filled marker), with the prose tokens
  * as a fallback outside a panel, so it follows both themes. The viewBox is
  * `w · 10 × h · 10`; at the schematic's width its text (`--pix-sch-text`)
  * renders at the schematic's size. The SVG keeps its aspect ratio from the
@@ -138,6 +150,18 @@ interface PlacedMarker {
           {{ yTitle() }}
         </text>
       }
+      @if (placedLevel(); as line) {
+        <path
+          class="level"
+          [attr.d]="'M' + plot().left + ' ' + line.y + ' H' + plot().right"
+          stroke-dasharray="8 4"
+        />
+        @if (line.label) {
+          <text class="label" [attr.x]="plot().right" [attr.y]="line.labelY" text-anchor="end">
+            {{ line.label }}
+          </text>
+        }
+      }
       @for (m of placedMarkers(); track $index) {
         @if (m.guide && m.guideTop < plot().bottom) {
           <path
@@ -184,6 +208,7 @@ interface PlacedMarker {
     }
     .axis,
     .guide,
+    .level,
     .stroke {
       fill: none;
       stroke-width: 2;
@@ -194,11 +219,13 @@ interface PlacedMarker {
       stroke-linecap: square;
     }
     .axis,
-    .guide {
+    .guide,
+    .level {
       stroke: var(--pix-screen-muted, var(--muted));
     }
     /* Butt caps, or square caps would lengthen each dash and close the gaps. */
-    .guide {
+    .guide,
+    .level {
       stroke-linecap: butt;
     }
     .stroke {
@@ -224,6 +251,7 @@ interface PlacedMarker {
     @media (forced-colors: active) {
       .axis,
       .guide,
+      .level,
       .stroke {
         stroke: CanvasText;
       }
@@ -256,6 +284,9 @@ export class Curve {
   readonly yTitle = input('');
   /** Drawn in order (later on top); outside the x range or not finite: skipped. */
   readonly markers = input<readonly CurveMarker[]>([]);
+  /** A dashed horizontal line, such as a threshold; outside 0 … yMax or not
+   *  finite: skipped. */
+  readonly level = input<CurveLevel | null>(null);
   /** The spoken text equivalent. Empty: the plot is decorative (hidden). */
   readonly label = input('');
 
@@ -338,6 +369,15 @@ export class Curve {
     const max = this.yMax();
     const inRange = this.yTicks().filter((t) => t.at >= 0 && t.at <= max);
     return this.place(inRange, this.mapY());
+  });
+
+  protected readonly placedLevel = computed(() => {
+    const level = this.level();
+    if (!level || !(level.at >= 0 && level.at <= this.yMax())) return null;
+    const y = this.mapY()(level.at);
+    const below = y + LEVEL_LABEL_BELOW;
+    const labelY = below < this.plot().bottom ? below : y - LEVEL_LABEL_ABOVE;
+    return { y, label: level.label, labelY };
   });
 
   protected readonly placedMarkers = computed((): PlacedMarker[] => {

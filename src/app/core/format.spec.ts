@@ -167,6 +167,12 @@ describe('formatPercent', () => {
 });
 
 describe('parseValue', () => {
+  it('reads the micro sign (U+00B5) and the Greek mu (U+03BC) as micro', () => {
+    for (const text of ['330u', '330\u00b5', '330\u03bc', '330 \u03bc']) {
+      expect(parseValue(text, 9), text).toBe(330 * 1e-6);
+    }
+  });
+
   it('returns the fallback for missing or malformed input', () => {
     expect(parseValue(undefined, 9)).toBe(9);
     expect(parseValue('', 9)).toBe(9);

@@ -204,6 +204,34 @@ export interface UiStrings {
     shapeFlatSpoken: string;
     /** Announced (aria-live) only when New batch is pressed. */
     newBatchSpoken: string;
+    /** Capacitor hold-up instrument. */
+    capacitance: string;
+    loadCurrent: string;
+    resetThreshold: string;
+    /** Over the gap in the drawing where the supply was connected. */
+    supplyLost: string;
+    holdupTime: string;
+    /** `{supply}` and `{threshold}` are voltages. */
+    fromSupplyTo: string;
+    voltageFallsAt: string;
+    chargeUsed: string;
+    /** `{share}` of the stored charge `{total}`. */
+    shareOfTotal: string;
+    timeToSave: string;
+    /** `{n}` is the number of bytes. */
+    bytesSaved: string;
+    bytesLost: string;
+    /** `{tol}` is the capacitor's tolerance, unsigned. */
+    lowPartFails: string;
+    /** The plot's label on the dashed threshold line. */
+    resetAt: string;
+    holdupSpoken: string;
+    holdupCircuitSpoken: string;
+    /** One of these three verdicts follows holdupCircuitSpoken. */
+    holdupSavedSpoken: string;
+    holdupMarginSpoken: string;
+    holdupLostSpoken: string;
+    holdupCurveSpoken: string;
   };
   theme: { toggle: string };
   langSwitch: { other: string };
@@ -265,6 +293,7 @@ const en: UiStrings = {
     backToCurriculum: 'All modules',
   },
   instruments: {
+    'cap-holdup': 'Capacitor hold-up time',
     'ohm-law': 'Ohm’s law',
     'resistor-network': 'Series and parallel',
     divider: 'Voltage divider',
@@ -427,6 +456,29 @@ const en: UiStrings = {
     shapeBellSpoken: 'bell-shaped',
     shapeFlatSpoken: 'flat',
     newBatchSpoken: 'Batch {k}: 95% of builds within {rel95}, furthest {farRel} off.',
+    capacitance: 'Capacitance',
+    loadCurrent: 'Load current',
+    resetThreshold: 'Reset threshold',
+    supplyLost: 'supply lost',
+    holdupTime: 'Hold-up time',
+    fromSupplyTo: 'from {supply} to {threshold}',
+    voltageFallsAt: 'Voltage falls at',
+    chargeUsed: 'Charge used',
+    shareOfTotal: '{share} of {total}',
+    timeToSave: 'Time to save',
+    bytesSaved: '{n} bytes: saved',
+    bytesLost: '{n} bytes: lost',
+    lowPartFails: 'a −{tol} part fails',
+    resetAt: 'reset at {threshold}',
+    holdupSpoken: 'Hold-up time equals capacitance times the voltage drop, divided by the current',
+    holdupCircuitSpoken:
+      'The {supply} supply is gone: the wire from it ends at an open gap. Capacitor C, {c}, alone feeds a microcontroller that draws {i} and resets at {threshold}. It keeps the chip running for {t}.',
+    holdupSavedSpoken: 'Saving {n} bytes takes {need}, so the data is saved.',
+    holdupMarginSpoken:
+      'Saving {n} bytes takes {need}, so the data is saved, but a capacitor {tol} below its marked value would lose it.',
+    holdupLostSpoken: 'Saving {n} bytes takes {need}, so the data is lost.',
+    holdupCurveSpoken:
+      'Voltage across the capacitor against time. It falls in a straight line from {supply} and reaches the {threshold} reset threshold after {t}.',
   },
   theme: { toggle: 'Switch theme' },
   langSwitch: { other: 'Español' },
@@ -497,6 +549,7 @@ const es: UiStrings = {
     backToCurriculum: 'Todos los módulos',
   },
   instruments: {
+    'cap-holdup': 'Tiempo de reserva de un condensador',
     'ohm-law': 'Ley de Ohm',
     'resistor-network': 'Serie y paralelo',
     divider: 'Divisor de tensión',
@@ -665,6 +718,30 @@ const es: UiStrings = {
     shapeFlatSpoken: 'plana',
     newBatchSpoken:
       'Lote {k}: el 95 % de los montajes, dentro de {rel95}; el más alejado, a {farRel}.',
+    capacitance: 'Capacitancia',
+    loadCurrent: 'Corriente de la carga',
+    resetThreshold: 'Umbral de reinicio',
+    supplyLost: 'sin alimentación',
+    holdupTime: 'Tiempo de reserva',
+    fromSupplyTo: 'de {supply} a {threshold}',
+    voltageFallsAt: 'La tensión baja a',
+    chargeUsed: 'Carga eléctrica usada',
+    shareOfTotal: 'el {share} de {total}',
+    timeToSave: 'Tiempo para guardar',
+    bytesSaved: '{n} bytes: guardados',
+    bytesLost: '{n} bytes: perdidos',
+    lowPartFails: 'pieza a −{tol}: falla',
+    resetAt: 'reinicio a {threshold}',
+    holdupSpoken:
+      'El tiempo de reserva es la capacitancia por la caída de tensión, dividida entre la corriente',
+    holdupCircuitSpoken:
+      'La fuente de {supply} ya no está: su cable termina en un hueco abierto. El condensador C, de {c}, alimenta por sí solo un microcontrolador que consume {i} y se reinicia a {threshold}. Lo mantiene en marcha durante {t}.',
+    holdupSavedSpoken: 'Guardar {n} bytes requiere {need}, así que los datos se guardan.',
+    holdupMarginSpoken:
+      'Guardar {n} bytes requiere {need}, así que los datos se guardan, pero con un condensador un {tol} por debajo de su valor marcado se perderían.',
+    holdupLostSpoken: 'Guardar {n} bytes requiere {need}, así que los datos se pierden.',
+    holdupCurveSpoken:
+      'Tensión en el condensador a lo largo del tiempo. Baja en línea recta desde {supply} y llega al umbral de reinicio, {threshold}, después de {t}.',
   },
   theme: { toggle: 'Cambiar tema' },
   langSwitch: { other: 'English' },

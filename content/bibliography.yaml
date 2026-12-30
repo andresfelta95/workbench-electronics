@@ -192,7 +192,11 @@ fortunato-5527:
   comment: "now hosted by Analog Devices"
   year: "2012"
   url: "https://www.analog.com/en/resources/technical-articles/temperature-and-voltage-variation-ceramic-capacitor.html"
-  modules: ["01 (MLCC DC bias)", "05", "11"]
+  modules:
+    - "01-03 (Table 2: 4.7 µF X7R at 12 V keeps 1.53 µF in 0805, 3.43 µF in 1206, 4.16 µF in 1210; Fig. 1 read at 2, 4, 6, 8, 10 and 16 V to ±0.03 µF; X7R names a temperature range and limit and says nothing about voltage; 1.0 µF X7R 0805 keeps about 85 % at 12 V; checked 2026-12-29 in the Internet Archive's copies, see BIBLIOGRAPHY.md §8)"
+    - "01-05 (type codes such as X7R imply nothing about voltage; read the data sheet of the specific part)"
+    - "05"
+    - "11"
 
 ti-slva477:
   section: "note"
@@ -456,6 +460,81 @@ johnson-2010:
   modules:
     - "01-01 (the folk claim, as an anecdote: in 1983 the author checked 300 resistors rated 10 % (carbon composition) and found none within ±1 % of nominal; with a flat spread the chance of that is 0.9^300 = 1.8 × 10^-14; his mentor's explanation was that the maker tested every part, discarded those outside ±10 % and \"pulled out all the good parts and sold them at a higher price with a ±5% tolerance\", leaving a gap in the middle)"
 
+chemicon-al-precautions:
+  section: "note"
+  authors: "Nippon Chemi-Con Corporation"
+  title: "Precautions and Guidelines (Aluminum Electrolytic Capacitors)"
+  container: "from catalogue CAT. No. E1001A"
+  year: "2026"
+  url: "https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-precaution-e.pdf"
+  comment: "Checked 2026-12-29 against the PDF the maker serves (4 pages, counted from the first). Non-solid aluminium electrolytics."
+  modules:
+    - "01-02 safety callouts (\"Never apply a reverse voltage or AC voltage. Connecting with wrong polarity will short-circuit or damage the capacitor with the pressure relief vent opening early on\", p. 1; a capacitor can recharge itself by recovery voltage, so discharge it through a resistor of approximately 1 kΩ before use, p. 2; the gas from a venting capacitor is more than 100 °C, never expose your face to it, flush eyes with water, wash electrolyte off skin with soap and water, p. 4)"
+
+chemicon-al-technote:
+  section: "note"
+  authors: "Nippon Chemi-Con Corporation"
+  title: "Technical Note: Judicious Use of Aluminum Electrolytic Capacitors"
+  container: "from catalogue CAT. No. E1001A"
+  year: "2026"
+  url: "https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-technote-e.pdf"
+  comment: "Checked 2026-12-29 against the PDF the maker serves (14 pages, counted from the first)."
+  modules:
+    - "01-02 (over-voltage and reverse voltage make heat and gas, raise the internal pressure and can open the vent or destroy the part; a reverse voltage of 1 V can reduce the capacitance, 2 to 3 V can shorten the life, more can open the vent, §5-6 p. 10; ESR is the series resistance of the electrolyte and paper separator, and electrolytics level off at a higher impedance than film parts, Figs. 14 and 15 p. 5; recovery voltage, discharge through 100 Ω to 1 kΩ, §7 p. 12)"
+
+tdk-al-general:
+  section: "note"
+  authors: "TDK Electronics AG"
+  title: "Aluminum Electrolytic Capacitors: General Technical Information"
+  year: "August 2026"
+  url: "https://www.tdk-electronics.tdk.com/download/185386/e724fb43668a157bc547c65b0cff75f8/pdf-generaltechnicalinformation.pdf"
+  comment: "Checked 2026-12-29 against the PDF the maker serves. The link carries a hash and may change with the next revision."
+  modules:
+    - "01-02 (construction: an etched aluminium foil, an oxide layer as the dielectric and a liquid electrolyte as the other electrode, §1 pp. 2–3; reversed, \"strong internal heat generation and gas emission may occur and destroy the capacitor\", p. 5; reverse voltage up to 1.5 V tolerable for under 1 s, not continuously, §3.1.6 p. 8; ESR depends on frequency and temperature, ESR = tan δ / (ωC), §3.5 p. 12; leakage current rises with the applied voltage, §3.7.2 p. 15)"
+
+murata-dc-bias-faq:
+  section: "note"
+  titleStyle: "quoted"
+  authors: "Murata Manufacturing"
+  title: "Capacitance of ceramic capacitors under DC voltage (FAQ char/0005)"
+  url: "https://www.murata.com/en-us/support/faqs/capacitor/ceramiccapacitor/char/0005"
+  comment: "Checked 2026-12-29. The title is descriptive: the page has no short title of its own. No figure is taken from its chart. Murata's site policy and data-download terms forbid reproducing its data without consent (BIBLIOGRAPHY.md §8), so only the statements are cited."
+  modules:
+    - "01-03 (capacitance of X5R/X7R-type parts falls as DC voltage is applied, in every maker's parts; the cause is the barium titanate dielectric, whose polarisation is held by the field; C0G-type parts have no DC bias characteristic)"
+
+wurth-anp062:
+  section: "note"
+  authors: "Puhane, F."
+  title: "LC Filter Design With MLCCs: Why The Applied Voltage Matters"
+  container: "Würth Elektronik Application Note ANP062a"
+  year: "31 Oct. 2018"
+  url: "https://www.we-online.com/components/media/o156393v410%20ANP062a%20EN.pdf"
+  comment: "Checked 2026-12-29. Its Fig. 5 curve is not used."
+  modules:
+    - "01-03 (class 1 and class 2 ceramics: class 1 is titanium dioxide, 1 pF to 33 nF in this maker's range, no voltage dependence; class 2 is barium titanate, 100 pF to 100 µF, voltage dependent, Table 1 p. 1; X7R means at most ±15 % between -55 °C and +125 °C, and any ceramic that meets it may be called X7R, pp. 1–2)"
+
+coilcraft-doc361:
+  section: "note"
+  authors: "Coilcraft"
+  title: "Current and Temperature Ratings"
+  container: "Document 361"
+  year: "revised 25 Sept. 2026"
+  url: "https://www.coilcraft.com/pdfs/Doc361_Current_Temp.pdf"
+  comment: "Checked 2026-12-29."
+  modules:
+    - "01-04 (Isat: the current at which inductance has dropped a specified amount below its value with no DC current; Irms: the DC current that heats the part a specific amount above 25 °C ambient, attributed to I²R losses; for some inductors Isat is lower than Irms and for many it is higher, p. 1; Irms measured in still air with no heat sinking, typically a 40 °C rise for power inductors, p. 1; DCR at another temperature = DCR25 · (1 + 0.00385 · (T − 25)), eq. 4)"
+
+ti-ssztav7:
+  section: "note"
+  authors: "Texas Instruments"
+  title: "Waveform Audit: Is Your Inductor Saturated?"
+  container: "Technical Article SSZTAV7"
+  year: "Sept. 2016"
+  url: "https://www.ti.com/lit/ta/ssztav7/ssztav7.pdf"
+  comment: "Checked 2026-12-29. No author is printed; Fig. 1 has no values and is not used."
+  modules:
+    - "01-04 (saturation current is a defined percentage drop, generally 30 %, arbitrary and different between makers; hard saturation drops drastically, soft saturation, on a powdered core, progressively; the inductance against current curve is preferable to the single number, p. 1; the saturation current is lower when hot, p. 2)"
+
 # ---------------------------------------------------------------------------
 # §3 Standards and specifications
 # ---------------------------------------------------------------------------
@@ -548,7 +627,11 @@ microchip-atmega328p:
   year: "2018"
   identifier: "DS40002061"
   url: "https://www.microchip.com/en-us/product/atmega328p"
-  modules: ["00-03 (ADC source impedance, REVIEW m-08)", "06", "10"]
+  modules:
+    - "00-03 (ADC source impedance, REVIEW m-08)"
+    - "01-02 (ATmega328P, active at 8 MHz and 5 V: 5.2 mA typical, 9 mA maximum, Table 29-8 p. 312; maximum frequency linear from 4 MHz at 1.8 V to 10 MHz at 2.7 V and 20 MHz at 4.5 V, Fig. 29-1 p. 312; brown-out level min/typ/max 2.5/2.7/2.9 V and 4.1/4.3/4.5 V, Table 29-12 p. 314; reset is immediate below the level, §11.5 p. 58; EEPROM write 3.3 ms typical, Table 8-2; supply current against voltage at 8 MHz and 25 °C, about 5.4 mA at 5 V and 2.6 mA at 2.7 V, read from Fig. 35-5 p. 599; checked 2026-12-29 in DS40002061A, 2018; pp. 312 and 314 are the same in DS40002061B, 2020)"
+    - "06"
+    - "10"
 
 yageo-cfr:
   section: "datasheet"
@@ -573,6 +656,7 @@ yageo-rc-l:
   url: "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L"
   modules:
     - "00-01 (1/10 W surface-mount: RC0603 rated power 1/10 W at 70 °C; a high-power 0603 option is 1/5 W)"
+    - "01-05 (the same RC0603 row, as a rating that holds at a stated temperature)"
     - "01-01 (thick-film chip: tolerance codes B = ±0.1 %, D = ±0.5 %, F = ±1.0 %, J = ±5.0 %, Ordering Information p. 2; 5 % parts from E24, 1 % and 0.5 % from E24/E96, marking p. 3 and Table 2; RC0603 1/10 W temperature coefficient ±100 ppm/°C for 10 Ω < R ≤ 10 MΩ and ±200 ppm/°C for 1–10 Ω and 10–22 MΩ, Table 2 p. 5, measured at +25/-55 °C and +25/+125 °C, MIL-STD-202 Method 304, Table 5 p. 8; \"the resistor is laser trimmed to the rated resistance value\", Construction p. 4; life/endurance at 70 °C, 1,000 h, RCWV 1.5 h on 0.5 h off: ±(1 % + 50 mΩ) for B/D/F tolerances and ±(3 % + 50 mΩ) for J, Table 5 p. 8; checked 2026-11-04)"
 
 kingbright-wp7113id:
@@ -786,6 +870,122 @@ vishay-tnpw-e3:
   modules:
     - "01-01 (thin-film chip, sizes 0201 to 1210: tolerance ±1 %, ±0.5 %, ±0.1 % (0201: ±0.5 %, ±0.1 % only) and temperature coefficient ±50, ±25, ±15 or ±10 ppm/K (0201: ±25 ppm/K only), Technical Specifications p. 1, measured at (20/-55/20) °C and (20/125/20) °C, test table p. 12; ±1 % from E24/E96, ±0.5 % and ±0.1 % from E24/E192, pp. 3–4; maximum resistance change at rated dissipation after 1000 h: ≤ 0.05 % (general mode, film at 125 °C), ≤ 0.10 % (power, 155 °C), ≤ 0.20 % (advanced, 175 °C); after 8000 h ≤ 0.10 % and ≤ 0.20 %, p. 2; \"A special laser is used to achieve the target value by smoothly fine trimming the resistive layer\", Description p. 5)"
 
+chemicon-kmq:
+  section: "datasheet"
+  authors: "Nippon Chemi-Con Corporation"
+  title: "Aluminum Electrolytic Capacitors, KMQ Series"
+  container: "catalogue CAT. No. E1001A"
+  year: "2026"
+  url: "https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-all-e.pdf"
+  comment: "Checked 2026-12-29 in the full catalogue the maker serves (429 pages, 8 MB); the series is on PDF pages 151 and 152."
+  modules:
+    - "01-02 (radial lead, 6.3 to 450 V, 22 to 22,000 µF, tolerance ±20 % (M); leakage at 6.3 to 100 V at most 0.03CV or 4 µA after 1 minute at 20 °C and rated voltage; tan δ at most 0.16 at 25 V and 0.20 at 16 V, 120 Hz; the longer lead is +, dimension drawing, PDF p. 151; 10 × 12.5 mm can: 1000 µF 16 V, 470 µF 25 V, 330 µF 35 V, 220 µF 50 V, PDF p. 152)"
+
+kemet-goldmax-x7r:
+  section: "datasheet"
+  authors: "KEMET Electronics Corporation"
+  title: "Radial Leaded Multilayer Ceramic Capacitors: Goldmax, 300 Series, Conformally Coated, X7R Dielectric, 25 – 250 VDC (Commercial Grade)"
+  year: "5 Aug. 2025"
+  identifier: "C1050_GOLDMAX_X7R"
+  url: "https://content.kemet.com/datasheets/KEM_C1050_GOLDMAX_X7R.pdf"
+  comment: "Checked 2026-12-29 against the PDF KEMET serves; printed date 8/5/2025, read as month/day."
+  modules:
+    - "01-02 (ceramic with legs: 100 pF to 10 µF, 25 to 250 V, ±5 %, ±10 % or ±20 %, \"Non-polar device\", p. 2; capacitance changes with time and voltage, and by at most ±15 % from -55 °C to +125 °C, p. 1; capacitance code in pF, two digits then the number of zeros; J ±5 %, K ±10 %, M ±20 %, p. 1)"
+
+wima-mks2:
+  section: "datasheet"
+  authors: "WIMA"
+  title: "WIMA MKS 2: Metallized Polyester (PET) Capacitors in PCM 5 mm"
+  edition: "03.26"
+  url: "https://www.wima.de/wp-content/uploads/media/e_WIMA_MKS_2.pdf"
+  comment: "Checked 2026-12-29 against the PDF WIMA serves; the sheet does not say \"non-polar\", but gives an AC rating for every part."
+  modules:
+    - "01-02 (film: 0.01 to 4.7 µF, 63 to 630 VDC, ±20 %, ±10 %, ±5 %; 4.7 µF 63 V is 11 × 18 × 7.2 mm (W × H × L), first two pages)"
+
+kemet-c1003-c0g:
+  section: "datasheet"
+  authors: "KEMET Electronics Corporation"
+  title: "Surface Mount Multilayer Ceramic Chip Capacitors (SMD MLCCs): C0G Dielectric, 10 – 250 VDC (Commercial Grade)"
+  container: "C1003_C0G"
+  year: "20 Feb. 2025"
+  url: "https://content.kemet.com/datasheets/KEM_C1003_C0G_SMD.pdf"
+  comment: "Checked 2026-12-29."
+  modules:
+    - "01-03 (C0G: \"No capacitance change with respect to applied rated DC voltage\" and \"No capacitance decay with time\", and values only up to 0.47 µF, Benefits)"
+
+tdk-cga4j1-1e475:
+  section: "datasheet"
+  authors: "TDK Corporation"
+  title: "CGA4J1X7R1E475M125AE Characterization Sheet (Multilayer Ceramic Chip Capacitors)"
+  year: "10 Feb. 2020"
+  url: "https://www.farnell.com/datasheets/3920982.pdf"
+  comment: "Checked 2026-12-29 in Farnell's copy of the maker's sheet; TDK's own site refused automated access. Two points were read from the vector DC bias graph, ±1 percentage point."
+  modules:
+    - "01-03 (4.7 µF, 25 V, X7R, 0805: change under DC voltage about -35 % at 10 V and -45 % at 12.5 V, so about -43 % at 12 V, typical, read from the graph)"
+
+tdk-cga5l3-1h475:
+  section: "datasheet"
+  authors: "TDK Corporation"
+  title: "CGA5L3X7R1H475K160AE Characterization Sheet (Multilayer Ceramic Chip Capacitors)"
+  year: "17 Mar. 2017"
+  url: "https://www.farnell.com/datasheets/3921044.pdf"
+  comment: "Checked 2026-12-29 in Farnell's copy of the maker's sheet. Two points were read from the vector DC bias graph, ±1 percentage point."
+  modules:
+    - "01-03 (4.7 µF, 50 V, X7R, 1206: change under DC voltage about -15 % at 10 V and -22 % at 12.5 V, so about -21 % at 12 V, typical, read from the graph)"
+
+tdk-c2012x7r1h475:
+  section: "datasheet"
+  authors: "TDK Corporation"
+  title: "C2012X7R1H475K125AC, Multilayer Ceramic Chip Capacitors"
+  comment: "Checked 2026-12-29 in Farnell's copy, created from TDK's website on 29 Dec. 2024. Its graphs were not read."
+  url: "https://www.farnell.com/datasheets/4464535.pdf"
+  modules:
+    - "01-05 (4.7 µF ±10 %, 50 VDC, X7R, 0805, p. 1; the characteristic graphs carry the line \"This is reference data, and does not guarantee the products characteristics\", p. 2)"
+
+samsung-cl21b475ko:
+  section: "datasheet"
+  authors: "Samsung Electro-Mechanics"
+  title: "CL21B475KOQVPJE, Specification of Automotive MLCC (Reference Sheet)"
+  year: "21 July 2023"
+  url: "https://www.farnell.com/datasheets/4788274.pdf"
+  comment: "Checked 2026-12-29 in Farnell's copy, 39 pages. It gives no DC bias curve for this part, only an example for another one."
+  modules:
+    - "01-05 (4.7 µF ±10 %, 16 V, X7R, 0805, p. 1; capacitance is measured at 25 °C, 1 kHz ±10 % and 1.0 ±0.2 Vrms, p. 2; X7R is a ±15 % limit from -55 °C to +125 °C; the DC voltage effect is described on p. 16, with an example curve for an X5R 10 µF 6.3 V part)"
+
+coilcraft-mss1048:
+  section: "datasheet"
+  authors: "Coilcraft"
+  title: "Shielded Power Inductors, MSS1048"
+  container: "Document 462"
+  year: "revised 24 June 2026"
+  url: "https://www.coilcraft.com/pdfs/mss1048.pdf"
+  comment: "Checked 2026-12-29 against the PDF the maker serves. Two points were read from the vector L vs current graph (log scales); the graph sits up to 4 percentage points below the table."
+  modules:
+    - "01-04 (MSS1048-103ML: ferrite core, 10 µH ±20 % at 100 kHz, 0.1 Vrms, 0 Adc, DCR 23.0 mΩ max, Isat 3.08, 3.84 and 4.32 A for 10, 20 and 30 % drop, Irms 3.99 and 4.79 A for a 20 and 40 °C rise from 25 °C ambient, p. 1; 10 × 10.2 mm, 4.8 mm high; typical inductance about 97 % at 2 A and 53 % at 5 A, read from the graph, p. 2, where the curve ends)"
+    - "01-05 (the conditions in notes 2, 4 and 5; Irms is \"for reference only\", p. 1)"
+
+coilcraft-xal60xx:
+  section: "datasheet"
+  authors: "Coilcraft"
+  title: "Shielded Power Inductors, XAL60xx"
+  container: "Document 887"
+  year: "revised 25 Feb. 2026"
+  url: "https://www.coilcraft.com/pdfs/xal60xx.pdf"
+  comment: "Checked 2026-12-29 against the PDF the maker serves. Four points were read from the vector L vs current graph, ±1 percentage point."
+  modules:
+    - "01-04 (XAL6060-103ME: composite core, \"Soft saturation\", 10 µH ±20 %, DCR 27.00 mΩ typical and 29.82 mΩ max, Isat 7.6 A for a typical 30 % drop, Irms 5.0 and 7.0 A for a 20 and 40 °C rise, p. 1; about 6.56 × 6.36 mm, 6.1 mm high max; typical inductance about 95 % at 2 A, 87.5 % at 4 A, 77.5 % at 6 A and 61.5 % at 9 A of its value with no current, read from the graph, p. 3)"
+
+coilcraft-xal40xx:
+  section: "datasheet"
+  authors: "Coilcraft"
+  title: "Shielded Power Inductors, XAL40xx"
+  container: "Document 806"
+  year: "revised 25 Feb. 2026"
+  url: "https://www.coilcraft.com/pdfs/xal4000.pdf"
+  comment: "Checked 2026-12-29 against the PDF the maker serves."
+  modules:
+    - "01-04 (XAL4040-103ME: 10 µH in a smaller body, about 4 mm on a side and 4.1 mm high max, DCR 84.0 mΩ typical and 92.4 mΩ max, Isat 3.0 A for a 30 % drop, Irms 2.2 and 3.1 A for a 20 and 40 °C rise, p. 1)"
+
 # ---------------------------------------------------------------------------
 # §5 Online courses, references and tools
 # ---------------------------------------------------------------------------
@@ -803,6 +1003,7 @@ kuphaldt-liec:
     - "00–07"
     - "00-06 (Vol. I ch. 2 \"Calculating Electric Power\": P = I²R and P = E²/R, Joule's law; ch. 2 \"Resistors\": resistors are rated in watts for the heat they can dissipate without overheating, and the power rating is roughly proportional to physical size; checked 2026-10-28 through a web.archive.org copy because the live site refuses scripted requests)"
     - "00-07 (Vol. I ch. 10 \"DC Network Analysis\", section \"Thevenin's Theorem\": any linear circuit can be simplified to a single voltage source and series resistance connected to a load, and the theorem is especially useful when the load resistance changes; section \"Maximum Power Transfer Theorem\": \"the maximum amount of power will be dissipated by a load resistance when that load resistance is equal to the Thevenin/Norton resistance of the network supplying the power\", and maximum power transfer does not coincide with maximum efficiency; checked 2026-10-30 on the author's original copy at ibiblio.org/kuphaldt/electricCircuits/DC/DC_10.html because allaboutcircuits.com and web.archive.org returned 403)"
+    - "01-02 (Vol. I ch. 13 \"Capacitors\": \"a capacitor's current is directly proportional to how quickly the voltage across it is changing\"; electrolytics are polarised and mark their negative lead, ceramic and plastic film parts are not; for a given size, a higher working voltage means less capacitance; a real capacitor has a series and a leakage resistance; checked 2026-12-29 at ibiblio.org/kuphaldt/electricCircuits/DC/DC_13.html)"
 
 mit-6002-2007:
   section: "web"
@@ -923,7 +1124,7 @@ openstax-fisica-u2-es:
   title: "Física universitaria, volumen 2"
   url: "https://openstax.org/books/física-universitaria-volumen-2"
   lang: "es"
-  modules: ["00", "01", "02", "00-06 (§9.5 Energía eléctrica y potencia: P = IV = I²R = V²/R, a resistor dissipates the power as heat)", "00-07 (§10.1 Fuerza electromotriz, subsection \"Resistencia interna y voltaje de los terminales\": a real battery has internal resistance r, the terminal voltage is the emf minus Ir and falls as the current rises, and r generally rises as the battery runs down; checked 2026-10-30 at openstax.org/books/física-universitaria-volumen-2/pages/10-1-fuerza-electromotriz)", "01-01 (§9.3 Resistividad y resistencia, subsection \"Dependencia de la temperatura de la resistividad\": R = R0(1 + αΔT), eq. 9.10, with R0 usually taken at 20 °C, and α is the temperature coefficient of the material; Tabla 9.1 (at 20 °C) gives α in (°C)⁻¹ of 0,0039 for copper, 0,0004 for nichrome, 0,00003 for constantan, 0,000002 for manganin and −0,0005 for carbon, i.e. 3900, 400, 30, 2 and −500 ppm/K (converted); \"Un resistor tiene cuatro bandas de color […] El cuarto color representa la tolerancia del resistor\", Figura 9.16 example 20 × 10⁵ Ω ± 10 %; checked 2026-11-04 at openstax.org/books/física-universitaria-volumen-2/pages/9-3-resistividad-y-resistencia; the material coefficients are bulk-material values, not resistor specifications)"]
+  modules: ["00", "01", "02", "00-06 (§9.5 Energía eléctrica y potencia: P = IV = I²R = V²/R, a resistor dissipates the power as heat)", "00-07 (§10.1 Fuerza electromotriz, subsection \"Resistencia interna y voltaje de los terminales\": a real battery has internal resistance r, the terminal voltage is the emf minus Ir and falls as the current rises, and r generally rises as the battery runs down; checked 2026-10-30 at openstax.org/books/física-universitaria-volumen-2/pages/10-1-fuerza-electromotriz)", "01-01 (§9.3 Resistividad y resistencia, subsection \"Dependencia de la temperatura de la resistividad\": R = R0(1 + αΔT), eq. 9.10, with R0 usually taken at 20 °C, and α is the temperature coefficient of the material; Tabla 9.1 (at 20 °C) gives α in (°C)⁻¹ of 0,0039 for copper, 0,0004 for nichrome, 0,00003 for constantan, 0,000002 for manganin and −0,0005 for carbon, i.e. 3900, 400, 30, 2 and −500 ppm/K (converted); \"Un resistor tiene cuatro bandas de color […] El cuarto color representa la tolerancia del resistor\", Figura 9.16 example 20 × 10⁵ Ω ± 10 %; checked 2026-11-04 at openstax.org/books/física-universitaria-volumen-2/pages/9-3-resistividad-y-resistencia; the material coefficients are bulk-material values, not resistor specifications)", "01-02 (§8.1 Condensadores y capacitancia: C = Q/V, eq. 8.1; \"un faradio es un culombio por un voltio\"; an electrolytic capacitor only works with the right polarity; checked 2026-12-29)", "01-04 (§14.2 Autoinducción e inductores: ε = −L dI/dt, eq. 14.10; the emf opposes the change of current and is zero when the current is steady; checked 2026-12-29)"]
   comment: "Ch. 9 (current and resistance), 10 (DC circuits, Kirchhoff's rules, RC circuits), 14 (inductance), 15 (AC circuits); free, openly licensed"
 
 hyperphysics-es:

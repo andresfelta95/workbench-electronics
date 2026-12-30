@@ -9,6 +9,7 @@ import type { Type } from '@angular/core';
  * the build fails until both languages have one.
  */
 export const WIDGETS = {
+  'cap-holdup': () => import('../widgets/cap-holdup/cap-holdup').then((m) => m.CapHoldupWidget),
   'ohm-law': () => import('../widgets/ohm-law/ohm-law').then((m) => m.OhmLawWidget),
   'resistor-network': () =>
     import('../widgets/resistor-network/resistor-network').then((m) => m.ResistorNetworkWidget),

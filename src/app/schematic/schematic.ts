@@ -333,12 +333,20 @@ export class SchPot extends SchSymbol {
   );
 }
 
-/** Capacitor: two plates, drawn vertically with pins top and bottom. */
+/**
+ * Capacitor: two plates, drawn vertically with pins top and bottom. `plus`
+ * marks the top plate as the + side of a polarised part (an electrolytic),
+ * beside the top lead as on `schSource`. Off by default: ceramic and film
+ * parts have no polarity.
+ */
 @Component({
   selector: 'svg:g[schCapacitor]',
   template: `
     <svg:g [attr.transform]="transform()" [attr.class]="klass()">
       <svg:path class="stroke" d="M0 0 v14 M-11 14 h22 M-11 22 h22 M0 22 v14" />
+      @if (plus()) {
+        <svg:text class="label" x="-8" y="10" text-anchor="end">+</svg:text>
+      }
       <svg:text class="label" x="16" y="16">{{ name() }}</svg:text>
       <svg:text class="value" x="16" y="28">{{ value() }}</svg:text>
     </svg:g>
@@ -348,6 +356,7 @@ export class SchPot extends SchSymbol {
 export class SchCapacitor extends SchSymbol {
   readonly name = input('C');
   readonly value = input('');
+  readonly plus = input(false);
 }
 
 /** DC source: long plate positive, short plate negative, pins top and bottom. */

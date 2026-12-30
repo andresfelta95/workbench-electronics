@@ -6,6 +6,7 @@ import {
   SchBattery,
   SchBatteryKind,
   SchBox,
+  SchCapacitor,
   SchInductor,
   SchInductorKind,
   SchMeter,
@@ -879,5 +880,49 @@ describe('schPot', () => {
     const { group } = await renderHost(BarePotHost, 'schPot');
     expect(pathOf(group)).toContain('M16 20 H30');
     expect(group.querySelector('text.label')?.textContent?.trim()).toBe('R');
+  });
+});
+
+/** Hosts one capacitor with its default `plus`, and one driven by a signal. */
+@Component({
+  imports: [SchCapacitor],
+  template: `
+    <svg>
+      <svg:g schCapacitor value="100 nF" />
+      <svg:g schCapacitor value="470 µF" [plus]="plus()" />
+    </svg>
+  `,
+})
+class CapacitorHost {
+  readonly plus = signal(true);
+}
+
+describe('schCapacitor', () => {
+  it('draws a + beside the top lead only when asked, and nothing else changes', async () => {
+    TestBed.configureTestingModule({ imports: [CapacitorHost] });
+    const fixture = TestBed.createComponent(CapacitorHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const [plain, polarised] = [...root.querySelectorAll('g[schCapacitor] > g')];
+    const texts = (g: Element) => [...g.querySelectorAll('text')].map((t) => t.textContent?.trim());
+    const path = 'M0 0 v14 M-11 14 h22 M-11 22 h22 M0 22 v14';
+
+    expect(texts(plain)).toEqual(['C', '100 nF']);
+    expect(plain.querySelector('path')!.getAttribute('d')).toBe(path);
+    expect(texts(polarised)).toEqual(['+', 'C', '470 µF']);
+    expect(polarised.querySelector('path')!.getAttribute('d')).toBe(path);
+
+    const plus = polarised.querySelector('text')!;
+    expect(plus.getAttribute('class')).toBe('label');
+    expect(plus.getAttribute('text-anchor')).toBe('end');
+    expect(Number(plus.getAttribute('x'))).toBeLessThan(0);
+    // Above the top plate, which is at y = 14.
+    expect(Number(plus.getAttribute('y'))).toBeLessThan(14);
+
+    fixture.componentInstance.plus.set(false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(texts(polarised)).toEqual(['C', '470 µF']);
   });
 });
