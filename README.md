@@ -3,10 +3,9 @@
 Interactive electronics course at **https://electronics.paisbru.com** — bilingual
 (EN/ES), fully static, and free with no paid tier.
 
-Every concept ships with an instrument the reader operates and a consequence they
-see or hear at the same instant. Circuits are drawn as SVG components, not
-images, so values update live and the prose can highlight the part it is talking
-about.
+Every lesson has at least one instrument the reader operates. Circuits are drawn
+as SVG components, not images, so the drawing and the readings follow the values
+the reader sets.
 
 ## Language policy
 
@@ -62,15 +61,17 @@ git-ignored. `pnpm content` recreates them.
    content/es/02-time-and-frequency/03-rc-transient.md
    ```
 
-2. Front matter (`slug`, `title` and `summary` required; `minutes` and
-   `references` optional):
+   The two digits at the start of the file name are the lesson's number. The
+   site and the prose both write it with the module's: `02-03`.
+
+2. Front matter (`slug`, `title` and `summary` required; `references`
+   optional):
 
    ```yaml
    ---
    slug: rc-transient        # the URL segment, translated per language
    title: The RC transient
    summary: One sentence, used on the module page and as the meta description.
-   minutes: 9
    references:               # ids from content/bibliography.yaml
      - horowitz-hill-2015
      - id: fluke-11x-manual
@@ -78,11 +79,15 @@ git-ignored. `pnpm content` recreates them.
    ---
    ```
 
+   Reading time is computed at build, not written: words of EN prose / 180, plus
+   2 minutes per instrument, for both languages. A `minutes:` line is accepted
+   and ignored.
+
    Each `references` item is an id, or `{ id, note }` with a note in the
    lesson's language (use it to name the figure the source backs). EN and ES of
    a lesson must cite the same ids. The page renders them after the body as
-   "Sources and further reading" ("Fuentes y lecturas recomendadas"); on ES
-   pages an entry with a Spanish edition adds an "En español: …" line.
+   "Sources and further reading" ("Fuentes y lecturas recomendadas"), a list
+   that starts closed and shows its count; on ES pages an entry with a Spanish edition adds an "En español: …" line.
 
    Sources live in `content/bibliography.yaml`, a mapping keyed by id:
 
@@ -121,6 +126,16 @@ git-ignored. `pnpm content` recreates them.
    :::
    ```
 
+   Three things follow from how you write the prose:
+
+   - A paragraph that is one code span and nothing else, not even a full stop,
+     is shown as a display formula. Any other code span stays in its sentence.
+   - "lesson 00-03" ("lección 00-03", and lists such as "lessons 00-03 and
+     00-05") becomes a link once that lesson is published. Until then it stays
+     plain text, so a pointer to a later lesson needs no follow-up edit.
+   - Each `##` heading appears in "On this page" and gets an anchor made from
+     its text, per language. Rewording a heading changes its anchor.
+
 4. `pnpm content`. The build fails loudly if the two languages disagree about
    which modules or lessons exist, so a half-translated lesson cannot ship. It
    also fails on an unknown or duplicate reference id, a malformed
@@ -140,7 +155,9 @@ written" rather than disappearing — the full path is public from day one.
    `this.props()['key']` and wrap numbers in `parseValue`: the build derives
    the props a widget accepts (and which are numeric) from exactly those
    reads, and fails on anything else.
-2. Register it in `src/app/lesson/widget-registry.ts` as a dynamic import.
+2. Register it in `src/app/lesson/widget-registry.ts` as a dynamic import, and
+   give it the name readers see, in both languages, under `instruments` in
+   `src/app/i18n/ui.ts`. `ng build` fails while a name is missing.
 3. Reference it from any lesson with `::widget{type="your-type"}`, unindented
    on a line of its own; a malformed `::widget` line fails the build.
 

@@ -1,5 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
+import { ViewportScroller } from '@angular/common';
+import { Component, computed, DOCUMENT, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { anchorOffset } from './core/anchors';
 import { Content } from './core/content';
 import { I18n } from './core/i18n';
 import { RouteState } from './core/route-state';
@@ -28,4 +30,9 @@ export class App {
   });
 
   protected readonly year = new Date().getFullYear();
+
+  constructor() {
+    const document = inject(DOCUMENT);
+    inject(ViewportScroller).setOffset(() => [0, anchorOffset(document)]);
+  }
 }

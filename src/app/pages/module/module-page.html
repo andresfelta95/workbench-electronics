@@ -17,17 +17,17 @@
       <section class="lessons">
         <h2 class="lessons__label">{{ t().module.lessons }}</h2>
         <ol>
-          @for (lesson of module.lessons; track lesson.id; let i = $index) {
+          @for (lesson of module.lessons; track lesson.id) {
             <li>
               <a [routerLink]="['/', lang(), module.slug, lesson.slug]">
-                <span class="lesson__n">{{ module.number }}.{{ i + 1 }}</span>
+                <span class="lesson__n">{{ lesson.number }}</span>
                 <span class="lesson__body">
                   <span class="lesson__title">{{ lesson.title }}</span>
                   <span class="lesson__summary">{{ lesson.summary }}</span>
                   @if (lesson.widgets.length) {
                     <span class="lesson__widgets">
-                      @for (widget of lesson.widgets; track $index) {
-                        <span class="chip">{{ widget }}</span>
+                      @for (widget of lesson.widgets; track widget) {
+                        <span class="chip">{{ t().instruments[widget] }}</span>
                       }
                     </span>
                   }

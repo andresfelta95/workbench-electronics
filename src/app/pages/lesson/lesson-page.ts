@@ -3,13 +3,14 @@ import { RouterLink } from '@angular/router';
 import { Content } from '../../core/content';
 import { I18n } from '../../core/i18n';
 import { Seo } from '../../core/seo';
-import type { Lang, Lesson } from '../../core/content.types';
+import type { Lang, Lesson, LessonHeading } from '../../core/content.types';
 import { LessonBody } from '../../lesson/lesson-body';
 import { LessonSources } from '../../lesson/lesson-sources';
+import { LessonToc } from '../../lesson/lesson-toc';
 
 @Component({
   selector: 'app-lesson',
-  imports: [RouterLink, LessonBody, LessonSources],
+  imports: [RouterLink, LessonBody, LessonSources, LessonToc],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.scss',
 })
@@ -29,10 +30,14 @@ export class LessonPage {
     this.content.moduleBySlug(this.lang(), this.moduleSlug()),
   );
 
-  protected readonly position = computed(() => {
-    const module = this.module();
-    const index = module?.lessons.findIndex((l) => l.slug === this.lessonSlug()) ?? -1;
-    return module && index >= 0 ? `${module.number}.${index + 1}` : '';
+  /** The body's sections, then Sources, which is chrome rather than content. */
+  protected readonly headings = computed<LessonHeading[]>(() => {
+    const lesson = this.lesson();
+    if (!lesson) return [];
+    const { sources, sourcesId } = this.t().lesson;
+    return lesson.references.length > 0
+      ? [...lesson.headings, { id: sourcesId, text: sources }]
+      : lesson.headings;
   });
 
   protected readonly neighbours = computed(() =>

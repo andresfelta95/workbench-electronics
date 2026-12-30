@@ -1,4 +1,5 @@
-<a class="skip-link" href="#main">{{ t().nav.skipToContent }}</a>
+<!-- A routerLink, not href="#main": with <base href="/"> that would leave the page. -->
+<a class="skip-link" [routerLink]="[]" fragment="main">{{ t().nav.skipToContent }}</a>
 
 <header class="masthead">
   <div class="page masthead__inner">

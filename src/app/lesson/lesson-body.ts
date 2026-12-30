@@ -1,4 +1,5 @@
 import { Component, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
 import { I18n } from '../core/i18n';
 import type { LessonBlock } from '../core/content.types';
 import { WidgetHost } from './widget-host';
@@ -6,11 +7,22 @@ import { WidgetHost } from './widget-host';
 @Component({
   selector: 'app-lesson-body',
   imports: [WidgetHost],
+  host: { '(click)': 'followLink($event)' },
   template: `
     @for (block of blocks(); track $index) {
       @switch (block.kind) {
         @case ('html') {
-          <div class="prose" [innerHTML]="block.html"></div>
+          @if (block.heading; as heading) {
+            <div class="prose section">
+              <!-- Focusable from script only: following an anchor moves focus here. -->
+              <h2 tabindex="-1" [id]="heading.id" [innerHTML]="heading.html"></h2>
+              @if (block.html) {
+                <div class="prose" [innerHTML]="block.html"></div>
+              }
+            </div>
+          } @else {
+            <div class="prose" [innerHTML]="block.html"></div>
+          }
         }
         @case ('callout') {
           <div class="callout" role="note" [attr.data-tone]="block.tone">
@@ -25,7 +37,7 @@ import { WidgetHost } from './widget-host';
             <figcaption class="instrument__label">
               <span class="instrument__dot"></span>
               {{ i18n.t().lesson.interactive }}
-              <code>{{ block.type }}</code>
+              <span class="instrument__name">{{ i18n.t().instruments[block.type] }}</span>
             </figcaption>
             <app-widget-host [type]="block.type" [props]="block.props" />
           </figure>
@@ -38,6 +50,11 @@ import { WidgetHost } from './widget-host';
       display: flex;
       flex-direction: column;
       gap: 26px;
+    }
+
+    /* The gap above already gives a section 26 px of its 1.9em. */
+    .section h2 {
+      margin-top: calc(1.9em - 26px);
     }
 
     .callout {
@@ -103,8 +120,9 @@ import { WidgetHost } from './widget-host';
       padding-bottom: 8px;
     }
 
-    .instrument__label code {
+    .instrument__name {
       color: var(--copper);
+      font-size: 12px;
       text-transform: none;
       letter-spacing: 0.02em;
     }
@@ -121,4 +139,20 @@ import { WidgetHost } from './widget-host';
 export class LessonBody {
   readonly blocks = input.required<LessonBlock[]>();
   protected readonly i18n = inject(I18n);
+  private readonly router = inject(Router);
+
+  /**
+   * Links inside the rendered prose are plain HTML, so a click on one would
+   * reload the app. Internal ones go through the router instead; a click the
+   * browser gives another meaning (new tab, download) is left alone.
+   */
+  protected followLink(event: MouseEvent): void {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest('.prose a[href]') : null;
+    const href = link?.getAttribute('href');
+    if (!link || !href || !/^\/(?!\/)/.test(href) || link.hasAttribute('target')) return;
+    event.preventDefault();
+    void this.router.navigateByUrl(href);
+  }
 }
