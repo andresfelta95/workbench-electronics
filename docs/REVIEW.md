@@ -1,5 +1,79 @@
 # Review: roadmap, pixel-art skin, module 00 content, sources
 
+## Verification: lesson 01-03 MLCC DC bias and `mlcc-derating` (2026-12-30)
+
+This is an independent check of branch `content/01-03-mlcc-dc-bias`: the
+uncommitted changes on top of `origin/main` (`08a1fdc`).
+
+**Ready to merge: yes.** No Blocker, Major or Minor finding is open. The brief's
+decisions D-1 to D-8 are still waiting for the maintainer.
+
+### What changed
+
+- Lesson 01-03 in EN and ES, with the `mlcc-derating` instrument.
+- `above` on `app-curve`'s `level`.
+- `lessonResolver` waits at most 3 seconds for instruments, with a new spec.
+- Bibliography notes, glossary, ROADMAP, ARCHITECTURE, DESIGN-PIXEL-ART and the
+  brief updated.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `pnpm build` (inside `flock`, copied to `/tmp/dv-dist`) | Pass: 47 prerendered routes. |
+| `pnpm test:ci` | **19 files, 408 tests pass.** |
+| `pnpm check:contrast` | 28 pairs × 2 themes (+ `prefers-contrast: more`) pass; table current. |
+| axe on the private copy | **0 violations**, 47 routes × 4 theme states = 188 pages. |
+| Data | `CURVES` equals the brief's §2 table. Figures 1 and 2 read again with my own script: all 0805 points, 1206 at 6 to 16 V and 1210 at 4 to 16 V agree within ±0.03 µF, and so does 1206 at 4 V in Figure 2. My script could not separate 1206 and 1210 from other lines at 2 V. The 1210 line in Figure 2 reads 81 % at 12 V, so it is the X5R part, and no value comes from it. |
+| Walkthrough, EN and ES | Start state, five voltages and two sizes read from the Markdown, typed or pressed, and compared with the screen, plus both sizes at 16 V. All match. No console errors. |
+| Text box | Comma decimal, negative, too large, letters and empty all end as a valid formatted value. |
+| Arithmetic outside the instrument | Redone: 4.7 and 1.53 ms, 2.62 and 3.18 µF, 2.7 times, 67 %, 2.67 and 3.71 µF, 0805 in mm. All hold. |
+| Resolver in Chromium | Instrument chunk normal, 1 s late, 5 s late, never answering and failing, each on first load, by a link in the app, and with Back. By link the lesson shows after about 0.3, 1.3, 3.2, 3.2 and 0.3 s. A late instrument is drawn when it comes, and a failed one shows the message. On first load the prerendered instrument stays visible until its code arrives. Back restores the scroll position in every case. |
+| Prerendered HTML | All 24 instruments on the 20 lesson pages are in the static files. |
+| Existing instruments | Panel HTML, input values and pixels compared with a build of `origin/main` on the 18 earlier lesson pages at 1280 and 375 px, at load, with HTML and values compared again after typing 7 in every box: the same. One page renders in two ways depending on when fonts load; both builds give the same two images. |
+| Keyboard only | Size keys, box, slider in that order; arrows, Page Up, Home, End and Enter work; every stop has a visible ring. |
+| Layout, 320, 375, 900 and 1280 px, EN and ES | 192 states: no overflow, clipping or overlapping text; targets at least 44 px high; the three sizes stay in one row. Screenshots looked at, also dark and forced colours. |
+| Length (the build's count) | Before the instrument 295 words EN, 319 ES. Body 1,561 EN, 1,637 ES. |
+| Parity | Same headings, callouts, list items, widget line, source ids and numbers. |
+| Terms and links | New terms are defined at first use and are in the glossary. 01-02 and 01-03 link to each other in both languages. |
+| Safety policy | No bench step, 16 V at most, no mains. No callout is required; the electrolytic's polarity points to 01-02. |
+| References | 7 ids, all resolve. `bibliography.yaml` and `BIBLIOGRAPHY.md` hold the same 103 ids. |
+| Code rules and hygiene | CLAUDE.md Angular rules hold; `tsc` and `git diff --check` clean; LF only; no stray files. |
+
+### Sources
+
+- **Opened:** `murata-dc-bias-faq`, `wurth-anp062` (Table 1, Figure 3, pp. 1–2),
+  `kemet-c1003-c0g` (pp. 1–3) and `openstax-fisica-u2-es` §8.1. Each supports
+  what the lesson takes from it.
+- **Read from copies saved on 2026-12-29:** both TDK sheets and Fortunato's two
+  figures. Farnell and analog.com timed out for me. The TDK graphs give about
+  −35 % and −45 % (0805) and −15 % and −22 % (1206) at 10 and 12.5 V.
+- **Not opened: the text of `fortunato-5527`.** A search result for the
+  analog.com page repeats Table 2, the remark on voltage ratings, the many
+  materials sold as X7R, and the 85 % for 1.0 µF. The story, the compromise on
+  materials and the five times larger resistor rest on the 2026-12-30 reading
+  recorded in BIBLIOGRAPHY §8.
+- The lesson does not give the voltage rating as the reason a part keeps more,
+  and uses no X5R data.
+
+### Findings
+
+| # | Severity | Area | Location | Recommendation |
+|---|---|---|---|---|
+| S-1 | Suggestion | Design | `mlcc-derating.ts`, second readout | From 7.93 to 7.98 V the 0805 reads "50%" with "less than half". Both are true (2.34 µF is 49.8 %), but a reader who types the lesson's 7.93 V may stop at it. Show one decimal between 49.5 and 50 %, or leave it as the brief records it. |
+| S-2 | Suggestion | Design | `mlcc-derating.ts`, ES at 375 px | The panel grows 2 px when the note becomes «menos de la mitad» and wraps. It does not happen in EN or at the other widths. Hard to notice; reserve two lines for the note if it is ever touched. |
+| S-3 | Suggestion | Technical accuracy | "How to choose the part", step 4, EN and ES | 3.18 µF is only 6 % above the 3 µF needed, and it starts from a typical figure. "Rough low end" is honest, and the warning before it explains typical curves. One more sentence here would tie them together: the curve is typical, so a real part can be lower still. **Applied 2026-12-30.** |
+
+The two CSS lines over 100 characters in `control.ts` (144 and 153) are the same
+on `main`, so they are outside this change.
+
+### Fixed during verification
+
+- `ARCHITECTURE.md` §3: about 40,200 words of lesson prose, not 36,900, which
+  was the count before this lesson.
+
+**Ready to merge: yes**
+
 ## Verification: lesson 01-02 Capacitors and `cap-holdup` (2026-12-29)
 
 This is an independent check of branch `content/01-02-capacitors` at `e2085c9`
