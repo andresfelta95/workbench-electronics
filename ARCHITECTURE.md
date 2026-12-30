@@ -135,12 +135,12 @@ electronics/
 │       ├── app.config.ts       ← providers
 │       ├── app.config.server.ts
 │       │
-│       ├── core/               ← services and pure logic (643 lines, plus a 279-line spec)
+│       ├── core/               ← services and pure logic (646 lines, plus a 285-line spec)
 │       ├── i18n/ui.ts          ← every UI string, both languages (761 lines)
 │       ├── lesson/             ← the Markdown → components renderer (728 lines, plus 308 lines of specs)
 │       ├── pages/              ← the five routed views (1128 lines)
 │       ├── schematic/          ← SVG symbol library (724 lines, plus a 928-line spec)
-│       ├── ui/                 ← panel, control, readout, curve, histogram primitives (1362 lines, plus 677 lines of specs)
+│       ├── ui/                 ← panel, control, readout, curve, histogram primitives (1368 lines, plus 701 lines of specs)
 │       │   ├── curve.ts        ← app-curve: static XY plot (00-07), with curve.spec.ts
 │       │   └── histogram.ts    ← app-histogram: static histogram (01-01), with histogram.spec.ts
 │       ├── widgets/            ← the instruments (4474 lines, plus 2163 lines of maths specs)
@@ -659,7 +659,7 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   `lesson/lesson-body.spec.ts` (which prose links the router takes),
   `lesson/lesson-sources.spec.ts` (when the sources list is open) and
   `lesson/lesson-html.spec.ts` (the compiler's text steps, plus a check that
-  `styles.scss` displays no code as a block except a marked formula), 384
+  `styles.scss` displays no code as a block except a marked formula), 387
   tests. `pnpm test:ci` runs them once and needs no `pnpm content` first.
 - **Contrast**: `tools/contrast-table.mjs` reads both palettes (and the
   `prefers-contrast: more` overrides) from `_pixel.scss`, computes WCAG 2.x

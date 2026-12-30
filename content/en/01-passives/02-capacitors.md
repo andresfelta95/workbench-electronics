@@ -86,10 +86,10 @@ The supply is gone, and the capacitor feeds the chip, drawn as the box `MCU`
 The plot under the drawing shows the voltage falling from 5 V in a straight
 line. It stops at the dashed line, the reset threshold.
 
-Hold-up time reads the same 208 ms. Voltage falls at reads 11.1 V/s, which is
-I / C. Charge used reads 1.08 mC, 46 % of the 2.35 mC the capacitor held. The
-rest is still in it when the chip resets. Time to save is the 52.8 ms the chip
-needs, and its note says the 16 bytes are saved.
+The Hold-up time readout shows the same 208 ms. The "Voltage falls at" readout
+shows 11.1 V/s, which is I / C. Charge used is 1.08 mC, 46 % of the 2.35 mC the
+capacitor held. The rest is still in it when the chip resets. Time to save is
+the 52.8 ms the chip needs, and its note says the 16 bytes are saved.
 
 Now change one thing at a time:
 
@@ -121,8 +121,8 @@ before the load stops working, not on the full supply voltage.
 
 ## Three kinds of capacitor
 
-Capacitors are named after their dielectric. The ranges below are one maker's
-series of each kind:
+The first two kinds are named after their dielectric. The ranges below are one
+maker's series of each kind:
 
 - **Ceramic** (KEMET's X7R parts with legs): 100 pF to 10 µF, 25 V to 250 V.
   They are small and work either way round. Pick one for small values, up to a

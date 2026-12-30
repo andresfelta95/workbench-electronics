@@ -78,7 +78,10 @@ const SUFFIX_SCALE: Record<string, number> = {
   p: 1e-12,
   n: 1e-9,
   u: 1e-6,
-  µ: 1e-6,
+  // Two characters look like µ: the micro sign and the Greek letter mu, which
+  // phones and Greek keyboards type. Both mean micro.
+  '\u00b5': 1e-6,
+  '\u03bc': 1e-6,
   m: 1e-3,
   k: 1e3,
   K: 1e3,
@@ -89,7 +92,7 @@ const SUFFIX_SCALE: Record<string, number> = {
 /** Parses authoring shorthand from a widget directive: "10k", "4.7k", "100n". */
 export function parseValue(raw: string | undefined, fallback: number): number {
   if (!raw) return fallback;
-  const match = /^\s*(-?[\d.]+)\s*([pnuµmkKMG]?)\s*$/.exec(raw);
+  const match = /^\s*(-?[\d.]+)\s*([pnu\u00b5\u03bcmkKMG]?)\s*$/.exec(raw);
   if (!match) return fallback;
   const value = Number(match[1]);
   if (!Number.isFinite(value)) return fallback;

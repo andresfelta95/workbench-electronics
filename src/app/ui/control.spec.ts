@@ -90,4 +90,28 @@ describe('app-control text box', () => {
     await fixture.whenStable();
     expect(box.value).toBe('10 mA');
   });
+
+  it('takes micro typed as either character', async () => {
+    const { host, box, type, send } = await render();
+    for (const [text, shown] of [
+      ['5000 \u00b5A', '5 mA'],
+      ['6000 \u03bcA', '6 mA'],
+    ]) {
+      type(text);
+      await send('change');
+      expect(box.value).toBe(shown);
+      expect(host.i()).toBe(parseFloat(shown) / 1000);
+    }
+  });
+
+  it('asks phones for a keyboard with letters, and no automatic capitals', async () => {
+    const { box } = await render();
+    const attr = (name: string) => box.getAttribute(name);
+    expect(['inputmode', 'autocapitalize', 'autocorrect', 'spellcheck'].map(attr)).toEqual([
+      'text',
+      'off',
+      'off',
+      'false',
+    ]);
+  });
 });

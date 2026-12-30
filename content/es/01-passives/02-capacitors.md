@@ -130,8 +130,8 @@ antes de que la carga deje de funcionar, no de toda la tensión de la fuente.
 
 ## Tres tipos de condensador
 
-Los condensadores toman su nombre del dieléctrico. Los rangos son los de una
-serie de un fabricante para cada tipo:
+Los dos primeros tipos toman su nombre del dieléctrico. Los rangos son los de
+una serie de un fabricante para cada tipo:
 
 - **Cerámico** (los X7R con patas de KEMET): de 100 pF a 10 µF, de 25 V a
   250 V. Son pequeños y funcionan en cualquiera de los dos sentidos. Elige uno

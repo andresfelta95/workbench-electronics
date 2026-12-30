@@ -73,9 +73,10 @@ interface PlacedMarker {
 /**
  * A minimal static XY plot: one series as a polyline, a log or linear x axis,
  * a linear y axis from 0, ticks with caller-formatted labels, hollow or filled
- * square markers, and an optional dashed level line. Nothing on it is interactive; the widget's own
- * control is its cursor. (ROADMAP A2's `app-trace` is the larger primitive for
- * scope and Bode traces; it may absorb or wrap this one.)
+ * square markers, and an optional dashed level line. Nothing on it is
+ * interactive; the widget's own control is its cursor. (ROADMAP A2's
+ * `app-trace` is the larger primitive for scope and Bode traces; it may absorb
+ * or wrap this one.)
  *
  * Pixel skin: `crispEdges`, stroke 2 with square caps, every coordinate
  * rounded to a whole unit, squares rather than circles. Colours come from the

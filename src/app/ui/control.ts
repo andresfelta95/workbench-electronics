@@ -14,7 +14,9 @@ let nextId = 0;
  * A labelled control: a drag handle for exploring, and a text box for typing an
  * exact value. Both matter — dragging is how the intuition forms, typing is how
  * the lesson's worked example gets reproduced, and the text box is what makes
- * the instrument usable from a keyboard.
+ * the instrument usable from a keyboard. It asks phones for the full keyboard
+ * (`inputmode="text"`), since a number pad may have no letters for `100n`, and
+ * for no automatic capitals, which would turn `m` (milli) into `M` (mega).
  *
  * Skin: the slider is a pixel fader (square cap, slot that fills as it travels);
  * the text box is an LCD field. Both stay native inputs.
@@ -29,7 +31,10 @@ let nextId = 0;
           #entryEl
           class="control__entry"
           type="text"
-          inputmode="decimal"
+          inputmode="text"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
           [id]="id + '-entry'"
           [attr.aria-label]="entryLabel()"
           [value]="display()"
@@ -224,7 +229,7 @@ export class Control {
   }
 
   protected commitText(box: HTMLInputElement): void {
-    const parsed = parseValue(box.value.replace(/[^\d.,pnuµmkKMG-]/g, '').replace(',', '.'), NaN);
+    const parsed = parseValue(box.value.replace(/[^\d.,pnu\u00b5\u03bcmkKMG-]/g, '').replace(',', '.'), NaN);
     if (Number.isFinite(parsed)) this.set(parsed);
     this.showValue(box);
   }
