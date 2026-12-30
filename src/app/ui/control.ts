@@ -229,7 +229,8 @@ export class Control {
   }
 
   protected commitText(box: HTMLInputElement): void {
-    const parsed = parseValue(box.value.replace(/[^\d.,pnu\u00b5\u03bcmkKMG-]/g, '').replace(',', '.'), NaN);
+    const typed = box.value.replace(/[^\d.,pnu\u00b5\u03bcmkKMG-]/g, '').replace(',', '.');
+    const parsed = parseValue(typed, NaN);
     if (Number.isFinite(parsed)) this.set(parsed);
     this.showValue(box);
   }
