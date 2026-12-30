@@ -31,6 +31,17 @@ export interface CurveLevel {
   readonly above?: boolean;
 }
 
+/** A vertical reference line at `at` (in x data units), such as a rated
+ *  current, the full height of the plot with `label` at its top, on the given
+ *  `side` of the line. Dashed in the muted colour; once `reached`, solid and
+ *  hot, so the line style is the cue that does not depend on colour. */
+export interface CurveLimit {
+  readonly at: number;
+  readonly label: string;
+  readonly side: 'left' | 'right';
+  readonly reached?: boolean;
+}
+
 /** Units of the 10-unit grid, as the schematic canvas. */
 const GRID = 10;
 
@@ -53,6 +64,9 @@ const LABEL_EDGE = 40;
 /** The level label's baseline below the line, and above it. */
 const LEVEL_LABEL_BELOW = 14;
 const LEVEL_LABEL_ABOVE = 6;
+/** A limit's label: its baseline below the plot's top, and its gap to the line. */
+const LIMIT_LABEL_DROP = 9;
+const LIMIT_LABEL_GAP = 5;
 
 interface PlacedTick {
   readonly pos: number;
@@ -75,15 +89,15 @@ interface PlacedMarker {
 /**
  * A minimal static XY plot: one series as a polyline, a log or linear x axis,
  * a linear y axis from 0, ticks with caller-formatted labels, hollow or filled
- * square markers, and an optional dashed level line. Nothing on it is
- * interactive; the widget's own control is its cursor. (ROADMAP A2's
+ * square markers, an optional dashed level line and optional vertical limit
+ * lines. Nothing on it is interactive; the widget's own control is its cursor. (ROADMAP A2's
  * `app-trace` is the larger primitive for scope and Bode traces; it may absorb
  * or wrap this one.)
  *
  * Pixel skin: `crispEdges`, stroke 2 with square caps, every coordinate
  * rounded to a whole unit, squares rather than circles. Colours come from the
  * `--pix-*` screen tokens (ink for the curve, titles and hollow marker, muted
- * for axes, ticks, guide and level, hot for the filled marker), with the prose tokens
+ * for axes, ticks, guide, level and limits, hot for the filled marker and a reached limit), with the prose tokens
  * as a fallback outside a panel, so it follows both themes. The viewBox is
  * `w · 10 × h · 10`; at the schematic's width its text (`--pix-sch-text`)
  * renders at the schematic's size. The SVG keeps its aspect ratio from the
@@ -164,6 +178,23 @@ interface PlacedMarker {
           </text>
         }
       }
+      @for (line of placedLimits(); track $index) {
+        <path
+          class="limit"
+          [class.hot]="line.reached"
+          [attr.d]="'M' + line.x + ' ' + plot().top + ' V' + plot().bottom"
+          [attr.stroke-dasharray]="line.reached ? null : '8 4'"
+        />
+        <text
+          class="label"
+          [class.hot]="line.reached"
+          [attr.x]="line.labelX"
+          [attr.y]="plot().top + LIMIT_DROP"
+          [attr.text-anchor]="line.anchor"
+        >
+          {{ line.label }}
+        </text>
+      }
       @for (m of placedMarkers(); track $index) {
         @if (m.guide && m.guideTop < plot().bottom) {
           <path
@@ -211,6 +242,7 @@ interface PlacedMarker {
     .axis,
     .guide,
     .level,
+    .limit,
     .stroke {
       fill: none;
       stroke-width: 2;
@@ -222,12 +254,14 @@ interface PlacedMarker {
     }
     .axis,
     .guide,
-    .level {
+    .level,
+    .limit {
       stroke: var(--pix-screen-muted, var(--muted));
     }
     /* Butt caps, or square caps would lengthen each dash and close the gaps. */
     .guide,
-    .level {
+    .level,
+    .limit {
       stroke-linecap: butt;
     }
     .stroke {
@@ -238,6 +272,9 @@ interface PlacedMarker {
     }
     .hot {
       color: var(--pix-hot, var(--copper));
+    }
+    .limit.hot {
+      stroke: currentColor;
     }
     .label,
     .value {
@@ -254,6 +291,8 @@ interface PlacedMarker {
       .axis,
       .guide,
       .level,
+      .limit,
+      .limit.hot,
       .stroke {
         stroke: CanvasText;
       }
@@ -289,6 +328,8 @@ export class Curve {
   /** A dashed horizontal line, such as a threshold; outside 0 … yMax or not
    *  finite: skipped. */
   readonly level = input<CurveLevel | null>(null);
+  /** Vertical lines at limits on x; outside the x range or not finite: skipped. */
+  readonly limits = input<readonly CurveLimit[]>([]);
   /** The spoken text equivalent. Empty: the plot is decorative (hidden). */
   readonly label = input('');
 
@@ -296,6 +337,7 @@ export class Curve {
   protected readonly MINOR = MINOR_TICK;
   protected readonly TICK_DROP = TICK_LABEL_DROP;
   protected readonly AXIS_DROP = AXIS_TEXT_DROP;
+  protected readonly LIMIT_DROP = LIMIT_LABEL_DROP;
 
   protected readonly viewBox = computed(() => `0 0 ${this.w() * GRID} ${this.h() * GRID}`);
 
@@ -381,6 +423,23 @@ export class Curve {
     const fits = !level.above && below < this.plot().bottom;
     const labelY = fits ? below : y - LEVEL_LABEL_ABOVE;
     return { y, label: level.label, labelY };
+  });
+
+  protected readonly placedLimits = computed(() => {
+    const mx = this.mapX();
+    return this.limits()
+      .map(({ at, label, side, reached }) => {
+        const x = mx(at);
+        const left = side === 'left';
+        return {
+          x,
+          label,
+          reached: reached ?? false,
+          labelX: left ? x - LIMIT_LABEL_GAP : x + LIMIT_LABEL_GAP,
+          anchor: left ? 'end' : 'start',
+        };
+      })
+      .filter(({ x }) => !Number.isNaN(x));
   });
 
   protected readonly placedMarkers = computed((): PlacedMarker[] => {

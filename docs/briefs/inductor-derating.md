@@ -278,3 +278,19 @@ Id `01-passives/04-inductors`. Terms are defined in the order shown.
 | D-5 | No bench step | See §7. The reader's meter and supply cannot show either effect safely or clearly. |
 | D-6 | One safety callout and a new §3.1 row | Yes. 65 °C is above 00-06's burn thresholds. |
 | D-7 | Straight lines, shared approach with `mlcc-derating` | Yes; each `-math.ts` keeps its own ten-line helper, or one goes in `core/` if both are built together. |
+
+## 10. Build deviations
+
+Recorded by the instrument agent on 2026-12-30. Everything else in §3 to §6 was
+built as written.
+
+| Item | Brief | Built | Why |
+|---|---|---|---|
+| Limits in the plot | Isat only, a hollow marker labelled `Isat` | Two upright lines, `Isat` and `Irms`, dashed until the current reaches them and solid after. The hollow marker at 7 µH stays, without a label | The plot has to show which limit comes first, and Irms was missing from it. `app-curve` gained `limits` |
+| No inductance lost yet | Not marked | A dashed line at 10 µH, named by the `10` on the axis | The gap between the line and the curve is the inductance lost, as in `mlcc-derating` |
+| Plot height | y to 12 µH, `h=13` | y to 13 µH, `h=14` | Room for the names of the limits, and the `µH` title stays clear of the `10` |
+| Spoken plot label | Isat only | Also names the heating limit | The drawing shows it now |
+| Readout notes | Change when a limit is reached | Same words; the window keeps room for the longer form | The panel changed height at each limit. `app-readout` gained `noteAlt` |
+| ES limit labels | «Límite de saturación, Isat», «Límite de calentamiento, Irms» | «Isat, límite de saturación», «Irms, límite de calentamiento» | At 375 px one took two lines and the other three, so the two readings did not line up |
+| ES wire | «Calor en el hilo» | «Calor en el alambre» | «Alambre» is the word the course already uses |
+| Shared code (D-7) | One helper in `core/`, or one each | `core/interpolate.ts`, used by both | `mlcc-derating` gives the same result at 510,018 test inputs before and after |
