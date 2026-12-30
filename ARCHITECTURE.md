@@ -137,7 +137,7 @@ electronics/
 │       │
 │       ├── core/               ← services and pure logic (643 lines, plus a 279-line spec)
 │       ├── i18n/ui.ts          ← every UI string, both languages (761 lines)
-│       ├── lesson/             ← the Markdown → components renderer (727 lines, plus 308 lines of specs)
+│       ├── lesson/             ← the Markdown → components renderer (728 lines, plus 308 lines of specs)
 │       ├── pages/              ← the five routed views (1128 lines)
 │       ├── schematic/          ← SVG symbol library (724 lines, plus a 928-line spec)
 │       ├── ui/                 ← panel, control, readout, curve, histogram primitives (1362 lines, plus 677 lines of specs)

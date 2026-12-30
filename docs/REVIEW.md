@@ -6,8 +6,33 @@ This is an independent check of branch `content/01-02-capacitors` at `e2085c9`
 against `improve/clarity-pass` (PR #11, verified below). The trivial fixes
 listed at the end are left uncommitted.
 
-**Ready to merge: no.** Two Minor findings are open, both one-sentence content
-changes. No Blocker or Major.
+**Ready to merge: yes** (re-verified 2026-12-30, next section). The first pass on
+2026-12-29 said no, with two Minor findings open; both are now fixed.
+
+### Re-verification (2026-12-30)
+
+Head `b62537d`: the fixes for the findings below, and the merge of PR #11's
+review fixes.
+
+- **Findings.** m-1, m-2 and S-1 to S-4 are resolved. The lesson fixes were read
+  on the built pages in EN and ES; `byte` is in the glossary with the same
+  definition, and ROADMAP's 01-03 row is corrected.
+- **Changed text.** Accurate, terms defined, EN and ES say the same. By the
+  build's count, 425 words (EN) and 448 (ES) before the instrument, and 2,004 and
+  2,189 in the body. ES has almost no room left under either limit.
+- **With the merged code**, EN and ES at 1280 and 375 px: `cap-holdup` is on the
+  page at first load. 01-01 → 01-02, Back (same scroll position), Forward and
+  prose links work without a reload. Typed values survive following the sources
+  link and Back within the page. The sources list opens from its link or a deep
+  link and is closed on the next lesson. No console errors. The instrument's
+  chunk is requested on the 01-02 page and on no other EN page.
+- **Walkthrough** repeated in both languages: all values match.
+- **Gates.** Build: 45 routes. Tests: 17 files, 384 pass. Contrast passes. axe:
+  0 violations, 45 routes × 4 theme states = 180 pages.
+- **Suggestion, outside this change.** On first load, the lesson header
+  rewraps about 0.3 s in on all five lesson pages I measured, probably when the
+  web fonts swap in (layout shift 0.04 to 0.29). The instruments do not move it.
+- **Fixed here.** `ARCHITECTURE.md`: `lesson/` is 728 lines, not 727.
 
 ### What changed
 
