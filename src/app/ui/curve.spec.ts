@@ -284,6 +284,10 @@ describe('app-curve', () => {
     await update((h) => h.level.set({ at: 0.5, label: 'reset at 3 V' }));
     const low = Number(/^M\d+ (\d+) /.exec(lines[0].getAttribute('d')!)![1]);
     expect(Number(text().getAttribute('y'))).toBeLessThan(low);
+
+    // Asked for above: there even with room below.
+    await update((h) => h.level.set({ at: 3, label: 'reset at 3 V', above: true }));
+    expect(Number(text().getAttribute('y'))).toBeLessThan(y);
   });
 
   it('skips a level it cannot place', async () => {

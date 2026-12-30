@@ -49,8 +49,10 @@ Capacitance in µF of a 4.7 µF X7R part:
 - **Bold: printed** in his Table 2. **0 V: the nominal value**, not a reading.
 - **The other 18 were read from his Fig. 1**, a 612 × 307 pixel image: 47 px per
   µF, 18.4 px per volt. For each voltage, the centre of the coloured line was
-  measured against the 0 and 5 µF grid lines. At 2 V (1206 and 1210) and 4 V
-  (1206) other lines hide the curve, so those three come from his Fig. 2.
+  measured against the 0 and 5 µF grid lines. At 2 V and 4 V other lines hide
+  the 1206 curve, so those two points come from his Fig. 2. The 1210 point at
+  2 V is from Fig. 1, where the X7R 1210 and 1812 lines lie on top of each
+  other. Fig. 2's 1210 line is the X5R part and must not be used.
 - **Uncertainty: ±0.03 µF.** Check: the same method at 12 V gives 1.54, 3.44 and
   4.17 against the printed 1.53, 3.43 and 4.16.
 - **Between points: straight lines.** Against readings at the odd voltages and
@@ -243,3 +245,16 @@ No Spanish source for DC bias was looked for beyond the course's existing books.
 | D-6 | No safety callout | No bench step, 16 V at most. |
 | D-7 | Say "nominal", never "printed", for 4.7 µF | 01-01 defines nominal as the printed value, for resistors. Here it is the value it is sold as; the prose adds that in one line. |
 | D-8 | Update ROADMAP §4's row for 03 | "capacitance vs DC bias by package", without "and dielectric". Not edited here. |
+
+## 10. Build deviations
+
+Recorded by the instrument agent on 2026-12-30. Everything else in §3 to §6 was
+built as written.
+
+| Item | Brief | Built | Why |
+|---|---|---|---|
+| Nominal value in the plot | Hollow marker only, no label | Also a dashed line at 4.7 µF, "nominal 4.7 µF" | The gap between the line and the curve shows the loss at a glance, and a bigger part visibly closes it. `app-curve`'s `level` gained `above: true`, because the curve hangs under this line |
+| Plot height | y to 5 µF, `h=13` | y to 6 µF, `h=14` | At 5 the marker at 4.7 touched the `µF` title. The title and the 4 no longer come close, so the 4 keeps its label |
+| Readout 2 label | "Of the nominal 4.7 µF" / «Del nominal de 4,7 µF» | "Of the nominal value" / «Del nominal» | Readout labels are set in capitals, and a capital µ is drawn as M: "4.7 MF". The nameplate and the plot say 4.7 µF. The short ES form keeps the panel within 2 px of the same height when the note changes at 375 px |
+| Size keys | kit padding | 4u side padding instead of 6u | The three sizes stay in one row, smallest to largest, in the narrow controls column |
+| Percent just under half | not specified | From 7.93 V to 7.98 V the 0805 reads "50%" with "less than half" | 2.34 µF is 49.8 %, so both are true after rounding to a whole percent |

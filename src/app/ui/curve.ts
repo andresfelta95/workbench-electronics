@@ -23,10 +23,12 @@ export interface CurveMarker {
 
 /** A horizontal reference line at `at` (in y data units), dashed from the y
  *  axis to the plot's right edge. `label` is drawn under its right end, or over
- *  it when the line is too close to the x axis. */
+ *  it when the line is too close to the x axis or `above` is set (for a level
+ *  the curve hangs from, where the room is on top). */
 export interface CurveLevel {
   readonly at: number;
   readonly label: string;
+  readonly above?: boolean;
 }
 
 /** Units of the 10-unit grid, as the schematic canvas. */
@@ -376,7 +378,8 @@ export class Curve {
     if (!level || !(level.at >= 0 && level.at <= this.yMax())) return null;
     const y = this.mapY()(level.at);
     const below = y + LEVEL_LABEL_BELOW;
-    const labelY = below < this.plot().bottom ? below : y - LEVEL_LABEL_ABOVE;
+    const fits = !level.above && below < this.plot().bottom;
+    const labelY = fits ? below : y - LEVEL_LABEL_ABOVE;
     return { y, label: level.label, labelY };
   });
 
