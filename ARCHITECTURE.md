@@ -156,7 +156,7 @@ electronics/
 └── ARCHITECTURE.md             ← this file
 ```
 
-Roughly 10,300 lines of source, plus ~32,500 words of lesson prose so far
+Roughly 10,900 lines of source, plus ~36,900 words of lesson prose so far
 (8,500 and ~28,000 before 01-01).
 
 ---
@@ -550,7 +550,7 @@ the parameterised ones from the generated curriculum:
 
 Adding a lesson to `content/` is therefore all it takes to get a new static
 page — the route list is derived, never hand-maintained. The current build
-produces **43 prerendered routes** (41 before 01-01, which
+produces **45 prerendered routes** (43 before 01-02, which
 adds its EN and ES pages).
 
 `lessonResolver` matters here. Loading the lesson in a resolver rather than

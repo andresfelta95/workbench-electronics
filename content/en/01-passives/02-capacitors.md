@@ -26,8 +26,8 @@ references:
 ---
 
 You build a data logger that runs from a 5 V supply and notes the temperature
-of a room. Somebody pulls the plug. The logger still has 16 bytes to save, and
-now it has no power to do it.
+of a room. Somebody pulls the plug. The logger still has 16 bytes to save. A
+**byte** is a small piece of data, enough for one whole number from 0 to 255.
 
 It saves them in its **EEPROM**, a memory that keeps its contents without
 power. The ATmega328P, the microcontroller on an Arduino Uno, typically takes
@@ -36,8 +36,8 @@ power. The ATmega328P, the microcontroller on an Arduino Uno, typically takes
 The chip stops well before its supply reaches 0 V. Its **brown-out detector**
 watches the supply voltage. Below a threshold, set to 2.7 V here, it holds the
 chip in **reset**: the program stops, and it starts again from the beginning
-when the voltage is back. So something has to keep the supply above 2.7 V for
-52.8 ms. A capacitor can do that.
+when the voltage is back. A capacitor can keep the supply above 2.7 V for those
+52.8 ms.
 
 ## What a capacitor stores
 
@@ -70,7 +70,8 @@ the capacitor lasts:
 This is the **hold-up time**: how long the capacitor keeps the load running
 after the supply is lost. In the instrument, the load is the ATmega328P. It
 draws 5.2 mA, its typical current at 5 V and 8 MHz (eight million clock ticks a
-second).
+second). This current and the 2.7 V threshold are for the chip on its own at
+8 MHz, not for an Arduino Uno board, which runs faster.
 
 ::widget{type="cap-holdup" c="470u" i="5.2m" bod="2.7"}
 
@@ -120,8 +121,8 @@ before the load stops working, not on the full supply voltage.
 
 ## Three kinds of capacitor
 
-Capacitors are named after their dielectric. You will meet three kinds. The
-ranges below are one maker's series of each:
+Capacitors are named after their dielectric. The ranges below are one maker's
+series of each kind:
 
 - **Ceramic** (KEMET's X7R parts with legs): 100 pF to 10 µF, 25 V to 250 V.
   They are small and work either way round. Pick one for small values, up to a
@@ -194,7 +195,7 @@ no key for this threshold, so do it by hand:
 - The capacitor is 20 % low: 470 µF becomes 376 µF.
 - The chip draws its maximum, 9 mA.
 - The brown-out detector acts at 2.9 V, the highest its datasheet allows for
-  the 2.7 V setting. ΔV is then 2.1 V.
+  the 2.7 V setting. If the supply was at 5 V when it was lost, ΔV is 2.1 V.
 
 `376 µF · 2.1 V / 9 mA = 87.7 ms`
 
@@ -217,8 +218,9 @@ through one way only, prevents that (module 03).
 
 :::safety A capacitor stays charged after the power goes
 Unplugging a circuit does not empty its capacitors. Before you touch or change
-the circuit, hold a 1 kΩ resistor across the capacitor's legs for ten seconds,
-then check with your meter that it reads close to 0 V. Never short the legs
+the circuit, disconnect the supply. Then hold a 1 kΩ resistor across the
+capacitor's legs for ten seconds, and check with your meter that it reads close
+to 0 V. Never short the legs
 with a wire: the current is very large for a moment. Never open mains power
 supplies, camera flashes or microwave ovens. Their capacitors can hold a
 dangerous voltage long after they are unplugged.
@@ -245,7 +247,6 @@ the current drops. When the LED goes dark, there are still about 2 V on the
 capacitor, so discharge it before you take the circuit apart.
 
 :::note What comes next
-This lesson took the value printed on a capacitor as true, give or take its
-tolerance. Lesson 01-03 shows a ceramic capacitor that loses most of its
+Lesson 01-03 shows a ceramic capacitor that loses most of its
 capacitance when you put a voltage across it.
 :::

@@ -230,6 +230,7 @@ ES decisions: «condensador», never «capacitor»; «capacitancia», never «ca
 
 | Term (EN) | Término (ES) | Status | Plain definition (EN) | Definición (ES) |
 |---|---|---|---|---|
+| byte | byte | defined in 01-02 | A small piece of data, enough for one whole number from 0 to 255. | Una pequeña porción de datos, suficiente para un número entero de 0 a 255. |
 | EEPROM | EEPROM | defined in 01-02 | A memory that keeps its contents without power. The ATmega328P typically takes 3.3 ms to write one byte. | Una memoria que conserva su contenido sin alimentación. El ATmega328P tarda típicamente 3,3 ms en escribir un byte. |
 | brown-out detector | detector de caída de tensión (en inglés, «brown-out detector») | defined in 01-02 | The part of a chip that watches the supply voltage and holds the chip in reset below a set threshold (2.7 V or 4.3 V here). | La parte de un chip que vigila la tensión de alimentación y deja al chip en reinicio por debajo de un umbral fijado (aquí 2,7 V o 4,3 V). |
 | reset | reinicio | defined in 01-02 | The program stops, and it starts again from the beginning when the voltage is back. Instrument: "Reset threshold". | El programa se detiene, y vuelve a empezar desde el principio cuando la tensión regresa. Instrumento: «Umbral de reinicio». |

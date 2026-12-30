@@ -27,7 +27,8 @@ references:
 
 Armas un registrador de datos que funciona con una fuente de 5 V y anota la
 temperatura de una habitación. Alguien lo desenchufa. Al registrador le faltan
-16 bytes por guardar, y ya no tiene alimentación para hacerlo.
+16 bytes por guardar. Un **byte** es una pequeña porción de datos, suficiente
+para un número entero de 0 a 255.
 
 Los guarda en su **EEPROM**, una memoria que conserva su contenido sin
 alimentación. El ATmega328P, el microcontrolador de un Arduino Uno, tarda
@@ -35,11 +36,11 @@ típicamente 3,3 ms en escribir un byte ahí. Dieciséis bytes tardan
 `16 · 3,3 ms = 52,8 ms`.
 
 El chip se detiene mucho antes de que su alimentación llegue a 0 V. Su
-**detector de caída de tensión** (en inglés, «brown-out detector») vigila la
+**detector de caída de tensión** («brown-out detector») vigila la
 tensión de alimentación. Por debajo de un umbral, que aquí es de 2,7 V, deja al
 chip en **reinicio**: el programa se detiene, y vuelve a empezar desde el
-principio cuando la tensión regresa. Así que algo tiene que mantener la
-alimentación por encima de 2,7 V durante 52,8 ms. Un condensador puede hacerlo.
+principio cuando la tensión regresa. Un condensador puede mantener la
+alimentación por encima de 2,7 V durante esos 52,8 ms.
 
 ## Qué almacena un condensador
 
@@ -55,14 +56,14 @@ Q es la carga eléctrica en culombios. C se mide en **faradios** (F): un faradio
 almacena un culombio por voltio. Eso es mucho, así que las piezas se marcan en
 unidades más pequeñas: microfaradios (µF), nanofaradios (nF) y picofaradios
 (pF). **Nano-** es una milésima de micro-, y **pico-**, una milésima de nano-.
-Entonces 100 nF son 0,1 µF.
+100 nF son 0,1 µF.
 
 Un condensador de 470 µF a 5 V almacena `470 µF · 5 V = 2,35 mC`.
 
 ## Cuánto tiempo mantiene una carga en marcha
 
 Quizás imagines un condensador como una pila pequeña que da 5 V hasta que se
-vacía. Pero su tensión depende de su carga eléctrica, así que empieza a bajar en
+vacía. Su tensión depende de su carga eléctrica, así que empieza a bajar en
 cuanto el circuito toma un poco.
 
 Una carga que toma una corriente I durante un tiempo t se lleva una carga
@@ -74,7 +75,8 @@ permitirte perder ΔV voltios, el condensador dura:
 Este es el **tiempo de reserva**: cuánto tiempo mantiene el condensador a la
 carga en marcha después de perder la alimentación. En el instrumento, la carga
 es el ATmega328P. Toma 5,2 mA, su corriente típica a 5 V y 8 MHz (ocho millones
-de pulsos de reloj por segundo).
+de pulsos de reloj por segundo). Esta corriente y el umbral de 2,7 V son para el
+chip solo a 8 MHz, no para una placa Arduino Uno, que funciona más rápido.
 
 ::widget{type="cap-holdup" c="470u" i="5.2m" bod="2.7"}
 
@@ -95,7 +97,7 @@ El gráfico bajo el dibujo muestra la tensión, que baja en línea recta desde
 reinicia. «Tiempo para guardar» son los 52,8 ms que necesita el chip, y su nota
 dice que los 16 bytes se guardan.
 
-Ahora cambia una cosa por vez:
+Ahora cambia una cosa a la vez:
 
 1. Escribe `100n` en «Capacitancia». «Tiempo de reserva» baja a 44,2 µs, y los
    16 bytes se pierden.
@@ -104,9 +106,9 @@ Ahora cambia una cosa por vez:
 3. Escribe `120u`. 53,1 ms alcanzan justo, pero la nota avisa que una pieza a
    −20 % falla. Los condensadores tienen tolerancia, como los resistores
    (lección 01-01), y en los de este tipo es habitual ±20 %. Una pieza de
-   120 µF que está un 20 % abajo dura solo 42,5 ms.
-4. Escribe `150u`. El tiempo de reserva es 66,3 ms, y una pieza un 20 % abajo
-   todavía da 53,1 ms. Los bytes se guardan.
+   120 µF que está un 20 % por debajo dura solo 42,5 ms.
+4. Escribe `150u`. El tiempo de reserva es 66,3 ms, y una pieza un 20 % por
+   debajo todavía da 53,1 ms. Los bytes se guardan.
 5. Escribe `1000u`. El instrumento lo muestra como 1 mF, que es el mismo valor.
    El tiempo de reserva es 442 ms.
 6. Escribe `470u` otra vez y elige `4,3 V` en «Umbral de reinicio». La tensión
@@ -128,8 +130,8 @@ antes de que la carga deje de funcionar, no de toda la tensión de la fuente.
 
 ## Tres tipos de condensador
 
-Los condensadores toman su nombre del dieléctrico. Vas a encontrar tres tipos.
-Los rangos son los de una serie de un fabricante para cada uno:
+Los condensadores toman su nombre del dieléctrico. Los rangos son los de una
+serie de un fabricante para cada tipo:
 
 - **Cerámico** (los X7R con patas de KEMET): de 100 pF a 10 µF, de 25 V a
   250 V. Son pequeños y funcionan en cualquiera de los dos sentidos. Elige uno
@@ -204,10 +206,11 @@ El instrumento usa valores típicos. Para estar seguro del diseño, pon todo en
 su extremo malo, como hiciste con el divisor en la lección 01-01. El
 instrumento no tiene una tecla para este umbral, así que haz la cuenta a mano:
 
-- El condensador está un 20 % abajo: 470 µF pasan a ser 376 µF.
+- El condensador está un 20 % por debajo: 470 µF pasan a ser 376 µF.
 - El chip toma su corriente máxima, 9 mA.
 - El detector de caída de tensión actúa a 2,9 V, lo más alto que admite su hoja
-  de datos para el ajuste de 2,7 V. Entonces ΔV es 2,1 V.
+  de datos para el ajuste de 2,7 V. Si la fuente estaba en 5 V cuando se perdió,
+  ΔV es 2,1 V.
 
 `376 µF · 2,1 V / 9 mA = 87,7 ms`
 
@@ -216,7 +219,7 @@ tiempo que necesitas:
 
 `9 mA · 52,8 ms / 2,1 V = 226 µF`
 
-La pieza debe conservar 226 µF cuando está un 20 % abajo, así que su valor
+La pieza debe conservar 226 µF cuando está un 20 % por debajo, así que su valor
 marcado tiene que ser de al menos `226 / 0,8 = 283 µF`. El valor siguiente de la
 lista E12 es 330 µF. Los 3,3 ms por byte son un dato típico, así que el tiempo
 extra de los 470 µF es útil.
@@ -230,12 +233,13 @@ una pieza que deja pasar la corriente en un solo sentido (módulo 03).
 
 :::safety Un condensador sigue cargado después de cortar la alimentación
 Desenchufar un circuito no vacía sus condensadores. Antes de tocar o cambiar el
-circuito, apoya un resistor de 1 kΩ entre las patas del condensador durante
-diez segundos y luego comprueba con el multímetro que marque cerca de 0 V.
+circuito, desconecta la fuente. Luego apoya un resistor de 1 kΩ entre las patas
+del condensador durante diez segundos y comprueba con el multímetro que marque
+cerca de 0 V.
 Nunca unas las patas con un cable: la corriente es muy grande por un momento.
-Nunca abras fuentes conectadas a la red eléctrica, flashes de cámara ni hornos
-de microondas. Sus condensadores pueden conservar una tensión peligrosa mucho
-después de desenchufarlos.
+Nunca abras fuentes que se enchufan a la red eléctrica, flashes de cámara ni
+hornos de microondas. Sus condensadores pueden conservar una tensión peligrosa
+mucho después de desenchufarlos.
 :::
 
 Necesitas una pila de 9 V con su conector, un electrolítico de 470 µF y 25 V,
@@ -260,7 +264,6 @@ todavía quedan unos 2 V en el condensador, así que descárgalo antes de desarm
 el circuito.
 
 :::note Lo que viene ahora
-Esta lección dio por cierto el valor impreso en un condensador, salvo por su
-tolerancia. La lección 01-03 muestra un condensador cerámico que pierde la mayor
+La lección 01-03 muestra un condensador cerámico que pierde la mayor
 parte de su capacitancia cuando le aplicas una tensión.
 :::

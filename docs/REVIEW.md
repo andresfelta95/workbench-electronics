@@ -1,5 +1,84 @@
 # Review: roadmap, pixel-art skin, module 00 content, sources
 
+## Verification: lesson 01-02 Capacitors and `cap-holdup` (2026-12-29)
+
+This is an independent check of branch `content/01-02-capacitors` at `e2085c9`
+against `improve/clarity-pass` (PR #11, verified below). The trivial fixes
+listed at the end are left uncommitted.
+
+**Ready to merge: no.** Two Minor findings are open, both one-sentence content
+changes. No Blocker or Major.
+
+### What changed
+
+- Lesson 01-02 in EN and ES, with the `cap-holdup` instrument.
+- Optional `level` on `app-curve`, optional `plus` on `schCapacitor`.
+- `app-control` always shows the formatted value after a commit or blur.
+- Sources and briefs for 01-02 to 01-05; glossary, ROADMAP, ARCHITECTURE and
+  DESIGN-PIXEL-ART updated.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `pnpm build` (inside `flock`, copied to `/tmp/v2-dist`) | Pass: 45 prerendered routes. Passes again after the fixes below. |
+| `pnpm test:ci` | **15 files, 359 tests pass.** |
+| `pnpm check:contrast` | 28 pairs × 2 themes (+ `prefers-contrast: more`) pass; table current. |
+| axe on the private copy | **0 violations**, 45 routes × 4 theme states = 180 pages. Run before the two ES wording fixes, which change text only. |
+| Walkthrough, EN and ES | Start state and all seven steps typed or pressed. Every value, note and percentage in the prose matches the display. No console errors. |
+| Arithmetic outside the instrument | Redone: 2.35 mC, 87.7 ms, 226 µF, 283 µF, 6.36 mA, 8.36 V, 13.5 V/s, 90 mA, ESR 0.45 Ω and 2 mV, leakage 0.35 mA, volume ratio 1.45. All hold. |
+| Text box | `5.2m` twice, letters, empty, 0, negative, out of range, `330 µF` and a comma decimal all end as the formatted value. |
+| Existing instruments | Panel HTML and box values are identical to a build of `improve/clarity-pass` on all 16 earlier lesson pages, at load and after typing 7 in every box. |
+| Keyboard and focus, 375 and 1280 px | Tab order is box, slider, box, slider, threshold. Every stop has a visible ring. Arrows move the threshold and the sliders; Home, End and Page keys work. |
+| Layout, 320, 375, 900 and 1280 px, EN and ES | No horizontal overflow, no clipped drawing text. |
+| Bench step | 9 V, at most 90 mA, inside §3.1. Ten seconds through 1 kΩ is about 21 time constants. Steady heat is 4 mW in the 100 Ω and 40 mW in the 1 kΩ. |
+| Safety policy | Both §3.1 callouts for 01-02 are present in EN and ES, before the bench step. |
+| Length (the build's count) | Before the instrument 396 words EN, 421 ES. Body 1,981 EN, 2,163 ES. |
+| References | The same 10 ids in EN and ES, all resolve. `bibliography.yaml` and `BIBLIOGRAPHY.md` hold the same 103 ids. |
+| Briefs 01-03 to 01-05 | Every source id resolves, and the worked examples I recomputed agree with the briefs' own tables. Their sources were not opened. |
+| Code rules and hygiene | CLAUDE.md Angular rules hold; `git diff --check` clean; LF only; no stray files. |
+
+### Sources opened
+
+All ten sources of 01-02 were opened. The figures quoted from these were found
+in them:
+
+- `microchip-atmega328p`: Tables 8-2, 29-8 and 29-12, Figs. 29-1 and 35-5,
+  §11.5 (DS40002061B; the brown-out and current tables are cited from
+  revision A).
+- `chemicon-kmq`: ranges, ±20 %, tan δ, leakage, the four 10 × 12.5 mm parts,
+  and the longer + lead in the drawing.
+- `chemicon-al-precautions`: reverse voltage p. 1, about 1 kΩ p. 2, gas over
+  100 °C, eyes and skin p. 4. "Get medical help" is the lesson's own addition,
+  on the safe side.
+- `chemicon-al-technote` §5-6 and Fig. 15, `tdk-al-general` §3.1.6 and the ESR
+  formula, `kemet-goldmax-x7r` pp. 1–2, `wima-mks2`, `kingbright-wp7113id`,
+  `kuphaldt-liec` ch. 13.
+- `openstax-fisica-u2-es` §8.1: «un faradio es un culombio por un voltio».
+
+### Findings
+
+| # | Severity | Area | Location | Recommendation |
+|---|---|---|---|---|
+| m-1 | Minor | Technical accuracy | `content/en/01-passives/02-capacitors.md:33` and `:72`, and the ES counterparts | The lesson names the Arduino Uno, then uses 5.2 mA at 8 MHz and a 2.7 V threshold. An Uno runs the chip at 16 MHz. There it draws more, and Fig. 29-1 allows only 10 MHz at 2.7 V. A reader who tries this on an Uno will not get 208 ms. The brief knows this (§5); the lesson does not say it. Add one sentence that the figures are for the chip alone at 8 MHz, not for an Uno board. |
+| m-2 | Minor | Pedagogy | Same files, first paragraph; `glossary.md` | "Byte" is used from the second sentence on, but no lesson defines it and the glossary has no row (SKILL.md §3). Define it in a few words and add the row. |
+| S-1 | Suggestion | Technical accuracy | "Choosing the part for the logger" | "Everything at its bad end" leaves the supply at 5 V. At 4.75 V the time is still 77 ms, so the choice holds; say that the supply is taken as 5 V. |
+| S-2 | Suggestion | Technical accuracy | Second safety callout | Say to disconnect the supply first, then discharge. With the battery still clipped on, the 1 kΩ does not empty the capacitor. |
+| S-3 | Suggestion | Content parity | ES lesson, "un 20 % abajo" | «un 20 % por debajo» is more neutral and is what the instrument's spoken text uses. |
+| S-4 | Suggestion | Plan | `docs/ROADMAP.md` §4, row 01-03 | It still says "by package and dielectric"; the brief dropped the dielectric control (D-2, D-8). |
+
+### Fixed during verification
+
+- ES lesson, safety callout: «fuentes conectadas a la red eléctrica» could be
+  read as only those plugged in. Now «fuentes que se enchufan a la red
+  eléctrica», matching EN "mains power supplies".
+- ES lesson: «una cosa por vez» is now «una cosa a la vez», as in 01-01.
+- `docs/ROADMAP.md`: the total said 8 lessons and 8 instruments done; it is 9
+  and 9 (60 and 57 to go). A7's list of specs now names `cap-holdup`,
+  `schCapacitor` and the `app-control` text box.
+- `ARCHITECTURE.md`: 45 prerendered routes, not 43; about 10,900 source lines
+  and 36,900 words of prose, not 10,300 and 32,500.
+
 ## Verification: clarity pass (2026-12-29)
 
 This is an independent check of branch `improve/clarity-pass` at `f14a780`
