@@ -2,7 +2,6 @@
 slug: divisor-de-tension
 title: El divisor de tensión, y qué le hace la carga
 summary: Cómo dos resistores dan una tensión más baja, y por qué la salida cae cuando le conectas algo.
-minutes: 12
 references:
   - id: fluke-11x-manual
     note: "Los 10 MΩ de un multímetro: la serie Fluke 110 mide tensión continua con más de 10 MΩ de impedancia de entrada (tabla 7)."

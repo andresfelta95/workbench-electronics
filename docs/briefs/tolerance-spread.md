@@ -262,9 +262,11 @@ Under the schematic in the same `panelFigure` screen.
   collided with a centred label at 375 px; the 4-figure value (`818,2 mV`)
   keeps clear of them right-aligned (`tolerance-spread.ts` template comment).
 - *Readout grid.* `div[panelReadouts]` uses
-  `grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr))`:
-  2 × 2 on wide panels, one column on phones, so a range note such as
-  "4.275 V to 4.725 V" never breaks before its unit.
+  `grid-template-columns: repeat(auto-fit, minmax(max(130px, 40%), 1fr))`:
+  2 × 2 down to a 360 px viewport, one column at 320 px. On a phone a range
+  note such as "4.275 V to 4.725 V" takes two lines; the no-break space
+  `unbroken()` puts in each voltage keeps the number with its unit. The bay
+  sits between the drawing and the controls there, so its height matters.
 - *Minimum bar height.* In `app-histogram` every non-empty bin is at least
   1 unit tall, `Math.max(1, round(min(1, count / yMax) · H))`, so a lone
   build (the furthest one at 1 %, where `yMax` is about 310) does not round

@@ -2,7 +2,6 @@
 slug: real-sources
 title: "Real Sources: Internal Resistance and Thévenin"
 summary: Why a battery's voltage drops under load, how to measure the resistance inside it with your meter, how much power it can give, and why a voltage divider behaves the same way.
-minutes: 17
 references:
   - id: energizer-ir-bulletin
     note: "Internal resistance and how makers measure it. Fresh alkaline cells about 150 to 300 mΩ, measured with a 5 mA drain and a 505 mA pulse of 100 ms (p. 1). A quick 1000 Hz impedance test typically reads lower than this DC method (p. 1). Loaded voltage = open-circuit voltage − total effective resistance · current, with the example 1.6 V − 1.0 A · 0.1 Ω = 1.5 V, to be taken as a general guideline (p. 2). Fresh AA about 0.13 Ω at 20 °C and about 0.4 Ω at −20 °C, read from the curve in fig. 2 (p. 2), typical."
@@ -27,7 +26,7 @@ references:
   - id: wa-battery-burn-2021
     note: "Loose lithium-ion cells can ignite if coins or keys touch their terminals; a vape cell shorted by coins in a pocket caught fire and caused burns that needed skin grafts (media release, 23 June 2021)."
   - id: fluke-80v-manual
-    note: "Fluke 87V, lesson 05's meter: 10 MΩ input resistance on volts (Table 18). Typical burden voltage 1.8 mV/mA on the mA jack and 0.03 V/A on the A jack, about 1.8 Ω and 0.03 Ω (Table 14, p. 48). 440 mA fuse on the mA jack (p. 43)."
+    note: "Fluke 87V, lesson 00-05's meter: 10 MΩ input resistance on volts (Table 18). Typical burden voltage 1.8 mV/mA on the mA jack and 0.03 V/A on the A jack, about 1.8 Ω and 0.03 Ω (Table 14, p. 48). 440 mA fuse on the mA jack (p. 43)."
   - id: kuphaldt-liec
     note: "Volume I, chapter 10: Thevenin's theorem, and the maximum power transfer theorem (the load takes the most power when it equals the Thevenin resistance, and maximum power transfer is not maximum efficiency). Free online."
   - id: mit-6002-2007
@@ -44,7 +43,7 @@ Suppose your meter reads 1.6 V across a fresh AA cell. You clip a 10 Ω
 resistor across it, and the reading falls to 1.561 V. Where did the other
 39 mV go?
 
-Lesson 04's ideal sources held their voltage whatever current flowed, and it
+Lesson 00-04's ideal sources held their voltage whatever current flowed, and it
 said a real battery sags a little. This lesson shows how much, and why.
 
 ## A resistance inside the battery
@@ -84,17 +83,17 @@ AA, with 1.6 V and 0.25 Ω (Energizer puts a fresh AA near 0.25 ohms) and a
 - `0.25 Ω + 10 Ω = 10.25 Ω`, so `I = 1.6 V / 10.25 Ω = 156 mA`
 - `156 mA · 0.25 Ω = 39 mV` is lost inside, so
   `V = 1.6 V − 39 mV = 1.561 V`
-- `P = I² · R` (lesson 01), with the unrounded current: 244 mW in the load and
+- `P = I² · R` (lesson 00-01), with the unrounded current: 244 mW in the load and
   6.09 mW in Rint
 
 Terminal voltage reads 1.561 V, "39 mV lost inside"; Load current 156 mA;
 Load power 244 mW. Heat inside reads 6.09 mW: the heat inside the battery
-itself that lesson 06 promised.
+itself that lesson 00-06 promised.
 
 Now switch Load off. No current flows, so nothing is lost inside, and Terminal
 voltage reads 1.6 V, "open circuit".
 
-That is lesson 04's sag: 39 mV on 10 Ω. Switch Load back on and type `100` in
+That is lesson 00-04's sag: 39 mV on 10 Ω. Switch Load back on and type `100` in
 Load: the cell loses 3.99 mV and reads 1.596 V. With `1k` it loses 400 µV, and
 four digits show 1.6 V again.
 
@@ -110,11 +109,11 @@ turns into heat inside the battery.
 
 ## Measuring it with your meter
 
-You can find Rint with lesson 05's meter and one resistor.
+You can find Rint with lesson 00-05's meter and one resistor.
 
 :::safety Never short a battery
 A wire, a coin, keys or a meter on its current jack across a battery's
-terminals is a short circuit (lesson 05). Then only the internal resistance
+terminals is a short circuit (lesson 00-05). Then only the internal resistance
 limits the current: about 6 A for a fresh AA by the model, more for a fresher
 one (12 A with 0.13 Ω), and about 40 A for a NiMH AA. These are computed, not
 measured. The cell and the wire heat up. A prolonged short can open the
@@ -135,9 +134,9 @@ the battery's own terminals:
    seconds: 1.561 V. Then disconnect it.
 
 Energizer's own test holds its load for only 1 to 2 seconds. Keep the resistor
-where nothing touches it (lesson 06), and disconnect it before you read the
+where nothing touches it (lesson 00-06), and disconnect it before you read the
 open-circuit voltage again. It takes 244 mW, a quarter of its rating, which
-leaves lesson 06's headroom. In the instrument, Load off is reading 1 and Load
+leaves lesson 00-06's headroom. In the instrument, Load off is reading 1 and Load
 on is reading 2.
 
 Ohm's law on the known resistor gives the current, so you need no ammeter:
@@ -149,7 +148,7 @@ Ohm's law on the known resistor gives the current, so you need no ammeter:
 You need a meter that shows four digits. With three, the loaded reading is
 1.56 V and the result is `0.04 V / 0.156 A`, or 0.256 Ω.
 
-The meter's 10 MΩ changes nothing here. By lesson 05's rule, it is forty
+The meter's 10 MΩ changes nothing here. By lesson 00-05's rule, it is forty
 million times the cell's 0.25 Ω, so the reading is 0.0000025 % low.
 
 **A 9 V battery** takes a 220 Ω, 1 W resistor. The instrument's 9 V uses
@@ -311,7 +310,7 @@ Western Australia's energy-safety regulator reported a loose vape cell that
 coins shorted in a pocket: it caught fire, and the burns needed skin grafts.
 This course never uses bare Li-ion cells. Use a USB power bank, with its cells
 closed inside, or a protected cell with a ready-made charger board
-(lesson 04). Never carry loose cells in a pocket or bag with metal objects.
+(lesson 00-04). Never carry loose cells in a pocket or bag with metal objects.
 :::
 
 Press 9 V and type `1` in Load, in the instrument only:
@@ -323,7 +322,7 @@ Press 9 V and type `1` in Load, in the instrument only:
 
 These are the model's predictions, not what a real 9 V battery is rated for.
 
-Lesson 05 said a 9 V battery would push up to 5 A through the mA jack's 1.8 Ω
+Lesson 00-05 said a 9 V battery would push up to 5 A through the mA jack's 1.8 Ω
 and 300 A through the A jack's 0.03 Ω, less in practice because of the
 battery's own resistance. Type `1.8` in Load: `9.6 V / 4.1 Ω = 2.34 A`. Type
 `0.03`: `9.6 V / 2.33 Ω = 4.12 A` (leads ignored). Still amps, more than five
@@ -342,25 +341,25 @@ terminals. The resistor is the **Thévenin resistance** (Rth), equal to
 `Vth / Isc`. A battery's Voc and Rint are its Vth and Rth.
 
 A voltage divider has two terminals too: the output and ground. Its Vth is
-lesson 03's unloaded output, `Vin · R2 / (R1 + R2)`. Its Rth is lesson 03's
+lesson 00-03's unloaded output, `Vin · R2 / (R1 + R2)`. Its Rth is lesson 00-03's
 output impedance, R1 in parallel with R2, `R1 · R2 / (R1 + R2)`. Output
 impedance and Thévenin resistance are two names for the same thing.
 
 ::widget{type="thevenin" source="divider" vin="9" r1="10k" r2="10k" rload="10k"}
 
-This instrument starts on Divider with lesson 03's circuit: 9 V, two 10 kΩ
+This instrument starts on Divider with lesson 00-03's circuit: 9 V, two 10 kΩ
 resistors and a 10 kΩ load. The box holds the divider, with Vth and Rth
 beside it:
 
 - `Vth = 9 V · 10 / 20`, which is 4.5 V
 - `Rth = 10 kΩ · 10 kΩ / 20 kΩ`, which is 5 kΩ
-- `V = 4.5 V · 10 / 15 = 3 V`, lesson 03's number
+- `V = 4.5 V · 10 / 15 = 3 V`, lesson 00-03's number
 - `I = 3 V / 10 kΩ = 300 µA`, and `P = 3 V · 300 µA = 900 µW`
 
 Output reads 3 V, "1.5 V lost inside"; Load current 300 µA, "short circuit:
 900 µA (computed)"; Load power 900 µW, 88.9 % of its 1.01 mW maximum. Type
 `5k` in Load to reach the peak: 2.25 V, 450 µA, 1.01 mW. Switch Load off and
-Output reads 4.5 V, lesson 03's unloaded value.
+Output reads 4.5 V, lesson 00-03's unloaded value.
 
 A 4.5 V source behind 5 kΩ, the first instrument's drawing with other values,
 gives the same numbers: `4.5 V / 15 kΩ = 300 µA`, and
@@ -370,13 +369,13 @@ The equivalent does not tell you the heat inside, though. Its 5 kΩ would turn
 `(300 µA)² · 5 kΩ = 450 µW` into heat, but R1 and R2 really turn 4.5 mW into
 heat, ten times more. So this readout is Heat in R1 and R2, worked out from the
 real divider: 4.5 mW at 16.7 % efficiency, 5.06 mW at the peak and 4.05 mW
-with the load off (lesson 03's "Wasted in the divider"). The equivalent
+with the load off (lesson 00-03's "Wasted in the divider"). The equivalent
 describes what the load sees, not what happens inside.
 
 Type `100` in R1 and R2 with the load at `10k`: Rth is 50 Ω, Output reads
-lesson 03's 4.48 V, and the load takes 2 mW, 2 % of a 101 mW maximum, because
-lesson 03's ten-times rule keeps a stiff divider's load far right of its
-peak. Lesson 05's meter loading was this same source too, with a 10 MΩ
+lesson 00-03's 4.48 V, and the load takes 2 mW, 2 % of a 101 mW maximum, because
+lesson 00-03's ten-times rule keeps a stiff divider's load far right of its
+peak. Lesson 00-05's meter loading was this same source too, with a 10 MΩ
 voltmeter as the load, reading 0.05 % low.
 
 :::key

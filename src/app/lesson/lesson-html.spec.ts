@@ -1,7 +1,9 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
 import {
+  bareLessonRefs,
   countWords,
+  firstMentions,
   headingIds,
   linkLessons,
   readingMinutes,
@@ -104,6 +106,46 @@ describe('lesson links', () => {
     '<a href="/x">the <em>old</em> lesson 00-03</a>',
   ])('leaves %s alone', (html) => {
     expect(link(html)).toBe(html);
+  });
+});
+
+describe('first mentions', () => {
+  it('links a lesson once per section, and again in the next one', () => {
+    const lookup = (number: string) => ({ href: `/${number}`, title: number });
+    const html = 'lesson 00-03, lesson 00-05, Lesson 00-03';
+    const links = (text: string) => [...text.matchAll(/href="\/([^"]+)"/g)].map((m) => m[1]);
+    const section = firstMentions(lookup);
+    expect(links(linkLessons(html, section))).toEqual(['00-03', '00-05']);
+    expect(links(linkLessons(html, section))).toEqual([]);
+    expect(links(linkLessons(html, firstMentions(lookup)))).toEqual(['00-03', '00-05']);
+  });
+});
+
+describe('bare lesson references', () => {
+  it.each([
+    ['See lesson 05.', 'lesson 05'],
+    ["Lesson 01's LED", 'Lesson 01'],
+    ['la lección\n05', 'lección 05'],
+    ['lessons 01 and 02', 'lessons 01'],
+    ['lessons 00-03 and 05', 'lessons 00-03 and 05'],
+    ['lecciones 00-01, 00-02 y 03', 'lecciones 00-01, 00-02 y 03'],
+  ])('finds %j', (source, text) => {
+    expect(bareLessonRefs(source).map((ref) => ref.text)).toEqual([text]);
+  });
+
+  it('reports the line', () => {
+    expect(bareLessonRefs('one\ntwo\nthree lesson\n05')).toEqual([{ line: 3, text: 'lesson 05' }]);
+  });
+
+  it.each([
+    'lesson 00-05',
+    'lessons 00-03, 00-05 and 01-02',
+    'module 05',
+    'In lesson 00-03, 12 V goes in',
+    'lesson 00-03 and 10 kΩ',
+    'this lesson has 12 steps',
+  ])('accepts %j', (source) => {
+    expect(bareLessonRefs(source)).toEqual([]);
   });
 });
 
