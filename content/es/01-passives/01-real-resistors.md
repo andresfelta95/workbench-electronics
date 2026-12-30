@@ -133,7 +133,7 @@ más alejado de 1000» marca +3,7 % (4,668 V): ni siquiera ese llegó al peor
 caso. Tus 4,37 V están más o menos un 2,9 % abajo: apenas afuera de
 ese intervalo, y bien adentro del peor caso.
 
-Ahora cambia una cosa por vez:
+Ahora cambia una cosa a la vez:
 
 1. Presiona `1 %`. Los mismos 1000 montajes, cada error cinco veces más
    pequeño, se encogen en un pico estrecho. «Peor caso» marca ±1 %, «95 % de

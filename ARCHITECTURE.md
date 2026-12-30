@@ -109,7 +109,7 @@ electronics/
 │   └── LICENSE                 ← CC BY-SA 4.0, content only
 │
 ├── tools/
-│   ├── build-content.mjs       ← the content compiler (701 lines)
+│   ├── build-content.mjs       ← the content compiler (724 lines)
 │   ├── lesson-html.mjs         ← its pure text steps: Markdown, anchors, lesson links, reading time
 │   ├── widget-props.mjs        ← each widget's registered type and known props, read from src
 │   ├── check-glyphs.mjs        ← build gate: instrument text vs the pixel font stack
@@ -137,7 +137,7 @@ electronics/
 │       │
 │       ├── core/               ← services and pure logic (633 lines, plus a 279-line spec)
 │       ├── i18n/ui.ts          ← every UI string, both languages (761 lines)
-│       ├── lesson/             ← the Markdown → components renderer (675 lines, plus a 121-line spec)
+│       ├── lesson/             ← the Markdown → components renderer (676 lines, plus a 163-line spec)
 │       ├── pages/              ← the five routed views (1128 lines)
 │       ├── schematic/          ← SVG symbol library (724 lines, plus a 928-line spec)
 │       ├── ui/                 ← panel, control, readout, curve, histogram primitives (1362 lines, plus 677 lines of specs)
@@ -156,7 +156,7 @@ electronics/
 └── ARCHITECTURE.md             ← this file
 ```
 
-Roughly 10,300 lines of source, plus ~34,000 words of lesson prose so far
+Roughly 10,300 lines of source, plus ~32,500 words of lesson prose so far
 (8,500 and ~28,000 before 01-01).
 
 ---
@@ -434,7 +434,7 @@ not injected after hydration.
 |---|---|---|
 | `main.js` | 334 kB | **93 kB** |
 | `styles.css` | 10.4 kB | 2.6 kB |
-| Per-lesson chunk | 8.6–34.1 kB | 2.8–10.3 kB |
+| Per-lesson chunk | 8.6–35.0 kB | 2.8–10.4 kB |
 | Per-instrument chunk | 5.6–22.8 kB | 2.0–6.7 kB |
 
 Gzipped figures are the build's "estimated transfer size" (2026-10-02, from
@@ -464,7 +464,7 @@ production and does nothing but serve files.
 
 ### 5.1 The content compiler — `tools/build-content.mjs`
 
-A 701-line Node script, the only genuinely custom "backend" in the project. It
+A 724-line Node script, the only genuinely custom "backend" in the project. It
 runs before every build. Its pure text steps live in `tools/lesson-html.mjs`,
 which the unit tests import.
 
@@ -490,11 +490,13 @@ which the unit tests import.
    - cuts the prose at `##` headings and gives each a unique id made from its
      text (`¿Cuánta potencia puede dar?` → `cuanta-potencia-puede-dar`);
    - links "lesson 00-03" / "lección 00-03" to that lesson in the same
-     language, with its title in `title`, when it is published. Code, headings
-     and existing links are left alone.
+     language, with its title in `title`, when it is published. Only the first
+     mention in each `##` section is linked, and never a lesson's own number.
+     Code, headings and existing links are left alone. A reference without its
+     module ("lesson 03") fails the build with its file and line.
    It also numbers each lesson (`00-03`, module then file name) and computes its
    `minutes`: EN words / 180 + 2 per instrument, for both languages. A
-   `minutes:` in front matter is ignored.
+   `minutes:` in front matter fails the build.
 4. **Cross-checks the languages.** If `en` and `es` disagree about which modules
    or lessons exist, the build fails. A half-translated lesson cannot ship, and
    the language switcher can never point at a page that does not exist.
@@ -649,7 +651,7 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   `app-histogram` plots) and `schematic/schematic.spec.ts` (the meter,
   battery, box, inductor, potentiometer and capacitor symbols), and
   `lesson/lesson-html.spec.ts` (the compiler's text steps, plus a check that
-  `styles.scss` displays no code as a block except a marked formula), 345
+  `styles.scss` displays no code as a block except a marked formula), 359
   tests. `pnpm test:ci` runs them once and needs no `pnpm content` first.
 - **Contrast**: `tools/contrast-table.mjs` reads both palettes (and the
   `prefers-contrast: more` overrides) from `_pixel.scss`, computes WCAG 2.x

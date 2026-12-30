@@ -1,5 +1,70 @@
 # Review: roadmap, pixel-art skin, module 00 content, sources
 
+## Verification: clarity pass (2026-12-29)
+
+This is an independent check of branch `improve/clarity-pass` at `f14a780`
+(two commits on `main`), plus the trivial fixes listed below, which are left
+uncommitted. I re-ran every gate and tested each claim on a private copy of
+the built site with my own Playwright scripts, kept outside the repo.
+
+**Ready to merge: yes.** No Blocker, Major or Minor finding is open.
+
+### What changed
+
+- Only a paragraph that is one code span is a display formula.
+- Lesson numbers in the prose link to published lessons. Reading time is
+  computed. Short lesson references and `minutes:` fail the build.
+- "On this page", heading anchors, and sources in a closed `<details>`.
+- Home page with a working instrument and new copy; reader-facing instrument
+  names; `00-03` numbering everywhere.
+- Phones: readouts straight after the drawing; a masthead that fits.
+- Lesson 01-01 reordered and cut; length rules in SKILL.md and ROADMAP §3.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `pnpm build` (inside `flock`, copied to `/tmp/ver-dist`) | Pass: 43 prerendered routes. |
+| `pnpm test:ci` | **13 files, 335 tests pass.** |
+| `pnpm check:contrast` | 28 pairs × 2 themes (+ `prefers-contrast: more`) pass; table current. |
+| axe on the private copy | **0 violations**, 43 routes × 4 theme states = 172 pages. |
+| Static HTML, JavaScript off, all 16 lesson pages | No code span is a block outside `p.formula`, and no one-code paragraph is unmarked. Lesson links equal the set I derived from the text: published, first mention per `##` section, right title and language, none to the page itself. No duplicate ids, no bare `#` links. Both contents lists match the headings. Sources are closed and the count is right. EN and ES have the same number of headings, links and formulas and the same minutes. |
+| No JavaScript, clicks | Contents links reach their heading, the sources open by click (following their anchor alone does not open them), and a lesson link loads the lesson. |
+| Build failures (in a `git archive` copy) | "lesson 03", "lecciones 00-01 y 02" and `minutes:` each exit 1. "lesson 05-01" (unpublished) builds as plain text. |
+| Anchors and keyboard, 1280, 1100, 900, 375 and 320 px, EN and ES | Every contents link followed with Enter lands clear of the masthead, focuses its heading, and marks it in the rail. Tab then continues after the heading. The rail shows from 1100 px and stays at 84 px. Sources open from the list, from a deep link, and again after being closed; they are closed on the next lesson. The skip link focuses `<main>`. |
+| Links in prose and callouts | Followed without a page reload; Ctrl+click opens a tab. No console errors. |
+| Layout, 13 widths from 320 to 1280 px, 10 pages | No horizontal overflow, no masthead overlap (also with a wide fallback font up to 561 px), and the order is drawing, readouts, controls whenever the panel stacks. |
+| 01-01 numbers | Every setting in the prose typed or pressed in both languages: 11 states each, batches 1 to 5 included. All values match to the displayed precision. The arithmetic outside the instrument was redone by hand and holds. |
+| 01-01 length | First instrument after 317 words (EN) and 326 (ES). Body 1,955 words EN and 2,152 ES as the build counts them (2,067 and 2,275 by a plain count). |
+| 01-01 terms, claims and references | Each term is defined at or before first use in the new order, or in an earlier lesson. No claim is stronger than its note. The 16 ids resolve and are the same in EN and ES; no source was added. I checked claims against the notes, not against the source documents again. |
+| Code rules and hygiene | CLAUDE.md Angular rules hold. `git diff --check` clean, LF only, no stray files. |
+
+### Findings
+
+| # | Severity | Area | Location | Recommendation |
+|---|---|---|---|---|
+| S-1 | Suggestion | Plan | `docs/ROADMAP.md` "Open follow-up (2026-12-29)" | It lists the two lessons over the length limit, but not the four whose first instrument comes after 450 words (EN, plain count): 00-01 (479), 00-02 (548), 00-05 (621), 00-06 (760). Add them. |
+| S-2 | Suggestion | Plan | `SKILL.md` §5, `docs/ROADMAP.md` §3 step 5 | Say which language and which count the 2,200 limit uses. ES 01-01 is 2,152 or 2,275 depending on the method. |
+| S-3 | Suggestion | Content parity | `src/app/i18n/ui.ts`, ES `home.status` | "Las demás se están escribiendo" says all the rest are being written; EN says "More are being written". Use "Se están escribiendo más". |
+| S-4 | Suggestion | Content parity | `src/app/i18n/ui.ts`, `home.principles[1]` | The Tolerance spread instrument has no moving dashes. "In most of them, moving dashes show…" would be exact, in both languages. |
+| S-5 | Suggestion | Content parity | `content/es/01-passives/01-real-resistors.md:136` | "una cosa por vez" is regional; "una cosa a la vez" is neutral. |
+
+### Fixed during verification
+
+- `ARCHITECTURE.md` §4.8 table: per-lesson chunks are 8.6–35.0 kB and
+  2.8–10.4 kB (it said 34.1 and 10.3).
+- `ARCHITECTURE.md` §3: about 32,500 words of lesson prose, not 34,000, now
+  that 01-01 is shorter.
+- `docs/ROADMAP.md` A7: 335 specs, not 294, with the compiler's text steps named.
+- `tolerance-spread.ts`: a style comment said the readouts drop to one column
+  below 375 px. They keep two columns at 360 and 340 px and drop at 320 px.
+
+**Ready to merge: yes**
+
+**After verification:** suggestions S-1 to S-5 were applied by the orchestrator
+in the same commit as this section. Build, 335 tests, contrast and axe
+(0 violations) passed again afterwards.
+
 ## Verification: schBattery dim seam (2026-11-05)
 
 This is an independent check of branch `fix/schbattery-dim-seam` at

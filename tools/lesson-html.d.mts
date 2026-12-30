@@ -11,5 +11,9 @@ export function linkLessons(
   html: string,
   lookup: (number: string) => { href: string; title: string } | undefined,
 ): string;
+export function firstMentions<T>(
+  lookup: (number: string) => T | undefined,
+): (number: string) => T | undefined;
+export function bareLessonRefs(source: string): { line: number; text: string }[];
 export function countWords(markdown: string): number;
 export function readingMinutes(words: number, instruments: number): number;

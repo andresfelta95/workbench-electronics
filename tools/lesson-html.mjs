@@ -141,6 +141,36 @@ export function linkLessons(html, lookup) {
     .join('');
 }
 
+/**
+ * Wraps a `linkLessons` lookup so each lesson is found only once. Take a new
+ * one per section: a page that leans on one lesson then links it where the
+ * reader first needs it, not twenty times over.
+ */
+export function firstMentions(lookup) {
+  const seen = new Set();
+  return (id) => {
+    if (seen.has(id)) return undefined;
+    seen.add(id);
+    return lookup(id);
+  };
+}
+
+/** A lesson named without its module: "lesson 05", "lessons 00-03 and 05". */
+const BARE_REF_RE = new RegExp(
+  String.raw`(?<![\p{L}\p{N}-])(?:lessons?|lecci[oó]n(?:es)?)\s+\d{2}(?![\d-])` +
+    String.raw`|(?<![\p{L}\p{N}-])(?:lessons|lecciones)\s+${LESSON_ID}(?:\s*,\s*${LESSON_ID})*` +
+    String.raw`(?:\s*,\s*|,?\s+(?:and|or|to|y|o|a)\s+)\d{2}(?![\d-]|[.,]\d)`,
+  'giu',
+);
+
+/** Every such reference in a source file, as `[{ line, text }]`. */
+export function bareLessonRefs(source) {
+  return [...source.matchAll(BARE_REF_RE)].map((match) => ({
+    line: source.slice(0, match.index).split('\n').length,
+    text: match[0].replace(/\s+/g, ' '),
+  }));
+}
+
 const WORDS_PER_MINUTE = 180;
 const MINUTES_PER_INSTRUMENT = 2;
 

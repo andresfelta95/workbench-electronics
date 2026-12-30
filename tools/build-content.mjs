@@ -28,13 +28,15 @@
  *
  * Prose. A paragraph that is one code span and nothing else is a display
  * formula (`<p class="formula">`). "lesson 00-03" ("lección 00-03") becomes a
- * link to that lesson in the same language if it is published. Every `##`
+ * link to that lesson in the same language if it is published, at its first
+ * mention in each `##` section; without the module number ("lesson 03") it
+ * fails the build. Every `##`
  * heading gets an id made from its text, for "On this page" and for deep links.
  * See tools/lesson-html.mjs.
  *
  * A lesson's number, `00-03`, is its module's number and its file name's.
  * Reading time is computed from the EN text and its instruments, and used for
- * both languages; a `minutes:` in front matter is accepted and ignored.
+ * both languages; a `minutes:` in front matter fails the build.
  *
  * Front matter. `_module.md`: slug, title, summary (all required); it never
  * takes `references:`. Each lesson: slug, title, summary (required) and
@@ -64,7 +66,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import {
+  bareLessonRefs,
   countWords,
+  firstMentions,
   headingIds,
   linkLessons,
   readingMinutes,
@@ -137,6 +141,7 @@ function checkWidget(type, props, where) {
 function toBlocks(markdown, ctx, lookup, lineOffset = 0) {
   const blocks = [];
   const uniqueId = headingIds();
+  let sectionLookup = firstMentions(lookup);
   const lines = markdown.split(/\r?\n/);
   let buffer = [];
   let fence = null;
@@ -146,7 +151,8 @@ function toBlocks(markdown, ctx, lookup, lineOffset = 0) {
     buffer = [];
     if (!text) return;
     for (const section of renderSections(text, uniqueId)) {
-      blocks.push({ kind: 'html', ...section, html: linkLessons(section.html, lookup) });
+      if (section.heading) sectionLookup = firstMentions(lookup);
+      blocks.push({ kind: 'html', ...section, html: linkLessons(section.html, sectionLookup) });
     }
   };
 
@@ -205,7 +211,7 @@ function toBlocks(markdown, ctx, lookup, lineOffset = 0) {
         kind: 'callout',
         tone: kind,
         title,
-        html: linkLessons(renderMarkdown(inner.join('\n').trim()), lookup),
+        html: linkLessons(renderMarkdown(inner.join('\n').trim()), sectionLookup),
       });
       continue;
     }
@@ -420,6 +426,15 @@ function resolveReferences(value, bib, lang, ctx) {
   });
 }
 
+/** The site writes a lesson's number as 00-03, and only that form can be linked. */
+function checkLessonRefs(source, ctx) {
+  const [bare] = bareLessonRefs(source);
+  if (!bare) return;
+  throw new Error(
+    `content/${ctx}:${bare.line}: "${bare.text}" names a lesson without its module; write it as 00-03`,
+  );
+}
+
 function requireField(data, field, ctx) {
   const value = data[field];
   if (value === undefined || value === null || value === '') {
@@ -434,8 +449,10 @@ async function readModule(lang, moduleId) {
   const modulePath = path.join(dir, '_module.md');
   if (!existsSync(modulePath)) throw new Error(`${lang}/${moduleId}: no _module.md`);
 
-  const parsed = matter(await readFile(modulePath, 'utf8'));
+  const moduleSource = await readFile(modulePath, 'utf8');
+  const parsed = matter(moduleSource);
   const ctx = `${lang}/${moduleId}/_module.md`;
+  checkLessonRefs(moduleSource, ctx);
   if (parsed.data['references'] !== undefined) {
     throw new Error(`${ctx}: references: belongs in lessons, not in _module.md`);
   }
@@ -456,6 +473,12 @@ async function readModule(lang, moduleId) {
     const lessonCtx = `${lang}/${moduleId}/${file}`;
     const source = await readFile(path.join(dir, file), 'utf8');
     const lesson = matter(source);
+    checkLessonRefs(source, lessonCtx);
+    if ('minutes' in lesson.data) {
+      throw new Error(
+        `${lessonCtx}: remove minutes: from the front matter; reading time is computed from the text`,
+      );
+    }
     const ordinal = /^(\d{2})-/.exec(lessonId)?.[1];
     if (!ordinal)
       throw new Error(`${lessonCtx}: a lesson file name starts with two digits and "-"`);

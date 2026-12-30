@@ -95,6 +95,11 @@ main {
   border-color: var(--rule);
 }
 
+.lang__code {
+  display: none;
+  text-transform: uppercase;
+}
+
 .theme {
   display: grid;
   place-items: center;
@@ -111,15 +116,32 @@ main {
   border-color: var(--rule-strong);
 }
 
-@media (max-width: 560px) {
+/* Below this the tagline would be cut short beside the nav. */
+@media (max-width: 860px) {
   .brand__tagline {
     display: none;
   }
+}
 
-  /* Keep the sticky header one line tall on a phone. */
+/* A phone: the nav keeps its width and the name takes what is left. In a wide
+   fallback font "Banco de Trabajo" wraps to two lines, which still fit the
+   height of the buttons, rather than running under the nav. */
+@media (max-width: 560px) {
+  .masthead__inner {
+    gap: 12px;
+  }
+
   .brand__name {
     font-size: 16px;
-    white-space: nowrap;
+    line-height: 1.05;
+  }
+
+  .lang__name {
+    display: none;
+  }
+
+  .lang__code {
+    display: inline;
   }
 
   .masthead__nav {
@@ -129,6 +151,12 @@ main {
 
   .masthead__nav a {
     padding: 7px 8px;
+  }
+}
+
+@media (max-width: 359px) {
+  .brand__mark {
+    display: none;
   }
 }
 

@@ -374,11 +374,12 @@ The panel's `<section class="panel">` is a size container
 (`container: panel / inline-size`). The split depends on the panel's own
 width, not the viewport's, so an instrument in a narrower column behaves
 correctly. The three slots are siblings in one grid, in DOM order figure,
-controls, readouts. Tab order is therefore unchanged in every layout.
+readouts, controls. Readouts take no focus, so tab order is the controls' own
+order in every layout.
 
 | Panel width | Layout |
 |---|---|
-| under 680 px | One column: screen, then controls, then the readout bay. The screen spans the panel. The drawing is capped at 480 px wide (`.pix [panelFigure]`), so on a tablet it does not grow to 600+ px and push the controls off screen. |
+| under 680 px | One column: screen, then the readout bay, then the controls, so a phone shows the numbers above the control being dragged. The screen spans the panel. The drawing is capped at 480 px wide (`.pix [panelFigure]`), so on a tablet it does not grow to 600+ px and push the controls off screen. |
 | 680 px and wider | Two columns, `3fr` / `minmax(250px, 2fr)`. Left: the screen (row 1) with the readout bay under it (row 2). Right: the controls, spanning both rows. |
 
 In the two-column layout the screen row is `auto` and the bay row is `1fr`.
@@ -478,7 +479,9 @@ meaning.
    controls, and the skin stacks them with a `6u` gap. `panelReadouts` holds the
    readouts, and the skin arranges them in an auto-fit grid. On a wide panel
    that grid sits under the screen, about 440 px wide, which gives two
-   readouts per row. Do not add your own layout CSS to these wrappers. Do not
+   readouts per row. On a phone the bay comes between the screen and the
+   controls. Do not add your own layout CSS to these wrappers, unless the
+   readouts do not fit the default grid (`tolerance-spread`). Do not
    size the drawing either: the panel makes the screen hug it.
 3. **Use the shared parts.** Sliders go in `app-control`, numbers go in
    `app-readout` with a `tone`, and circuits use `sch-*`. You get the fader, the
@@ -516,7 +519,8 @@ meaning.
   in a sunken, dithered bay. The host now carries `.pix`.
 - *Layout revision:* the screen used to be a grid cell stretched to the height of the
   controls column, so at 900 px the drawing filled 33 % of it on the divider and on
-  series/parallel. Now the panel is a container: below 680 px it stacks; at 680 px and
+  series/parallel. Now the panel is a container: below 680 px it stacks
+  (screen, readouts, controls); at 680 px and
   above the screen and the bay share the left column and the controls run down the
   right. The screen hugs the drawing (86 % fill at 900 px). See [Layout](#layout).
 

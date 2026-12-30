@@ -241,7 +241,7 @@ export interface UiStrings {
 
 const en: UiStrings = {
   siteName: 'Workbench',
-  tagline: 'Interactive electronics, from Ohm’s law to the gerbers',
+  tagline: 'Interactive electronics, from Ohm’s law to your own circuit board',
   htmlTitleSuffix: 'Workbench',
   nav: {
     curriculum: 'Curriculum',
@@ -250,8 +250,8 @@ const en: UiStrings = {
   },
   home: {
     eyebrow: 'Interactive electronics course',
-    heading: 'Every lesson has a control you can move.',
-    lede: 'An electronics course for beginners. It starts with what voltage is, and the plan ends with a circuit board you design yourself. In every lesson you change a value on a working instrument and see what the circuit does.',
+    heading: 'Change a circuit and see what happens.',
+    lede: 'An electronics course for beginners. It starts with what voltage is, and the plan ends with a circuit board you design yourself. Most lessons have a working instrument: you change a value, and the circuit responds.',
     startCta: 'Start with Ohm’s law',
     curriculumCta: 'See the whole path',
     status: {
@@ -276,7 +276,7 @@ const en: UiStrings = {
       },
       {
         title: 'Circuits drawn live',
-        body: 'Each instrument draws its circuit with the values you set. Moving dashes show where current flows, and they speed up when there is more of it.',
+        body: 'Each instrument draws its circuit with the values you set. In most of them, moving dashes show where current flows, and they speed up when there is more of it.',
       },
       {
         title: 'Written for beginners',
@@ -497,7 +497,7 @@ const en: UiStrings = {
 
 const es: UiStrings = {
   siteName: 'Banco de Trabajo',
-  tagline: 'Electrónica interactiva, de la ley de Ohm a los gerbers',
+  tagline: 'Electrónica interactiva, de la ley de Ohm a tu propia placa',
   htmlTitleSuffix: 'Banco de Trabajo',
   nav: {
     curriculum: 'Temario',
@@ -506,13 +506,13 @@ const es: UiStrings = {
   },
   home: {
     eyebrow: 'Curso interactivo de electrónica',
-    heading: 'Cada lección tiene un control que puedes mover.',
-    lede: 'Un curso de electrónica para principiantes. Empieza por qué es la tensión, y el plan termina con una placa de circuito que diseñas tú. En cada lección cambias un valor en un instrumento que funciona y ves qué hace el circuito.',
+    heading: 'Cambia un circuito y mira qué pasa.',
+    lede: 'Un curso de electrónica para principiantes. Empieza por qué es la tensión, y el plan termina con una placa de circuito que diseñas tú. Casi todas las lecciones traen un instrumento que funciona: cambias un valor y el circuito responde.',
     startCta: 'Empezar por la ley de Ohm',
     curriculumCta: 'Ver la ruta completa',
     status: {
-      one: 'Hay {n} lección lista. Las demás se están escribiendo.',
-      other: 'Hay {n} lecciones listas. Las demás se están escribiendo.',
+      one: 'Hay {n} lección lista. Se están escribiendo más.',
+      other: 'Hay {n} lecciones listas. Se están escribiendo más.',
     },
     tryHeading: 'Prueba uno ahora',
     tryBody:
@@ -532,7 +532,7 @@ const es: UiStrings = {
       },
       {
         title: 'Circuitos dibujados en vivo',
-        body: 'Cada instrumento dibuja su circuito con los valores que pones. Unas rayas en movimiento muestran por dónde circula la corriente, y van más rápido cuando hay más.',
+        body: 'Cada instrumento dibuja su circuito con los valores que pones. En casi todos, unas rayas en movimiento muestran por dónde circula la corriente, y van más rápido cuando hay más.',
       },
       {
         title: 'Escrito para principiantes',

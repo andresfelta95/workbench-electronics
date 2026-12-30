@@ -3,7 +3,7 @@
 Interactive electronics course at **https://electronics.paisbru.com** — bilingual
 (EN/ES), fully static, and free with no paid tier.
 
-Every lesson has at least one instrument the reader operates. Circuits are drawn
+Most lessons have at least one instrument the reader operates. Circuits are drawn
 as SVG components, not images, so the drawing and the readings follow the values
 the reader sets.
 
@@ -80,8 +80,8 @@ git-ignored. `pnpm content` recreates them.
    ```
 
    Reading time is computed at build, not written: words of EN prose / 180, plus
-   2 minutes per instrument, for both languages. A `minutes:` line is accepted
-   and ignored.
+   2 minutes per instrument, for both languages. A `minutes:` line fails the
+   build.
 
    Each `references` item is an id, or `{ id, note }` with a note in the
    lesson's language (use it to name the figure the source backs). EN and ES of
@@ -131,14 +131,16 @@ git-ignored. `pnpm content` recreates them.
    - A paragraph that is one code span and nothing else, not even a full stop,
      is shown as a display formula. Any other code span stays in its sentence.
    - "lesson 00-03" ("lección 00-03", and lists such as "lessons 00-03 and
-     00-05") becomes a link once that lesson is published. Until then it stays
-     plain text, so a pointer to a later lesson needs no follow-up edit.
+     00-05") becomes a link once that lesson is published, at its first mention
+     in each `##` section. Until then it stays plain text, so a pointer to a
+     later lesson needs no follow-up edit. Always write the module number:
+     "lesson 03" fails the build.
    - Each `##` heading appears in "On this page" and gets an anchor made from
      its text, per language. Rewording a heading changes its anchor.
 
 4. `pnpm content`. The build fails loudly if the two languages disagree about
    which modules or lessons exist, so a half-translated lesson cannot ship. It
-   also fails on an unknown or duplicate reference id, a malformed
+   also fails on a `minutes:` line, a lesson named without its module, an unknown or duplicate reference id, a malformed
    `references` item or bibliography entry, an `es:` link to a missing or
    non-Spanish entry, and EN and ES citing different ids.
 

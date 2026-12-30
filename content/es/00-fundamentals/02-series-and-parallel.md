@@ -2,7 +2,6 @@
 slug: serie-y-paralelo
 title: Serie y paralelo
 summary: Dos reglas que reducen cualquier grupo de resistores a un solo valor, y por qué conectar algo cambia un circuito.
-minutes: 9
 references:
   - id: fluke-11x-manual
     note: "Un multímetro típico tiene 10 MΩ: la serie Fluke 110 mide tensión continua con más de 10 MΩ de impedancia de entrada (tabla 7)."

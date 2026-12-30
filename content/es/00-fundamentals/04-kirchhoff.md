@@ -2,7 +2,6 @@
 slug: leyes-de-kirchhoff
 title: Las leyes de Kirchhoff
 summary: "En cada nodo entra tanta corriente como sale, y alrededor de cada lazo las tensiones suman cero: dos reglas que resuelven circuitos que serie y paralelo no pueden."
-minutes: 11
 references:
   - id: usb-if-usb2
     note: "Un puerto USB da 5 V. En un hub alimentado por el bus, la corriente del cable que viene de la computadora alimenta el hub y sus puertos (sección 7.2.1)."
@@ -27,14 +26,14 @@ radio y todo lo demás que funciona con el sistema de 12 V del auto. ¿La bater�
 ayuda a mantener encendidas las luces, o el alternador está cargando la
 batería? Depende de las dos tensiones.
 
-Las reglas de serie y paralelo de la lección 02 no responden esa pregunta. Con
+Las reglas de serie y paralelo de la lección 00-02 no responden esa pregunta. Con
 una fuente en cada uno de dos caminos, ningún resistor queda del todo en serie
 ni del todo en paralelo con otro. Las leyes de Kirchhoff sí la responden, y
 sirven para cualquier circuito de fuentes y resistores.
 
 ## Nodos, ramas y lazos
 
-Un **nodo** es un punto donde se conectan dos o más piezas (lección 02). Todo el
+Un **nodo** es un punto donde se conectan dos o más piezas (lección 00-02). Todo el
 cable que las une cuenta como un solo nodo, y algunos libros lo llaman
 **unión**. En el instrumento de abajo, el nodo A es donde se juntan R1, R2 y
 R3. La tierra también es un nodo.
@@ -95,7 +94,7 @@ pieza:
   de tensión: −I × R.
 - **Por un resistor, contra su corriente**, la ganas: +I × R.
 
-El circuito del LED de la lección 01 es un solo lazo. El puerto USB da una
+El circuito del LED de la lección 00-01 es un solo lazo. El puerto USB da una
 subida de 5 V, en el LED caen unos 2,0 V y en el resistor 3,0 V:
 `5 V − 2,0 V − 3,0 V = 0`.
 
@@ -171,16 +170,16 @@ valor antes de probarlo.
 
 Si no pasa corriente por R3, no hay tensión entre sus extremos, así que V_A es
 igual a V2. Con R3 sin corriente, V1, R1 y R2 forman un divisor de tensión
-como los de la lección 03: `V_A = 9 V × 1 kΩ / 2 kΩ = 4,5 V`. Así que V2 tiene
+como los de la lección 00-03: `V_A = 9 V × 1 kΩ / 2 kΩ = 4,5 V`. Así que V2 tiene
 que valer 4,5 V. Escribe 4,5 en la casilla de V2: I3 marca 0 A, «sin
 corriente». Por encima de 4,5 V, V2 ayuda a alimentar a R2. Por debajo, V1
 carga a V2.
 
 ## Ya usaste estas leyes
 
-La regla de la serie de la lección 02 es la LCK: un nodo con solo dos piezas
+La regla de la serie de la lección 00-02 es la LCK: un nodo con solo dos piezas
 tiene una corriente que entra y la misma corriente que sale. El divisor de la
-lección 03 usó las dos leyes: la LCK dio una sola corriente en R₁ y R₂, y la
+lección 00-03 usó las dos leyes: la LCK dio una sola corriente en R₁ y R₂, y la
 LVK dio `V_entrada = I × R₁ + I × R₂`.
 
 :::note Lo que viene ahora

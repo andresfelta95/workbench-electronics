@@ -2,7 +2,6 @@
 slug: fuentes-reales
 title: "Fuentes reales: resistencia interna y Thévenin"
 summary: Por qué baja la tensión de una pila cuando le conectas una carga, cómo medir con tu multímetro la resistencia que tiene adentro, cuánta potencia puede dar y por qué un divisor de tensión se comporta igual.
-minutes: 17
 references:
   - id: energizer-ir-bulletin
     note: "La resistencia interna y cómo la miden los fabricantes. Pilas alcalinas nuevas: unos 150 a 300 mΩ, medidos con un consumo de 5 mA y un pulso de 505 mA de 100 ms (p. 1). Una prueba rápida de impedancia a 1000 Hz suele dar menos que este método de continua (p. 1). Tensión con carga = tensión en vacío − resistencia efectiva total · corriente, con el ejemplo 1,6 V − 1,0 A · 0,1 Ω = 1,5 V, que hay que tomar como una guía general (p. 2). Pila AA nueva: unos 0,13 Ω a 20 °C y unos 0,4 Ω a −20 °C, leídos de la curva de la figura 2 (p. 2), valores típicos."
@@ -27,7 +26,7 @@ references:
   - id: wa-battery-burn-2021
     note: "Las celdas de litio-ion sueltas pueden encenderse si monedas o llaves tocan sus terminales; una celda de vapeador que unas monedas pusieron en cortocircuito en un bolsillo se incendió y causó quemaduras que necesitaron injertos de piel (comunicado del 23 de junio de 2021)."
   - id: fluke-80v-manual
-    note: "Fluke 87V, el multímetro de la lección 05: 10 MΩ de resistencia de entrada en tensión (tabla 18). Caída de tensión típica del amperímetro: 1,8 mV/mA en el borne mA y 0,03 V/A en el borne A, unos 1,8 Ω y 0,03 Ω (tabla 14, p. 48). Fusible de 440 mA en el borne mA (p. 43)."
+    note: "Fluke 87V, el multímetro de la lección 00-05: 10 MΩ de resistencia de entrada en tensión (tabla 18). Caída de tensión típica del amperímetro: 1,8 mV/mA en el borne mA y 0,03 V/A en el borne A, unos 1,8 Ω y 0,03 Ω (tabla 14, p. 48). Fusible de 440 mA en el borne mA (p. 43)."
   - id: kuphaldt-liec
     note: "Volumen I, capítulo 10: el teorema de Thévenin y el teorema de máxima transferencia de potencia (la carga toma la mayor potencia cuando es igual a la resistencia de Thévenin, y la máxima transferencia de potencia no es la máxima eficiencia). Gratis en línea, en inglés."
   - id: mit-6002-2007
@@ -44,7 +43,7 @@ Supón que tu multímetro marca 1,6 V sobre una pila AA nueva. Conectas un
 resistor de 10 Ω entre sus terminales, y la lectura baja a 1,561 V. ¿Adónde
 fueron los otros 39 mV?
 
-Las fuentes ideales de la lección 04 mantenían su tensión pasara la corriente
+Las fuentes ideales de la lección 00-04 mantenían su tensión pasara la corriente
 que pasara, y la lección dijo que en una pila real la tensión baja un poco.
 Esta lección muestra cuánto, y por qué.
 
@@ -87,17 +86,17 @@ una carga de 10 Ω:
 - `0,25 Ω + 10 Ω = 10,25 Ω`, así que `I = 1,6 V / 10,25 Ω = 156 mA`
 - Adentro se pierden `156 mA · 0,25 Ω = 39 mV`, así que
   `V = 1,6 V − 39 mV = 1,561 V`
-- `P = I² · R` (lección 01), con la corriente sin redondear: 244 mW en la carga
+- `P = I² · R` (lección 00-01), con la corriente sin redondear: 244 mW en la carga
   y 6,09 mW en Rint
 
 «Tensión en los terminales» marca 1,561 V, «caen 39 mV dentro»; «Corriente de
 carga», 156 mA; «Potencia en la carga», 244 mW. «Calor interno» marca 6,09 mW:
-el calor dentro de la propia pila que anunció la lección 06.
+el calor dentro de la propia pila que anunció la lección 00-06.
 
 Ahora apaga el interruptor «Carga». No circula corriente, así que no se pierde
 nada adentro, y «Tensión en los terminales» marca 1,6 V, «en vacío».
 
-Esa es la bajada de la lección 04: 39 mV con 10 Ω. Vuelve a encender «Carga» y
+Esa es la bajada de la lección 00-04: 39 mV con 10 Ω. Vuelve a encender «Carga» y
 escribe `100` en «Carga»: la pila pierde 3,99 mV y marca 1,596 V. Con `1k`
 pierde 400 µV, y con cuatro cifras vuelve a marcar 1,6 V.
 
@@ -113,11 +112,11 @@ Con carga, la tensión en los terminales de una pila baja `I · Rint`, e
 
 ## Medirla con tu multímetro
 
-Puedes hallar Rint con el multímetro de la lección 05 y un resistor.
+Puedes hallar Rint con el multímetro de la lección 00-05 y un resistor.
 
 :::safety Nunca pongas una pila en cortocircuito
 Un cable, una moneda, unas llaves o un multímetro en su borne de corriente
-entre los terminales de una pila son un cortocircuito (lección 05). Entonces
+entre los terminales de una pila son un cortocircuito (lección 00-05). Entonces
 solo la resistencia interna limita la corriente: según el modelo, unos 6 A en
 una AA nueva, más en una más nueva todavía (12 A con 0,13 Ω) y unos 40 A en
 una AA de NiMH. Son valores calculados, no medidos. La pila y el cable se
@@ -140,9 +139,9 @@ puntas en los terminales de la propia pila:
    a leer en pocos segundos: 1,561 V. Después desconéctalo.
 
 La propia prueba de Energizer mantiene la carga solo 1 a 2 segundos. Deja el
-resistor donde nada lo toque (lección 06), y desconéctalo antes de volver a
+resistor donde nada lo toque (lección 00-06), y desconéctalo antes de volver a
 leer la tensión en vacío. Recibe 244 mW, un cuarto de su potencia nominal, lo
-que deja el margen de la lección 06. En el instrumento, «Carga» apagada es la
+que deja el margen de la lección 00-06. En el instrumento, «Carga» apagada es la
 lectura 1 y «Carga» encendida, la lectura 2.
 
 La ley de Ohm sobre el resistor conocido da la corriente, así que no necesitas
@@ -156,7 +155,7 @@ Necesitas un multímetro que muestre cuatro cifras. Con tres, la lectura con
 carga es 1,56 V y el resultado es `0,04 V / 0,156 A`, o sea 0,256 Ω.
 
 Los 10 MΩ del multímetro no cambian nada aquí. Según la regla de la lección
-05, son cuarenta millones de veces los 0,25 Ω de la pila, así que la lectura
+00-05, son cuarenta millones de veces los 0,25 Ω de la pila, así que la lectura
 sale un 0,0000025 % baja.
 
 **Una pila de 9 V** usa un resistor de 220 Ω y 1 W. La 9 V del instrumento usa
@@ -330,7 +329,7 @@ suelta que unas monedas pusieron en cortocircuito en un bolsillo: se incendió,
 y las quemaduras necesitaron injertos de piel. Este curso nunca usa celdas de
 Li-ion sueltas. Usa una batería externa USB (power bank), con sus celdas
 cerradas adentro, o una celda protegida con una placa cargadora ya armada
-(lección 04). Nunca lleves celdas sueltas en un bolsillo o un bolso con
+(lección 00-04). Nunca lleves celdas sueltas en un bolsillo o un bolso con
 objetos de metal.
 :::
 
@@ -344,7 +343,7 @@ Presiona 9 V y escribe `1` en «Carga», solo en el instrumento:
 Son predicciones del modelo, no valores para los que esté especificada una
 pila de 9 V real.
 
-La lección 05 dijo que una pila de 9 V empujaría hasta 5 A por los 1,8 Ω del
+La lección 00-05 dijo que una pila de 9 V empujaría hasta 5 A por los 1,8 Ω del
 borne mA y 300 A por los 0,03 Ω del borne A, menos en la práctica por la
 resistencia propia de la pila. Escribe `1,8` en «Carga»:
 `9,6 V / 4,1 Ω = 2,34 A`. Escribe `0,03`: `9,6 V / 2,33 Ω = 4,12 A` (sin
@@ -365,27 +364,27 @@ Thévenin** (Rth), igual a `Vth / Isc`. La Voc y la Rint de una pila son su Vth
 y su Rth.
 
 Un divisor de tensión también tiene dos terminales: la salida y tierra. Su Vth
-es la salida en vacío de la lección 03, `Vin · R2 / (R1 + R2)`. Su Rth es la
-impedancia de salida de la lección 03, R1 en paralelo con R2,
+es la salida en vacío de la lección 00-03, `Vin · R2 / (R1 + R2)`. Su Rth es la
+impedancia de salida de la lección 00-03, R1 en paralelo con R2,
 `R1 · R2 / (R1 + R2)`. Impedancia de salida y resistencia de Thévenin son dos
 nombres para lo mismo.
 
 ::widget{type="thevenin" source="divider" vin="9" r1="10k" r2="10k" rload="10k"}
 
-Este instrumento empieza en «Divisor» con el circuito de la lección 03: 9 V,
+Este instrumento empieza en «Divisor» con el circuito de la lección 00-03: 9 V,
 dos resistores de 10 kΩ y una carga de 10 kΩ. El recuadro contiene el divisor,
 con Vth y Rth al lado:
 
 - `Vth = 9 V · 10 / 20`, que da 4,5 V
 - `Rth = 10 kΩ · 10 kΩ / 20 kΩ`, que da 5 kΩ
-- `V = 4,5 V · 10 / 15 = 3 V`, el número de la lección 03
+- `V = 4,5 V · 10 / 15 = 3 V`, el número de la lección 00-03
 - `I = 3 V / 10 kΩ = 300 µA`, y `P = 3 V · 300 µA = 900 µW`
 
 «Salida» marca 3 V, «caen 1,5 V dentro»; «Corriente de carga», 300 µA, «en
 cortocircuito: 900 µA (calculada)»; «Potencia en la carga», 900 µW, el 88,9 %
 de su máximo de 1,01 mW. Escribe `5k` en «Carga» para llegar al pico: 2,25 V,
 450 µA, 1,01 mW. Apaga el interruptor «Carga» y «Salida» marca 4,5 V, el valor
-en vacío de la lección 03.
+en vacío de la lección 00-03.
 
 Una fuente de 4,5 V detrás de 5 kΩ, el dibujo del primer instrumento con otros
 valores, da los mismos números: `4,5 V / 15 kΩ = 300 µA`, y
@@ -396,13 +395,13 @@ Pero el equivalente no te dice el calor de adentro. Sus 5 kΩ convertirían
 realidad 4,5 mW, diez veces más. Por eso esta lectura es «Calor en R1 y R2»,
 calculada con el divisor real: 4,5 mW con una eficiencia del 16,7 %, 5,06 mW
 en el pico y 4,05 mW sin carga (el «Desperdiciado en el divisor» de la lección
-03). El equivalente describe lo que ve la carga, no lo que pasa adentro.
+00-03). El equivalente describe lo que ve la carga, no lo que pasa adentro.
 
 Escribe `100` en R1 y en R2 con la carga en `10k`: Rth es de 50 Ω, «Salida»
-marca los 4,48 V de la lección 03 y la carga toma 2 mW, el 2 % de un máximo de
-101 mW, porque la regla de diez veces de la lección 03 deja la carga de un
+marca los 4,48 V de la lección 00-03 y la carga toma 2 mW, el 2 % de un máximo de
+101 mW, porque la regla de diez veces de la lección 00-03 deja la carga de un
 divisor firme muy a la derecha de su pico. El efecto de carga del multímetro
-en la lección 05 también era esta misma fuente, con un voltímetro de 10 MΩ
+en la lección 00-05 también era esta misma fuente, con un voltímetro de 10 MΩ
 como carga, que marcaba un 0,05 % por debajo.
 
 :::key

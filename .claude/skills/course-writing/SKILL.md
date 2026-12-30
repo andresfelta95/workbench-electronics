@@ -184,7 +184,8 @@ world, in the prose near where the concept is introduced.
 - **Reach the first instrument early.** It appears within about 450 words.
   Before it, write only what the reader needs to use it; reference material
   (codes, lists of values, makers' limits) comes after.
-- **Keep the body to about 2,200 words at most.** Beyond that, cut
+- **Keep the body to about 2,200 words at most** in each language, as the
+  build counts them (`countWords`, `tools/lesson-html.mjs`). Beyond that, cut
   digressions or split the lesson.
 - **Number the steps of an instrument walkthrough.** When the reader changes
   several settings, use a numbered list with one change and its result per
