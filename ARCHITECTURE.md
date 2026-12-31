@@ -486,7 +486,7 @@ bundles `app-histogram`, is 15.5 / 5.3 kB, all inside the ranges above; the
 `main.js` row was re-measured the same day). The table was measured again on
 2026-12-29, after headings, lesson links and "On this page", and its `main.js`
 row on 2026-12-30, with the handling of failed downloads (§4.9) and again with
-01-05; `datasheet-figure` is 8.6 / 3.2 kB. The other figures in this paragraph are history.
+01-05; `datasheet-figure` is 8.6 / 2.8 kB. The other figures in this paragraph are history.
 
 The initial bundle is Angular itself. Lessons and instruments are code-split and
 fetched on demand.

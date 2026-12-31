@@ -201,8 +201,9 @@ The answers:
    figure for 12 V comes from the graph, and the graph is typical (marks B and
    E).
 3. **About 3.4 µF.** On the bottom axis, 5 V is a little to the right of the 4.
-   That is a bit less than three quarters of 4.7 µF. To check your reading, type
-   `5` in the instrument in lesson 01-03, with `0805` selected.
+   The curve there is at about 3.4 µF, a bit less than three quarters of 4.7 µF.
+   To check your reading, type `5` in the instrument in lesson 01-03, with `0805`
+   selected.
 
 :::note Get the sheet from the maker
 Download the datasheet from the maker's website when you can, and check its date

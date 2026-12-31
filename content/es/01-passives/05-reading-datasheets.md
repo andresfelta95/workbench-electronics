@@ -206,9 +206,10 @@ Las respuestas:
 2. **No promete ninguna.** El mínimo de 4,23 µF vale con 0 V de continua (marca
    A). El único valor para 12 V sale del gráfico, y el gráfico es típico (marcas
    B y E).
-3. **Unos 3,4 µF.** En el eje de abajo, 5 V está un poco a la derecha del 4. Es
-   algo menos de tres cuartos de 4,7 µF. Para comprobar tu lectura, escribe `5`
-   en el instrumento de la lección 01-03, con `0805` elegido.
+3. **Unos 3,4 µF.** En el eje de abajo, 5 V está un poco a la derecha del 4. Ahí
+   la curva está a unos 3,4 µF, algo menos de tres cuartos de 4,7 µF. Para
+   comprobar tu lectura, escribe `5` en el instrumento de la lección 01-03, con
+   `0805` elegido.
 
 :::note Pide la hoja al fabricante
 Cuando puedas, descarga la hoja de datos del sitio del fabricante, y comprueba
