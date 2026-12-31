@@ -122,7 +122,7 @@ electronics/
 │   └── briefs/                 ← one instrument brief per widget type (ROADMAP §3 step 2)
 │
 ├── src/
-│   ├── index.html              ← shell: fonts, theme pre-paint script
+│   ├── index.html              ← shell: fonts, theme switch script
 │   ├── main.ts                 ← browser bootstrap
 │   ├── main.server.ts          ← prerender bootstrap
 │   ├── styles.scss             ← design tokens + prose typography (global)
@@ -135,8 +135,8 @@ electronics/
 │       ├── app.config.ts       ← providers
 │       ├── app.config.server.ts
 │       │
-│       ├── core/               ← services and pure logic (698 lines, plus 384 lines of specs)
-│       ├── i18n/ui.ts          ← every UI string, both languages (911 lines)
+│       ├── core/               ← services and pure logic (860 lines, plus 545 lines of specs)
+│       ├── i18n/ui.ts          ← every UI string, both languages (923 lines)
 │       ├── lesson/             ← the Markdown → components renderer (732 lines, plus 308 lines of specs)
 │       ├── pages/              ← the five routed views (1128 lines)
 │       ├── schematic/          ← SVG symbol library (724 lines, plus a 928-line spec)
@@ -158,7 +158,7 @@ electronics/
 └── ARCHITECTURE.md             ← this file
 ```
 
-Roughly 11,300 lines of source, plus ~40,200 words of lesson prose so far
+Roughly 11,500 lines of source, plus ~40,200 words of lesson prose so far
 (8,500 and ~28,000 before 01-01).
 
 ---
@@ -435,9 +435,14 @@ tokens under `@media (prefers-color-scheme: dark)` guarded by
 `:root:not([data-theme="light"])`, and redefines them again under
 `:root[data-theme="dark"]`. Components only ever read tokens.
 
-A tiny inline script in `index.html` applies the stored choice **before first
-paint**, so a dark-theme reader never sees a white flash. Every `localStorage`
-access is wrapped in `try/catch` — private browsing throws.
+A small inline script in `index.html` is the whole switch. It applies the stored
+choice **before first paint**, so a dark-theme reader never sees a white flash,
+and one listener on the document answers the button, so a click works at once,
+also before the app starts or when it never does (§4.9). Angular draws the
+button without a handler of its own, so event replay has no click to repeat. The
+button holds both icons and `app.scss` shows one, by the conditions the palettes
+use. Every `localStorage` access is wrapped in `try/catch` — private browsing
+throws.
 
 ### 4.7 SEO
 
@@ -453,7 +458,7 @@ not injected after hydration.
 
 | | Raw | Gzipped |
 |---|---|---|
-| `main.js` | 346 kB | **96 kB** |
+| `main.js` | 349 kB | **97 kB** |
 | `styles.css` | 10.4 kB | 2.6 kB |
 | Per-lesson chunk | 8.6–35.0 kB | 2.8–10.4 kB |
 | Per-instrument chunk | 5.6–22.8 kB | 2.0–6.7 kB |
@@ -471,10 +476,54 @@ the per-lesson row again on 2026-10-28, with 00-06; `power-dissipation` is
 bundles `app-histogram`, is 15.5 / 5.3 kB, all inside the ranges above; the
 `main.js` row was re-measured the same day). The table was measured again on
 2026-12-29, after headings, lesson links and "On this page", and its `main.js`
-row on 2026-12-30, with 01-04; the figures in this paragraph are history.
+row on 2026-12-30, with the handling of failed downloads (§4.9); the figures in this paragraph are history.
 
 The initial bundle is Angular itself. Lessons and instruments are code-split and
 fetched on demand.
+
+### 4.9 When a script file does not download
+
+Pages and lesson texts are lazy chunks with hashed names, and every deploy
+replaces them. A tab opened before a deploy therefore asks for files that are
+gone, and any download can fail on a bad connection. The router then gives up on
+the navigation. `handleFailedNavigation` (`core/failed-navigation.ts`, passed to
+`withNavigationErrorHandler`) decides what the reader gets:
+
+| Navigation that failed | What happens |
+|---|---|
+| The first one of a page load | The prerendered page stays, with its address, title and language, and `LoadFailed` (`core/load-failed.ts`) says at the bottom of the window that part of it did not load, with a button to reload |
+| A link | A normal full page load of the address, query and anchor included. HTML is `no-cache` (§5.3), so this brings the new version |
+| Back or Forward | A reload: the browser is already at the address, so the history stays as it was |
+
+- **No loop is possible, and nothing is stored to prevent one.** Only a later
+  navigation loads a page, and the page it loads starts again at its first one,
+  which never does. There is no automatic reload on a first load: its HTML is
+  fresh already, so the reader decides when to try again.
+- **The first page is kept because the app has not started.**
+  `withEnabledBlockingInitialNavigation()` holds the app back until the first
+  page's chunks are here. Without it Angular starts at once, and when the
+  navigation fails it removes the prerendered page and sets the address to `/`.
+  After a failure the router is switched off, so every link is a plain link, and
+  a `popstate` listener reloads when Back or Forward leads to another page. In
+  development Angular logs NG05001, "a contradiction" with hydration; it is only
+  a warning.
+- **Before the app starts the page is plain HTML.** That lasts until those chunks
+  arrive (instruments are waited for at most 3 s). The theme button does not need
+  the app (§4.6). A header link clicked in that time is a full page load. Angular
+  also replays an early click once the page is stable, which a late instrument
+  delays: after an early click on an in-page link, the page can scroll back to
+  its target then.
+- **The handler throws the error again.** That sends it to the console, and
+  stops the router from putting the previous address back, which on Back would
+  overwrite a history entry.
+- **It does not ask what kind of error it was.** Browsers word a failed download
+  differently, and a file cut short is a syntax error. A real bug in a resolver
+  takes the same path and also reaches the console.
+- **In the prerenderer it does nothing**, so a page that cannot be produced still
+  fails the build.
+- If `main.js` itself, or a file it needs, is missing, nothing runs: the static
+  page stays, without a message. A failed instrument alone is `WidgetHost`'s
+  business (§4.3).
 
 ---
 
@@ -610,7 +659,12 @@ restates the full set, with a comment saying why.
 
 Plus `error_page 404 /index.html`, which returns a real 404 status with the app
 shell as the body, so the router renders the site's own "open circuit" page
-rather than nginx's default.
+rather than nginx's default. It also answers for a missing script file, and the
+reply then carries the `no-cache` of `location /`, not the year of `immutable`
+that found files get. The CDN in front may replace that header: on 2026-12-30
+Cloudflare sent such a 404 with `max-age=14400`. If a rollback brings the same
+file name back, a browser that got the 404 can keep it for up to 4 hours. This is
+a setting of the Cloudflare zone (Browser Cache TTL), not of this repo.
 
 ### 5.4 Packaging and delivery
 
@@ -671,6 +725,9 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   Kirchhoff, meter loading, power dissipation, Thévenin, tolerance spread,
   capacitor hold-up, MLCC derating, inductor derating),
   `core/load-alongside.spec.ts` (how long a lesson waits for its instruments),
+  `core/failed-navigation.spec.ts` (what a failed navigation turns into, and
+  what that relies on in the router), `core/theme-switch.spec.ts` (the inline
+  script of `index.html`),
   `ui/control.spec.ts` (what the text box shows after a commit),
   `ui/curve.spec.ts` and `ui/histogram.spec.ts` (the `app-curve` and
   `app-histogram` plots) and `schematic/schematic.spec.ts` (the meter,
@@ -678,7 +735,7 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   `lesson/lesson-body.spec.ts` (which prose links the router takes),
   `lesson/lesson-sources.spec.ts` (when the sources list is open) and
   `lesson/lesson-html.spec.ts` (the compiler's text steps, plus a check that
-  `styles.scss` displays no code as a block except a marked formula), 433
+  `styles.scss` displays no code as a block except a marked formula), 442
   tests. `pnpm test:ci` runs them once and needs no `pnpm content` first, so a
   spec must not import `Content` or anything else that reaches
   `content-generated/`; that is why the wait in `lessonResolver` is a function

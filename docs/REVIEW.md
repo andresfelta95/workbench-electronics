@@ -1,5 +1,71 @@
 # Review: roadmap, pixel-art skin, module 00 content, sources
 
+## Verification: pages survive a failed script download (2026-12-30)
+
+This is an independent check of branch `fix/lesson-survives-failed-script`: the
+uncommitted changes on top of `origin/main` (`ed0ac0a`).
+
+**Ready to merge: yes.** The bug is fixed in every case tried, and no loop was
+found. There were two rounds: the first ended with two Minor findings, which are
+now resolved. The results below are from the second round, on the changed code,
+unless they say otherwise. No finding is open.
+
+### What changed
+
+- `core/failed-navigation.ts` handles a failed navigation: the first one of a
+  page load keeps the prerendered page, a later one becomes a full page load.
+- `core/load-failed.ts` shows a message with a reload button, in EN and ES.
+- The first navigation now blocks the start of the app (`app.config.ts`), and
+  `RouteState` no longer reads the route when it is created.
+- Second round: the inline script in `index.html` is now the whole theme switch,
+  CSS picks the button's icon and `core/theme.ts` is gone. New message wording,
+  and a layout for low windows.
+- ARCHITECTURE §4.6, §4.9 and §5.3, README, ROADMAP A7.
+
+### Checks
+
+Behaviour was tested in Chromium only; Firefox and WebKit are not installed here.
+
+| Check | Result |
+|---|---|
+| `pnpm build` (inside `flock`, private copy) | Pass: 49 prerendered routes, `main.js` 349.22 / 96.97 kB. |
+| `pnpm test:ci` | **23 files, 442 tests pass**, also in a clean copy without `content-generated/` and `dist`. |
+| `pnpm check:contrast` | 28 pairs × 2 themes pass; table current. |
+| axe on the private copy | **0 violations**, 49 routes × 4 theme states. Also 0 with the message showing, at eight window sizes, light and dark. The tool's four states, set up the same way, do give the theme they name. |
+| The bug on `origin/main` | Reproduced in the first round: with the page or lesson chunk answering 404, cut off or truncated, `main` is empty, there is no `h1` and the address becomes `/`. A link whose chunk is gone does nothing. |
+| First load, fixed | Page and lesson chunks 404, aborted, truncated and hanging, on home, module, lesson and gate, EN and ES where they differ: `h1`, address, title, language and header link unchanged, one document load. Links, language switch, Back and the reload button work. A failed instrument alone still gives `WidgetHost`'s message. |
+| Later navigation | Link, `#path` link, Back, Forward and Ctrl+click after swapping in a build with other hashes, and a language switch whose lesson chunk is missing: the right page each time, one document load per step. With every lazy chunk failing for good: also one per step, none in the 3 s after. |
+| Scroll position | The reload button keeps it. Back to a page that has to be loaded again starts at the top; a plain reload does so on `origin/main` too. The browser's back/forward cache was not exercised. |
+| Prerendered HTML | 50 files compared with `origin/main`, leaving out hashes, id counters, inline scripts and styles, hydration data and the theme button: the same. |
+| Slow 3G (400 ms, 50 kB/s) | First paint 0.6–0.8 s, instrument ready at 4.8–4.9 s and layout shift 0 on both builds, with no console errors from the app. |
+| Theme button | Click at 0.8 s, then Enter and Space from 4.5 s, with both OS themes: normal load, instrument late, hanging or 404, page chunk 404, lesson chunk cut off, `main.js` 404 or hanging. In all 16 runs three presses gave three changes, none undone, with the right icon at every step and after a reload. Blocked storage, a change of OS theme and the names in both languages are right; `theme-color` is unchanged. Without JavaScript the button does nothing, as before, but its icon now fits a dark page. Nothing else used the deleted service. |
+| Other early clicks | "On this page", sources list, skip link, header links, language switch, breadcrumb and instrument controls, at 0.9 and 4 s with a late instrument, next to `origin/main`: none worse. On both, an early click on "On this page" scrolls back to its target once the page is stable, and an opened sources list closes. A header link or language switch clicked before the app starts is a full page load here. |
+| Real errors | A throw in the resolver, the guard and the page's constructor reaches the console once per page load, without a loop. A build with a throw in a resolver or a constructor still fails. |
+| Header and `lang` | Static and hydrated values agree on eight pages, EN and ES. |
+| nginx | First round (`nginx.conf` is not changed): real `nginx:alpine` with the repo's `nginx.conf`: a missing `.js` gives 404 with `no-cache`, a found one gives `immutable`. |
+| `pnpm start` | Works; NG05001 is only a warning. |
+| Message | Appears in an existing `role="status"`, takes no focus, is reached with Tab and works with Enter. No sideways scrolling, and the footer is clear of it at the end of the page. |
+| Forced colours | axe reports two contrast failures inside the instrument, on `origin/main` as well. A tool artefact: the screenshot shows black text on white. |
+| Code and docs | `tsc`, Prettier and `git diff --check` clean; test and line counts current. |
+
+### Findings
+
+| Severity | Area | Location | Recommendation | Status |
+|---|---|---|---|---|
+| Minor | Code | `src/app/app.config.ts`, ARCHITECTURE §4.9 | With a late instrument an early click on the theme button took effect seconds later and could undo a second click, and the text said otherwise. | Resolved: the button no longer depends on the app, and the text matches what was measured. |
+| Minor | Content parity | `src/app/i18n/ui.ts` | The message spoke of instruments on pages that have none. | Resolved: "any instruments on it" / «si tiene instrumentos» is true on every page, also after a fault that is not a download. |
+| Suggestion | Code | Cloudflare zone, ARCHITECTURE §5.3 | The live site sends a missing `.js` with `max-age=14400`, so after a rollback a browser can keep the 404 for up to 4 hours, and the reload button does not help. | Resolved in the text. The zone setting is the maintainer's choice. |
+| Suggestion | Accessibility | `src/app/core/load-failed.ts` | At 400 % zoom the message left about 60 px for the text. | Resolved: below 300 px of height it scrolls with the page. |
+| Suggestion | Accessibility | `src/app/core/load-failed.ts` | The room kept for focus was less than the message's height. | Resolved: 170 px for at most 156 px; no focused control was covered at any size. |
+| Suggestion | Accessibility | `src/app/core/failed-navigation.ts` | An unknown address under `/es` kept the English gate with `lang="es"`. | Resolved: `lang` stays `en`. |
+| Suggestion | Content parity | `src/app/i18n/ui.ts` (`loadFailed.message`) | "Part of this page did not load. You can read it" / «Una parte de esta página no se cargó. Puedes leerla»: "it" and «la» can be taken for the part that is missing. Say "You can still read the page" / «Puedes leer la página». | Resolved after this check, with that wording; all gates were run again. |
+
+### Fixed during verification
+
+Nothing.
+
+**Ready to merge: yes**
+
 ## Verification: lesson 01-04 inductors and `inductor-derating` (2026-12-30)
 
 This is an independent check of branch `content/01-04-inductors`: the

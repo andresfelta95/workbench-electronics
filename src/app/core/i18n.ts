@@ -7,6 +7,9 @@ export class I18n {
   private readonly document = inject(DOCUMENT);
   private readonly current = signal<Lang>('en');
 
+  /** The language of the HTML that was served, before anything changed it. */
+  readonly served: Lang = this.document.documentElement.lang === 'es' ? 'es' : 'en';
+
   readonly lang = this.current.asReadonly();
   readonly other = computed<Lang>(() => (this.current() === 'en' ? 'es' : 'en'));
   readonly t = computed<UiStrings>(() => UI[this.current()]);

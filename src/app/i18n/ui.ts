@@ -288,6 +288,8 @@ export interface UiStrings {
   theme: { toggle: string };
   langSwitch: { other: string };
   notFound: { heading: string; body: string; cta: string };
+  /** Shown when a script file of the page failed to download. */
+  loadFailed: { message: string; reload: string };
   footer: { built: string; source: string; license: string; free: string };
 }
 
@@ -585,6 +587,11 @@ const en: UiStrings = {
     heading: 'Open circuit',
     body: 'There is no page at this address. The connection goes nowhere.',
     cta: 'Back to the curriculum',
+  },
+  loadFailed: {
+    message:
+      'Part of this page did not load. You can still read the page and follow its links, but any instruments on it will not respond.',
+    reload: 'Reload the page',
   },
   footer: {
     built: 'Built on a home server in Alberta.',
@@ -899,6 +906,11 @@ const es: UiStrings = {
     heading: 'Circuito abierto',
     body: 'No hay ninguna página en esta dirección. La conexión no lleva a ninguna parte.',
     cta: 'Volver al temario',
+  },
+  loadFailed: {
+    message:
+      'Una parte de esta página no se cargó. Puedes leer la página y seguir sus enlaces, pero si tiene instrumentos, no van a responder.',
+    reload: 'Recargar la página',
   },
   footer: {
     built: 'Hecho en un servidor casero en Alberta.',

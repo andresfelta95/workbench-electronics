@@ -5,7 +5,6 @@ import { anchorOffset } from './core/anchors';
 import { Content } from './core/content';
 import { I18n } from './core/i18n';
 import { RouteState } from './core/route-state';
-import { Theme } from './core/theme';
 
 @Component({
   selector: 'app-root',
@@ -15,7 +14,6 @@ import { Theme } from './core/theme';
 })
 export class App {
   protected readonly i18n = inject(I18n);
-  protected readonly theme = inject(Theme);
   private readonly routeState = inject(RouteState);
   private readonly content = inject(Content);
 
