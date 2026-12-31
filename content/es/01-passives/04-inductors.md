@@ -124,8 +124,9 @@ Los dos núcleos se saturan de forma distinta:
 - **Saturación suave:** la inductancia baja de a poco. En ese mismo amperio, la
   pieza de compuesto pierde 0,5 µH. Es lo que hacen los núcleos de polvo.
 
-Esa bajada gradual empieza pronto. A 2 A, la pieza de compuesto ya está en
-9,5 µH, un poco por debajo de los 9,7 µH de la de ferrita.
+Esa bajada gradual empieza pronto. En las curvas típicas del fabricante, a 2 A la
+pieza de compuesto ya está en 9,5 µH, un poco por debajo de los 9,7 µH de la de
+ferrita.
 
 En una fuente de alimentación, una bobina saturada deja que la corriente se
 dispare en picos cortos. Esos picos pueden dañar la bobina o las piezas que la
@@ -193,9 +194,10 @@ Puede ser cualquiera. La pieza de ferrita llega primero a Isat, a 4,32 A frente
 a 4,79 A. La de compuesto llega primero a Irms, a 7 A frente a 7,6 A. Por eso
 hay que leer siempre los dos números.
 
-Estas dos piezas no demuestran que un núcleo sea mejor. A 2 A, la de ferrita
-tiene más inductancia y produce menos calor, 92 mW frente a 119 mW. A 4,5 A, la
-de compuesto conserva más inductancia, pero produce 604 mW frente a 466 mW.
+Estas dos piezas no demuestran que un núcleo sea mejor. A 2 A, en las curvas
+típicas del fabricante, la de ferrita tiene un poco más de inductancia. También
+produce menos calor, 92 mW frente a 119 mW. A 4,5 A, la de compuesto conserva más
+inductancia, pero produce 604 mW frente a 466 mW.
 
 El tamaño también cuenta. La pieza de compuesto mide unos 6,6 × 6,4 mm. El mismo
 fabricante vende otra de compuesto y 10 µH, la XAL4040-103ME, de unos 4 mm de

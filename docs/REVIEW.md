@@ -1,5 +1,67 @@
 # Review: roadmap, pixel-art skin, module 00 content, sources
 
+## Verification: lesson 01-05 Reading a datasheet and `datasheet-figure` (2026-12-30)
+
+This is an independent check of branch `content/01-05-reading-datasheets`: the
+uncommitted changes on top of `4d59b6a` (PR #15).
+
+**Ready to merge: yes.** No Blocker, Major or Minor finding is open. The brief's
+decisions D-1 to D-7 are working choices the maintainer has not confirmed.
+
+### What changed
+
+- Lesson 01-05 in EN and ES, its glossary terms, and one wording fix in 01-04.
+- `datasheet-figure`, an annotated datasheet of an invented part. Types in
+  `FIGURES` are captioned "Figure" / «Figura» and are not counted or listed as
+  instruments.
+- `mlcc-derating`: its plot's size and axes moved to a shared constant, and its
+  second readout keeps room for both notes.
+- Left over from PR #15: the router features are in `core/app-router.ts` with a
+  spec, §4.9 names its one exception, and the inline script ignores a click on
+  something that is not an element.
+
+### Checks
+
+Behaviour was tested in Chromium only.
+
+| Check | Result |
+|---|---|
+| `pnpm build` (inside `flock`, private copy) | Pass: 51 prerendered routes, `main.js` 352.58 / 97.83 kB. |
+| `pnpm test:ci` | **25 files, 455 tests pass**, also in a copy without `content-generated/` and `dist`. |
+| `pnpm check:contrast` | 28 pairs × 2 themes pass; table current. |
+| axe on the private copy | **0 violations**, 51 routes × 4 theme states. |
+| Mutations, in a copy | Without `withEnabledBlockingInitialNavigation` 2 tests fail; without `withNavigationErrorHandler` 1; with the old `closest` line 1; with `FIGURES` empty 2; with another part size in the figure 3. |
+| Sources | Opened live: Coilcraft, Yageo, and Fortunato in a browser. Farnell did not answer (60 s timeout), so Samsung and TDK were read in the PDF copies saved on 2026-12-29. Samsung: 39 pages; 25 °C, 1 kHz ±10 %, 1.0 ±0.2 Vrms on p. 2, with no DC voltage named for the capacitance; the DC effect and an X5R, 10 µF, 6.3 V example on p. 16; no DC bias curve for this part. TDK p. 2: the heading's disclaimer, logarithmic axes on several graphs, changes without notice. Coilcraft p. 1: notes 2, 4 and 5 as the lesson gives them, "max" only on DCR; typical curve on p. 2. Yageo p. 7: 1/10 W at 70 °C, 0 % at 155 °C. Fortunato: Table 2, 1.53 µF. |
+| Numbers | Recomputed: 4.23 and 5.17 µF; 1.53 µF and 32.6 % at 12 V; 1.38 to 1.40 µF from the low end; 3.43 µF and 73.0 % at 5 V; 5.6 and 8.4 µH; 0.647 and 65 mW. All agree with `mlcc-derating` and 01-03. All three practice answers can be read from the figure. |
+| Lesson | Body 1,643 words (EN) and 1,748 (ES) by `countWords`; 255 and 254 before the figure. Same headings, callouts, list items, references and numbers; decimal commas in ES. Marks and labels match the figure. All 32 page links per language resolve. |
+| Figure | Accessibility tree: heading, part, table with caption, column heads and row heads with their condition, "not given", notes, graph, key, in that order, EN and ES. No focus stop, no live region. At 320, 375, 900 and 1280 px, 200 % and 400 % zoom, forced colours and both themes: no sideways scroll, no clipped or overlapping text. Screenshots looked at: it reads as a datasheet, and "NOT A REAL PART" / «PIEZA INVENTADA» stands out. No maker's layout, logo or wording. |
+| "Interactive" | On the lesson page only in the site's footer line. No instrument label on the module page; 9 min. |
+| Against a build of `4d59b6a` | HTML of 48 pages: 40 the same. The other 8 are home, module 01, 01-03 and 01-04 in EN and ES, each with the intended change only. Captions the same. Pixels at 375 and 1280 px: 81 of 96 the same, 12 on those changed pages and 3 on module 00 pages that were the same in three repeats each. `mlcc-derating` in 24 states at 4 widths, EN and ES: same text, colours and curve; ES at 375 px is now 684.1 px high throughout, before 682.1 or 684.1. |
+| Failed downloads | Lesson script missing on a first load: page kept, one document load, message. Through a link: one full page load, then the message. Early in-page link with the script missing: one extra load, as §4.9 says. Figure script missing: "This figure failed to load." |
+| Code and docs | `tsc` and `git diff --check` clean, LF; line, test, lesson and instrument counts current. Prettier flags only `module-page.html`, as it did before. |
+
+### Findings
+
+| Severity | Area | Location | Recommendation | Status |
+|---|---|---|---|---|
+| Minor | Technical accuracy | `content/en/01-passives/05-reading-datasheets.md:62`, ES `:64` | The text said that Samsung's page 2 "says nothing there about a DC voltage". That page does name one, for the insulation resistance test. Say it of the capacitance test only. | Fixed during verification |
+| Minor | Code | `ARCHITECTURE.md:162` | The count of lesson prose words was not updated for 01-04 or 01-05. | Fixed during verification |
+| Suggestion | References | `content/bibliography.yaml:941`, `docs/BIBLIOGRAPHY.md:134` | "Its graphs were not read" no longer fits: the lesson says that several have logarithmic axes. | Fixed during verification |
+| Suggestion | Pedagogy | Lesson 01-05, end of the inductor section, EN and ES | Both axes of Coilcraft's inductance graph are logarithmic. Saying so would use the term the lesson has just defined. | Resolved after this check: one sentence added in EN and ES, and all gates run again. The word counts above are from before it. |
+
+### Fixed during verification
+
+- Lesson 01-05, EN and ES: "names no DC voltage for that test" / «no indica
+  ninguna tensión continua para esa prueba».
+- `ARCHITECTURE.md` §3: about 44,900 words of lesson prose (44,871 by
+  `countWords`), not 40,200, a figure from before 01-04.
+- `content/bibliography.yaml` and `docs/BIBLIOGRAPHY.md`, TDK entry: "no values
+  were read from its graphs".
+
+The build, the unit tests and axe were run again after these fixes.
+
+**Ready to merge: yes**
+
 ## Verification: pages survive a failed script download (2026-12-30)
 
 This is an independent check of branch `fix/lesson-survives-failed-script`: the
