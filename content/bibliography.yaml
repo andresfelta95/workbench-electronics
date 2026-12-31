@@ -535,6 +535,16 @@ ti-ssztav7:
   modules:
     - "01-04 (saturation current is a defined percentage drop, generally 30 %, arbitrary and different between makers; hard saturation drops drastically, soft saturation, on a powdered core, progressively; the inductance against current curve is preferable to the single number, p. 1; the saturation current is lower when hot, p. 2)"
 
+keysight-5988-6916:
+  section: "note"
+  authors: "Keysight Technologies"
+  title: "Make Better AC RMS Measurements with your Digital Multimeter"
+  container: "Application Note 5988-6916"
+  url: "https://www.keysight.com/us/en/assets/7018-01113/application-notes/5988-6916.pdf"
+  comment: "Checked 2026-12-30 in the web version Keysight serves at this address, which prints no date and no page numbers. Its figures were not seen, so no reading on a square or triangle wave is cited from it."
+  modules:
+    - "02-01 (true RMS: square every point, average the squares, take the square root; a 1 V peak sine delivers the same power to a resistive load as 0.707 V DC; an average-responding meter scales the average by 1.11, a factor for pure sine waves only; on other signals the error can reach 40 percent or more)"
+
 # ---------------------------------------------------------------------------
 # §3 Standards and specifications
 # ---------------------------------------------------------------------------
@@ -682,6 +692,7 @@ fluke-11x-manual:
     - "00-02"
     - "00-03 (a typical multimeter has 10 MΩ: Volts DC input impedance > 10 MΩ, < 100 pF, Table 7)"
     - "00-05 (Volts DC > 10 MΩ < 100 pF, Volts AC > 5 MΩ, Table 7 p. 17; A input fuse 11 A, 1000 V, IR 17 kA, p. 15; ohms open-circuit test voltage < 2.7 V dc, short-circuit current < 350 μA, Table 7; continuity beeper on < 20 Ω, off > 250 Ω, Table 6 p. 16; CAT III 600 V, p. 15; no burden-voltage figure)"
+    - "02-01 (AC Volts true-rms and ac-coupled, 115 and 117, specified in two bands, 45 to 500 Hz and 500 Hz to 1 kHz, Table 6 p. 16 and its note 1 p. 17; checked 2026-12-30)"
 
 fluke-80v-manual:
   section: "datasheet"
@@ -693,6 +704,7 @@ fluke-80v-manual:
   url: "https://assets.fluke.com/manuals/80v_____umeng0200.pdf"
   modules:
     - "00-05 (ammeter burden voltage, typical: 1.8 mV/mA on the 60 mA and 400 mA ranges, 0.03 V/A on the 6 A and 10 A ranges, 100 μV/μA on the 600 μA and 6000 μA ranges, Table 14 p. 48; fuses 44/100 A (440 mA), 1000 V FAST for mA/μA and 11 A, 1000 V FAST for A, p. 43; volts input 10 MΩ < 100 pF, ohms open-circuit test voltage < 7.9 V dc, typical short-circuit current 1 mA on 600 Ω, Table 18 p. 51; \"never place the probes across (in parallel with) any circuit or component when the leads are plugged into the current terminals\", p. 24, and \"the Meter acts like a short circuit\", p. 13)"
+    - "02-01 (the Model 87 gives true rms readings, accurate for waveforms with no dc offset such as square and triangle waves, p. 13; AC conversions are ac-coupled and Model 87 is true rms responding, p. 44; AC conversion for Model 83 is ac coupled and calibrated to the rms value of a sine wave input, p. 48 note 1, which is a note to the current table; checked 2026-12-30)"
 
 fluke-17x-cal:
   section: "datasheet"
@@ -987,6 +999,15 @@ coilcraft-xal40xx:
   modules:
     - "01-04 (XAL4040-103ME: 10 µH in a smaller body, about 4 mm on a side and 4.1 mm high max, DCR 84.0 mΩ typical and 92.4 mΩ max, Isat 3.0 A for a 30 % drop, Irms 2.2 and 3.1 A for a 20 and 40 °C rise, p. 1)"
 
+sefram-7314-manual:
+  section: "datasheet"
+  authors: "Sefram"
+  title: "7314 Multimeter User Manual"
+  url: "https://www.manualslib.com/manual/2120328/Sefram-7314.html?page=47"
+  comment: "Checked 2026-12-30 in ManualsLib's copy (pp. 47 and 48 of 51); no copy on the maker's own site was found. No date seen. The table on p. 47 was also read by eye: its waveform column shows a sine, a square and a triangle, with crest factors 1.414, 1.00 and 1.73. All five rows agree with our own calculation."
+  modules:
+    - "02-01 (\"Average sensing RMS calibrated technical\", printed p. 28: many meters measure the average and multiply it by 1.11, right for a sine only; for 1 V peak they show 0.707 V on a sine, 0 %, 1.11 V on a square wave, +11.0 %, and 0.555 V on a triangle wave whose true RMS is 0.577 V, -3.8 %)"
+
 # ---------------------------------------------------------------------------
 # §5 Online courses, references and tools
 # ---------------------------------------------------------------------------
@@ -1006,6 +1027,7 @@ kuphaldt-liec:
     - "00-07 (Vol. I ch. 10 \"DC Network Analysis\", section \"Thevenin's Theorem\": any linear circuit can be simplified to a single voltage source and series resistance connected to a load, and the theorem is especially useful when the load resistance changes; section \"Maximum Power Transfer Theorem\": \"the maximum amount of power will be dissipated by a load resistance when that load resistance is equal to the Thevenin/Norton resistance of the network supplying the power\", and maximum power transfer does not coincide with maximum efficiency; checked 2026-10-30 on the author's original copy at ibiblio.org/kuphaldt/electricCircuits/DC/DC_10.html because allaboutcircuits.com and web.archive.org returned 403)"
     - "01-02 (Vol. I ch. 13 \"Capacitors\": \"a capacitor's current is directly proportional to how quickly the voltage across it is changing\"; electrolytics are polarised and mark their negative lead, ceramic and plastic film parts are not; for a given size, a higher working voltage means less capacitance; a real capacitor has a series and a leakage resistance; checked 2026-12-29 at ibiblio.org/kuphaldt/electricCircuits/DC/DC_13.html)"
     - "01-04 (Vol. I ch. 15 \"Inductors\": an inductor is a coil that opposes changes in current; the more permeable the core, the greater the inductance, and permeability varies with the field; checked 2026-12-30 in the ibiblio.org edition because the live site refuses scripted requests)"
+    - "02-01 (Vol. II ch. 1 \"Basic AC theory\": cycle, period, frequency = 1/period, 1 Hz is one cycle per second; peak, peak-to-peak, average and RMS; a 10 V RMS source heats a resistor like 10 V DC; RMS over peak 0.707 for a sine, 1 for a square, 0.577 for a triangle, form factors 1.11, 1 and 1.15; meter movements respond to the average and are calibrated with a sine's factor; checked 2026-12-30 at ibiblio.org/kuphaldt/electricCircuits/AC/AC_1.html because allaboutcircuits.com returned 403)"
 
 mit-6002-2007:
   section: "web"
@@ -1126,7 +1148,7 @@ openstax-fisica-u2-es:
   title: "Física universitaria, volumen 2"
   url: "https://openstax.org/books/física-universitaria-volumen-2"
   lang: "es"
-  modules: ["00", "01", "02", "00-06 (§9.5 Energía eléctrica y potencia: P = IV = I²R = V²/R, a resistor dissipates the power as heat)", "00-07 (§10.1 Fuerza electromotriz, subsection \"Resistencia interna y voltaje de los terminales\": a real battery has internal resistance r, the terminal voltage is the emf minus Ir and falls as the current rises, and r generally rises as the battery runs down; checked 2026-10-30 at openstax.org/books/física-universitaria-volumen-2/pages/10-1-fuerza-electromotriz)", "01-01 (§9.3 Resistividad y resistencia, subsection \"Dependencia de la temperatura de la resistividad\": R = R0(1 + αΔT), eq. 9.10, with R0 usually taken at 20 °C, and α is the temperature coefficient of the material; Tabla 9.1 (at 20 °C) gives α in (°C)⁻¹ of 0,0039 for copper, 0,0004 for nichrome, 0,00003 for constantan, 0,000002 for manganin and −0,0005 for carbon, i.e. 3900, 400, 30, 2 and −500 ppm/K (converted); \"Un resistor tiene cuatro bandas de color […] El cuarto color representa la tolerancia del resistor\", Figura 9.16 example 20 × 10⁵ Ω ± 10 %; checked 2026-11-04 at openstax.org/books/física-universitaria-volumen-2/pages/9-3-resistividad-y-resistencia; the material coefficients are bulk-material values, not resistor specifications)", "01-02 (§8.1 Condensadores y capacitancia: C = Q/V, eq. 8.1; \"un faradio es un culombio por un voltio\"; an electrolytic capacitor only works with the right polarity; checked 2026-12-29)", "01-03 (§8.1, eq. 8.3: C = ε0·A/d, so capacitance grows with plate area and with less distance; checked 2026-12-30)", "01-04 (§14.1 Inductancia mutua: 1 H = 1 V·s/A; §14.2 Autoinducción e inductores: ε = −L dI/dt, eq. 14.10; the emf opposes the change of current and is zero when the current is steady; checked 2026-12-29)"]
+  modules: ["00", "01", "02", "00-06 (§9.5 Energía eléctrica y potencia: P = IV = I²R = V²/R, a resistor dissipates the power as heat)", "00-07 (§10.1 Fuerza electromotriz, subsection \"Resistencia interna y voltaje de los terminales\": a real battery has internal resistance r, the terminal voltage is the emf minus Ir and falls as the current rises, and r generally rises as the battery runs down; checked 2026-10-30 at openstax.org/books/física-universitaria-volumen-2/pages/10-1-fuerza-electromotriz)", "01-01 (§9.3 Resistividad y resistencia, subsection \"Dependencia de la temperatura de la resistividad\": R = R0(1 + αΔT), eq. 9.10, with R0 usually taken at 20 °C, and α is the temperature coefficient of the material; Tabla 9.1 (at 20 °C) gives α in (°C)⁻¹ of 0,0039 for copper, 0,0004 for nichrome, 0,00003 for constantan, 0,000002 for manganin and −0,0005 for carbon, i.e. 3900, 400, 30, 2 and −500 ppm/K (converted); \"Un resistor tiene cuatro bandas de color […] El cuarto color representa la tolerancia del resistor\", Figura 9.16 example 20 × 10⁵ Ω ± 10 %; checked 2026-11-04 at openstax.org/books/física-universitaria-volumen-2/pages/9-3-resistividad-y-resistencia; the material coefficients are bulk-material values, not resistor specifications)", "01-02 (§8.1 Condensadores y capacitancia: C = Q/V, eq. 8.1; \"un faradio es un culombio por un voltio\"; an electrolytic capacitor only works with the right polarity; checked 2026-12-29)", "01-03 (§8.1, eq. 8.3: C = ε0·A/d, so capacitance grows with plate area and with less distance; checked 2026-12-30)", "01-04 (§14.1 Inductancia mutua: 1 H = 1 V·s/A; §14.2 Autoinducción e inductores: ε = −L dI/dt, eq. 14.10; the emf opposes the change of current and is zero when the current is steady; checked 2026-12-29)", "02-01 (§15.4 Potencia en un circuito de ac: Vrms and Irms are the square root of the average of v² and i² over one period, V0/√2 and I0/√2 for a sinusoidal source, and the average power in a resistor is Irms²·R, eq. 15.13; the text says \"valor cuadrático medio (rms)\" and \"valor eficaz\"; §15.1 Fuentes de ac: v = V0 sen ωt, eq. 15.1; checked 2026-12-30)"]
   comment: "Ch. 9 (current and resistance), 10 (DC circuits, Kirchhoff's rules, RC circuits), 14 (inductance), 15 (AC circuits); free, openly licensed"
 
 hyperphysics-es:
