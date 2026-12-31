@@ -135,16 +135,17 @@ electronics/
 │       ├── app.config.ts       ← providers
 │       ├── app.config.server.ts
 │       │
-│       ├── core/               ← services and pure logic (681 lines, plus 362 lines of specs)
-│       ├── i18n/ui.ts          ← every UI string, both languages (806 lines)
-│       ├── lesson/             ← the Markdown → components renderer (730 lines, plus 308 lines of specs)
+│       ├── core/               ← services and pure logic (698 lines, plus 384 lines of specs)
+│       ├── i18n/ui.ts          ← every UI string, both languages (911 lines)
+│       ├── lesson/             ← the Markdown → components renderer (732 lines, plus 308 lines of specs)
 │       ├── pages/              ← the five routed views (1128 lines)
 │       ├── schematic/          ← SVG symbol library (724 lines, plus a 928-line spec)
-│       ├── ui/                 ← panel, control, readout, curve, histogram primitives (1372 lines, plus 705 lines of specs)
+│       ├── ui/                 ← panel, control, readout, curve, histogram primitives (1457 lines, plus 746 lines of specs)
 │       │   ├── curve.ts        ← app-curve: static XY plot (00-07), with curve.spec.ts
 │       │   └── histogram.ts    ← app-histogram: static histogram (01-01), with histogram.spec.ts
-│       ├── widgets/            ← the instruments (4805 lines, plus 2269 lines of maths specs)
+│       ├── widgets/            ← the instruments (5240 lines, plus 2429 lines of maths specs)
 │       │   ├── cap-holdup/     ← 01-02's instrument; arithmetic in cap-holdup-math.ts + spec
+│       │   ├── inductor-derating/ ← 01-04's instrument; data table in inductor-derating-math.ts + spec
 │       │   ├── mlcc-derating/  ← 01-03's instrument; data table in mlcc-derating-math.ts + spec
 │       │   ├── thevenin/       ← 00-07's instrument; arithmetic in thevenin-math.ts + spec
 │       │   └── tolerance-spread/ ← 01-01's instrument; arithmetic in tolerance-spread-math.ts + spec
@@ -321,7 +322,9 @@ Three shared primitives under `ui/` mean a new instrument is mostly arithmetic:
   travel (right for resistance across five decades, wrong for a supply voltage)
   and optional snapping to the E24 series so only buyable values appear.
 - **`Readout`** — one measured value with a label, optional note, and a semantic
-  tone that colours it when a number crosses into trouble.
+  tone that colours it when a number crosses into trouble. A note that changes
+  with the state can pass its other form as `noteAlt`: the window keeps room for
+  both, so the panel never changes height (01-04).
 
 Two smaller ones serve instruments that need a graph:
 
@@ -330,7 +333,9 @@ Two smaller ones serve instruments that need a graph:
   markers (hollow or filled, with an optional dashed guide to the x axis), and
   an optional `level` `{ at, label }`: a dashed horizontal line such as a
   threshold, labelled under its right end (01-02), or over it with
-  `above: true` (01-03). It
+  `above: true` (01-03), and optional vertical `limits`
+  `{ at, label, side, reached }`, such as a rated current: dashed until the
+  present value reaches them, then solid and hot (01-04). It
   renders one `<svg role="img">` whose spoken `label` carries the headline
   numbers; nothing on it is interactive, so a widget drives it from an
   `app-control`. It is not ROADMAP A2's `app-trace` (cursors, scope and Bode
@@ -353,6 +358,10 @@ Two smaller ones serve instruments that need a graph:
   `app-curve`, not an extension of it, importing only `CurveTick`
   (`docs/briefs/tolerance-spread.md` D-13): bars and a band are a different
   data model, and A2 may absorb `app-curve` without them.
+
+`core/interpolate.ts` reads a value off a maker's published curve, with
+straight lines between the points and no answer (NaN) outside them;
+`mlcc-derating` and `inductor-derating` share it.
 
 `core/format.ts` holds the shared arithmetic: engineering notation with SI
 prefixes (`formatSI`), locale-correct decimal separators (`4.5 V` / `4,5 V`),
@@ -444,7 +453,7 @@ not injected after hydration.
 
 | | Raw | Gzipped |
 |---|---|---|
-| `main.js` | 335 kB | **93 kB** |
+| `main.js` | 346 kB | **96 kB** |
 | `styles.css` | 10.4 kB | 2.6 kB |
 | Per-lesson chunk | 8.6–35.0 kB | 2.8–10.4 kB |
 | Per-instrument chunk | 5.6–22.8 kB | 2.0–6.7 kB |
@@ -461,8 +470,8 @@ the per-lesson row again on 2026-10-28, with 00-06; `power-dissipation` is
 24.1 / 7.9 kB (EN) and 27.7 / 9.0 kB (ES) and `tolerance-spread`, which
 bundles `app-histogram`, is 15.5 / 5.3 kB, all inside the ranges above; the
 `main.js` row was re-measured the same day). The table was measured again on
-2026-12-29, after headings, lesson links and "On this page"; the figures in
-this paragraph are history.
+2026-12-29, after headings, lesson links and "On this page", and its `main.js`
+row on 2026-12-30, with 01-04; the figures in this paragraph are history.
 
 The initial bundle is Angular itself. Lessons and instruments are code-split and
 fetched on demand.
@@ -564,7 +573,7 @@ the parameterised ones from the generated curriculum:
 
 Adding a lesson to `content/` is therefore all it takes to get a new static
 page — the route list is derived, never hand-maintained. The current build
-produces **47 prerendered routes** (45 before 01-03, which
+produces **49 prerendered routes** (47 before 01-04, which
 adds its EN and ES pages).
 
 `lessonResolver` matters here. Loading the lesson in a resolver rather than
@@ -657,9 +666,10 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   order. The Dockerfile runs `pnpm build`, so an image cannot be built past
   either check.
 - **Unit tests**: `ng test` (Vitest in jsdom) runs `core/format.spec.ts`,
+  `core/interpolate.spec.ts` (reading a curve given as points),
   one `*-math.spec.ts` per widget (Ohm's law, series/parallel, divider,
   Kirchhoff, meter loading, power dissipation, Thévenin, tolerance spread,
-  capacitor hold-up, MLCC derating),
+  capacitor hold-up, MLCC derating, inductor derating),
   `core/load-alongside.spec.ts` (how long a lesson waits for its instruments),
   `ui/control.spec.ts` (what the text box shows after a commit),
   `ui/curve.spec.ts` and `ui/histogram.spec.ts` (the `app-curve` and
@@ -668,7 +678,7 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   `lesson/lesson-body.spec.ts` (which prose links the router takes),
   `lesson/lesson-sources.spec.ts` (when the sources list is open) and
   `lesson/lesson-html.spec.ts` (the compiler's text steps, plus a check that
-  `styles.scss` displays no code as a block except a marked formula), 408
+  `styles.scss` displays no code as a block except a marked formula), 433
   tests. `pnpm test:ci` runs them once and needs no `pnpm content` first, so a
   spec must not import `Content` or anything else that reaches
   `content-generated/`; that is why the wait in `lessonResolver` is a function

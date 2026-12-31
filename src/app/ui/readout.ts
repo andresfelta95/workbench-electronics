@@ -40,7 +40,14 @@ const GLYPHS: Record<ReadoutTone, string> = {
         {{ value() }}
       </span>
       @if (note()) {
-        <span class="readout__note">{{ note() }}</span>
+        @if (noteAlt()) {
+          <span class="readout__stack">
+            <span class="readout__note">{{ note() }}</span>
+            <span class="readout__note readout__reserve" aria-hidden="true">{{ noteAlt() }}</span>
+          </span>
+        } @else {
+          <span class="readout__note">{{ note() }}</span>
+        }
       }
     </div>
   `,
@@ -96,6 +103,21 @@ const GLYPHS: Record<ReadoutTone, string> = {
       color: var(--pix-lcd-muted);
     }
 
+    /* With an alternate note, both forms share one grid cell and the inactive
+       one is invisible, so switching between them moves nothing below. */
+    .readout__stack {
+      display: grid;
+    }
+
+    .readout__stack > .readout__note {
+      grid-area: 1 / 1;
+      min-width: 0;
+    }
+
+    .readout__reserve {
+      visibility: hidden;
+    }
+
     [data-tone='accent'] .readout__value {
       color: var(--pix-accent);
     }
@@ -123,6 +145,10 @@ export class Readout {
   readonly label = input.required<string>();
   readonly value = input.required<string>();
   readonly note = input('');
+  /** Optional other form of the note (the one not showing now). The window
+   *  reserves room for it, invisibly and hidden from assistive tech, so a note
+   *  that changes with the state never resizes the panel (as `headingAlt`). */
+  readonly noteAlt = input('');
   readonly tone = input<ReadoutTone>('plain');
 
   protected readonly glyph = computed(() => GLYPHS[this.tone()]);

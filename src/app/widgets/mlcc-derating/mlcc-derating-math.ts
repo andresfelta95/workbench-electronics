@@ -1,3 +1,5 @@
+import { interpolate } from '../../core/interpolate';
+
 /**
  * The data behind the `mlcc-derating` instrument: how much of a 4.7 µF X7R
  * ceramic capacitor is left at a steady DC voltage, for three package sizes.
@@ -67,15 +69,7 @@ function toHundredths(value: number): number {
 
 /** Capacitance left, µF, at a DC voltage from 0 to V_MAX (clamped to it). */
 export function capacitanceAt(size: Size, volts: number): number {
-  const curve = CURVES[size];
-  const v = Math.min(V_MAX, Math.max(0, volts));
-  const next = Math.max(
-    1,
-    curve.findIndex(([at]) => at >= v),
-  );
-  const [v0, c0] = curve[next - 1];
-  const [v1, c1] = curve[next];
-  return toHundredths(c0 + ((c1 - c0) * (v - v0)) / (v1 - v0));
+  return toHundredths(interpolate(CURVES[size], Math.min(V_MAX, Math.max(0, volts))));
 }
 
 export type ShareTone = 'plain' | 'warn';

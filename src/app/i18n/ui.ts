@@ -249,6 +249,41 @@ export interface UiStrings {
     deratingSpoken: string;
     deratingCircuitSpoken: string;
     deratingCurveSpoken: string;
+    /** Inductor derating instrument. */
+    core: string;
+    ferrite: string;
+    composite: string;
+    dcCurrent: string;
+    /** Left of `= I² · DCR` on the nameplate. */
+    heatSymbol: string;
+    inductance: string;
+    /** `{p}` is the share left of the nominal value `{total}`. */
+    shareOf: string;
+    pastMakersCurve: string;
+    heatInWire: string;
+    /** `{dcr}` is the resistance of the wire. */
+    dcrUpTo: string;
+    saturationLimit: string;
+    /** `{p}` is the drop in inductance that defines Isat. */
+    lessInductance: string;
+    heatingLimit: string;
+    fortyHotter: string;
+    /** `{note}` is lessInductance or fortyHotter. */
+    limitReached: string;
+    inductorSpoken: string;
+    coreFerriteSpoken: string;
+    coreCompositeSpoken: string;
+    inductorCircuitSpoken: string;
+    /** One of these two follows inductorCircuitSpoken… */
+    inductorLeftSpoken: string;
+    inductorPastCurveSpoken: string;
+    /** …and then one of these four verdicts. */
+    inductorUnderSpoken: string;
+    inductorSaturatedSpoken: string;
+    inductorHotSpoken: string;
+    inductorBothSpoken: string;
+    inductorCurveSpoken: string;
+    inductorCurvePastSpoken: string;
   };
   theme: { toggle: string };
   langSwitch: { other: string };
@@ -315,6 +350,7 @@ const en: UiStrings = {
     'resistor-network': 'Series and parallel',
     divider: 'Voltage divider',
     kirchhoff: 'Kirchhoff’s laws',
+    'inductor-derating': 'Inductor current limits',
     'meter-loading': 'Meter loading',
     'mlcc-derating': 'Ceramic capacitor under DC voltage',
     'power-dissipation': 'Resistor power and heat',
@@ -510,6 +546,38 @@ const en: UiStrings = {
       'A {v} DC source across capacitor C, a ceramic part of size {size} with a nominal value of {nominal}. At {v} it has {c} left, {share} of the nominal value.',
     deratingCurveSpoken:
       'Capacitance against DC voltage for a {size} part. It starts at {nominal} with no voltage, is {c} at {v} and ends at {cEnd} at {vEnd}.',
+    core: 'Core',
+    ferrite: 'Ferrite',
+    composite: 'Composite',
+    dcCurrent: 'DC current',
+    heatSymbol: 'heat',
+    inductance: 'Inductance',
+    shareOf: '{p} of {total}',
+    pastMakersCurve: 'past the maker’s curve',
+    heatInWire: 'Heat in the wire',
+    dcrUpTo: 'DCR up to {dcr}',
+    saturationLimit: 'Saturation limit, Isat',
+    lessInductance: '{p} less inductance',
+    heatingLimit: 'Heating limit, Irms',
+    fortyHotter: '40\u00a0°C hotter',
+    limitReached: 'reached: {note}',
+    inductorSpoken: 'Heat equals current squared times DC resistance',
+    coreFerriteSpoken: 'ferrite',
+    coreCompositeSpoken: 'composite',
+    inductorCircuitSpoken:
+      'Inductor L, a {nominal} part with a {core} core, in a branch that carries a steady {i}. The heat in its wire is {heat}.',
+    inductorLeftSpoken: 'Its inductance is {l}, {share} of {nominal}.',
+    inductorPastCurveSpoken: 'The maker gives no inductance above {end}.',
+    inductorUnderSpoken: 'It is under both limits: saturation at {isat} and heating at {irms}.',
+    inductorSaturatedSpoken:
+      'It has reached its saturation limit, {isat}, but not its heating limit, {irms}.',
+    inductorHotSpoken:
+      'It has reached its heating limit, {irms}, but not its saturation limit, {isat}.',
+    inductorBothSpoken: 'It has reached both limits: saturation at {isat} and heating at {irms}.',
+    inductorCurveSpoken:
+      'Inductance against DC current for the {core} part. It starts at {nominal}, is {l} at {i}, and is down 30 percent at {isat}, its saturation limit. Its heating limit is at {irms}.',
+    inductorCurvePastSpoken:
+      'Inductance against DC current for the {core} part. It starts at {nominal}, the maker’s curve ends at {end}, and it is down 30 percent at {isat}, its saturation limit. Its heating limit is at {irms}.',
   },
   theme: { toggle: 'Switch theme' },
   langSwitch: { other: 'Español' },
@@ -585,6 +653,7 @@ const es: UiStrings = {
     'resistor-network': 'Serie y paralelo',
     divider: 'Divisor de tensión',
     kirchhoff: 'Leyes de Kirchhoff',
+    'inductor-derating': 'Límites de corriente de una bobina',
     'meter-loading': 'Efecto de carga del multímetro',
     'mlcc-derating': 'Condensador cerámico con tensión continua',
     'power-dissipation': 'Potencia y calor en un resistor',
@@ -787,6 +856,42 @@ const es: UiStrings = {
       'Una fuente de tensión continua de {v} conectada al condensador C, una pieza cerámica de tamaño {size} con un valor nominal de {nominal}. A {v} le quedan {c}, el {share} del valor nominal.',
     deratingCurveSpoken:
       'Capacitancia según la tensión continua para una pieza de tamaño {size}. Empieza en {nominal} sin tensión, es de {c} a {v} y termina en {cEnd} a {vEnd}.',
+    core: 'Núcleo',
+    ferrite: 'Ferrita',
+    composite: 'Compuesto',
+    dcCurrent: 'Corriente continua',
+    heatSymbol: 'calor',
+    inductance: 'Inductancia',
+    shareOf: '{p} de {total}',
+    pastMakersCurve: 'fuera de la curva del fabricante',
+    heatInWire: 'Calor en el alambre',
+    dcrUpTo: 'DCR de hasta {dcr}',
+    // Symbol first: the other way round, one label takes three lines on a phone
+    // and the two readings no longer line up.
+    saturationLimit: 'Isat, límite de saturación',
+    lessInductance: '{p} menos inductancia',
+    heatingLimit: 'Irms, límite de calentamiento',
+    fortyHotter: '40\u00a0°C más caliente',
+    limitReached: 'alcanzado: {note}',
+    inductorSpoken: 'El calor es la corriente al cuadrado por la resistencia en continua',
+    coreFerriteSpoken: 'de ferrita',
+    coreCompositeSpoken: 'compuesto',
+    inductorCircuitSpoken:
+      'Bobina L, una pieza de {nominal} con núcleo {core}, en una rama por la que circulan {i} constantes. El calor en su alambre es de {heat}.',
+    inductorLeftSpoken: 'Su inductancia es de {l}, el {share} de {nominal}.',
+    inductorPastCurveSpoken: 'El fabricante no da ninguna inductancia por encima de {end}.',
+    inductorUnderSpoken:
+      'Está por debajo de los dos límites: el de saturación, {isat}, y el de calentamiento, {irms}.',
+    inductorSaturatedSpoken:
+      'Alcanzó su límite de saturación, {isat}, pero no el de calentamiento, {irms}.',
+    inductorHotSpoken:
+      'Alcanzó su límite de calentamiento, {irms}, pero no el de saturación, {isat}.',
+    inductorBothSpoken:
+      'Alcanzó los dos límites: el de saturación, {isat}, y el de calentamiento, {irms}.',
+    inductorCurveSpoken:
+      'Inductancia según la corriente continua para la pieza con núcleo {core}. Empieza en {nominal}, es de {l} a {i} y bajó un 30 por ciento a {isat}, su límite de saturación. Su límite de calentamiento está en {irms}.',
+    inductorCurvePastSpoken:
+      'Inductancia según la corriente continua para la pieza con núcleo {core}. Empieza en {nominal}, la curva del fabricante termina a {end} y bajó un 30 por ciento a {isat}, su límite de saturación. Su límite de calentamiento está en {irms}.',
   },
   theme: { toggle: 'Cambiar tema' },
   langSwitch: { other: 'English' },

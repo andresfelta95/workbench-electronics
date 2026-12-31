@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { Curve, CurveLevel, CurveMarker, CurveTick } from './curve';
+import { Curve, CurveLevel, CurveLimit, CurveMarker, CurveTick } from './curve';
 
 /** Hosts one curve with every input driven by a signal. */
 @Component({
@@ -21,6 +21,7 @@ import { Curve, CurveLevel, CurveMarker, CurveTick } from './curve';
       yTitle="P"
       [markers]="markers()"
       [level]="level()"
+      [limits]="limits()"
       [label]="label()"
     />
   `,
@@ -35,6 +36,7 @@ class CurveHost {
   readonly yTicks = signal<readonly CurveTick[]>([]);
   readonly markers = signal<readonly CurveMarker[]>([]);
   readonly level = signal<CurveLevel | null>(null);
+  readonly limits = signal<readonly CurveLimit[]>([]);
   readonly label = signal('Plot of load power against load resistance.');
 }
 
@@ -297,6 +299,45 @@ describe('app-curve', () => {
       await update((h) => h.level.set({ at, label: 'a' }));
       expect(svg.querySelector('path.level')).toBeNull();
     }
+  });
+
+  it('draws limits as full-height lines, dashed until reached, named on the given side', async () => {
+    const { svg, plot, update } = await render((h) => {
+      h.xLog.set(false);
+      h.xMin.set(0);
+      h.xMax.set(8);
+      h.limits.set([
+        { at: 4, label: 'Isat', side: 'left', reached: true },
+        { at: 6, label: 'Irms', side: 'right' },
+      ]);
+    });
+    const lines = svg.querySelectorAll('path.limit');
+    expect(lines).toHaveLength(2);
+    const xs = [4, 6].map((at) => Math.round(plot.left + (at / 8) * (plot.right - plot.left)));
+    xs.forEach((x, n) =>
+      expect(lines[n].getAttribute('d')).toBe(`M${x} ${plot.top} V${plot.bottom}`),
+    );
+    expect(lines[0].hasAttribute('stroke-dasharray')).toBe(false);
+    expect(lines[0].classList.contains('hot')).toBe(true);
+    expect(lines[1].getAttribute('stroke-dasharray')).toBeTruthy();
+    expect(lines[1].classList.contains('hot')).toBe(false);
+
+    const text = (s: string) =>
+      [...svg.querySelectorAll('text')].find((t) => t.textContent?.trim() === s)!;
+    expect(text('Isat').getAttribute('text-anchor')).toBe('end');
+    expect(Number(text('Isat').getAttribute('x'))).toBeLessThan(xs[0]);
+    expect(text('Irms').getAttribute('text-anchor')).toBe('start');
+    expect(Number(text('Irms').getAttribute('x'))).toBeGreaterThan(xs[1]);
+
+    // Outside the axis or not a number: skipped, name included.
+    await update((h) =>
+      h.limits.set([
+        { at: 9, label: 'Isat', side: 'left' },
+        { at: NaN, label: 'Irms', side: 'right' },
+      ]),
+    );
+    expect(svg.querySelectorAll('path.limit')).toHaveLength(0);
+    expect(text('Isat')).toBeUndefined();
   });
 
   it('draws no circles and only whole-unit rect and text coordinates', async () => {
