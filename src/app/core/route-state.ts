@@ -23,7 +23,8 @@ export class RouteState {
   readonly location = signal<RouteLocation>({ lang: 'en', moduleSlug: null, lessonSlug: null });
 
   constructor() {
-    this.read();
+    // Nothing to read yet: the shell is created before the first navigation
+    // ends, and the setLang guard has already set the language.
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe(() => this.read());

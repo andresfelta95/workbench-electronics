@@ -247,6 +247,10 @@ Behind cloudflared (`electronics.paisbru.com` → `http://electronics:80`), on
 `server-net`, with no host port. Changing the cloudflared config requires
 `up -d --force-recreate`, never `docker restart`.
 
+A deploy replaces the hashed script files. A tab opened before it gets the new
+version at the next link whose files it does not have yet, as a full page load
+(ARCHITECTURE.md §4.9).
+
 ## License
 
 Two licenses, because the code and the teaching material are different things.

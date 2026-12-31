@@ -116,6 +116,32 @@ main {
   border-color: var(--rule-strong);
 }
 
+/* The icon is the theme a click leads to: a moon, or a sun on a dark page. The
+   conditions are those of the palettes in styles.scss. */
+.theme__sun {
+  display: none;
+}
+
+@mixin on-dark-page {
+  .theme__sun {
+    display: block;
+  }
+
+  .theme__moon {
+    display: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(:root:not([data-theme='light'])) {
+    @include on-dark-page;
+  }
+}
+
+:host-context([data-theme='dark']) {
+  @include on-dark-page;
+}
+
 /* Below this the tagline would be cut short beside the nav. */
 @media (max-width: 860px) {
   .brand__tagline {

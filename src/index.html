@@ -15,14 +15,28 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=VT323&family=JetBrains+Mono&family=Iosevka+Charon+Mono&display=swap"
     />
     <script>
-      // Applied before first paint so the chosen theme never flashes.
+      // The whole theme switch. It is here, not in the app, so that the chosen
+      // theme never flashes and the button works from the first paint, also
+      // when the app starts late or not at all. The app only draws the button,
+      // and CSS picks its icon.
       (function () {
+        var root = document.documentElement;
         try {
-          var t = localStorage.getItem('wb-theme');
-          if (t === 'dark' || t === 'light') {
-            document.documentElement.setAttribute('data-theme', t);
-          }
+          var stored = localStorage.getItem('wb-theme');
+          if (stored === 'dark' || stored === 'light') root.setAttribute('data-theme', stored);
         } catch (e) {}
+
+        document.addEventListener('click', function (event) {
+          if (!event.target.closest('[data-theme-toggle]')) return;
+          var system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          var next = (root.getAttribute('data-theme') || system) === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('wb-theme', next);
+          } catch (e) {
+            // Private browsing, or site data blocked. The page still switches.
+          }
+        });
       })();
     </script>
   </head>
