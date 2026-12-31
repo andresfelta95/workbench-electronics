@@ -938,7 +938,7 @@ tdk-c2012x7r1h475:
   section: "datasheet"
   authors: "TDK Corporation"
   title: "C2012X7R1H475K125AC, Multilayer Ceramic Chip Capacitors"
-  comment: "Checked 2026-12-29 in Farnell's copy, created from TDK's website on 29 Dec. 2024. Its graphs were not read."
+  comment: "Checked 2026-12-29 in Farnell's copy, created from TDK's website on 29 Dec. 2024. No values were read from its graphs."
   url: "https://www.farnell.com/datasheets/4464535.pdf"
   modules:
     - "01-05 (4.7 µF ±10 %, 50 VDC, X7R, 0805, p. 1; the characteristic graphs carry the line \"This is reference data, and does not guarantee the products characteristics\", p. 2)"

@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import type { LessonBlock } from '../core/content.types';
+import { I18n } from '../core/i18n';
 import { LessonBody } from './lesson-body';
+import { FIGURES, WIDGETS, type WidgetType } from './widget-registry';
 
 describe('links in the prose', () => {
   /** Clicks a link; says where the router was sent and whether the browser was stopped. */
@@ -45,4 +48,31 @@ describe('links in the prose', () => {
       expect(click('href="/en/f/meter"', init)).toEqual({ to: undefined, taken: false });
     },
   );
+});
+
+describe('the caption over a widget', () => {
+  const captions = (types: WidgetType[], lang: 'en' | 'es') => {
+    TestBed.configureTestingModule({ providers: [{ provide: Router, useValue: {} }] });
+    TestBed.inject(I18n).set(lang);
+    const fixture = TestBed.createComponent(LessonBody);
+    const blocks: LessonBlock[] = types.map((type) => ({ kind: 'widget', type, props: {} }));
+    fixture.componentRef.setInput('blocks', blocks);
+    fixture.detectChanges();
+    const all = fixture.nativeElement.querySelectorAll('figcaption') as NodeListOf<HTMLElement>;
+    return [...all].map((caption) => caption.textContent!.trim().replace(/\s+/g, ' '));
+  };
+
+  it('calls the example datasheet a figure', () => {
+    expect(captions(['datasheet-figure'], 'en')).toEqual(['Figure Example datasheet']);
+    TestBed.resetTestingModule();
+    expect(captions(['datasheet-figure'], 'es')).toEqual(['Figura Hoja de datos de ejemplo']);
+  });
+
+  it('calls every other type interactive', () => {
+    const instruments = (Object.keys(WIDGETS) as WidgetType[]).filter((t) => !FIGURES.includes(t));
+    expect(instruments).toHaveLength(11);
+    for (const caption of captions(instruments, 'en')) expect(caption).toMatch(/^Interactive /);
+    TestBed.resetTestingModule();
+    for (const caption of captions(instruments, 'es')) expect(caption).toMatch(/^Interactivo /);
+  });
 });

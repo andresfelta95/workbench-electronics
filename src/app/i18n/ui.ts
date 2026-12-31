@@ -40,7 +40,7 @@ export interface UiStrings {
     noLessonsBody: string;
     backToCurriculum: string;
   };
-  /** What readers call each instrument, keyed by its `::widget` type. */
+  /** What readers call each instrument and figure, keyed by its `::widget` type. */
   instruments: Record<WidgetType, string>;
   lesson: {
     /** Before the lesson's number: "Lesson 00-03". */
@@ -50,6 +50,8 @@ export interface UiStrings {
     next: string;
     onThisPage: string;
     interactive: string;
+    /** In place of `interactive` for the types in FIGURES (widget-registry.ts). */
+    figure: string;
     /** Heading of the per-lesson bibliography block. */
     sources: string;
     /** That heading's anchor. The build keeps it free of other headings
@@ -62,6 +64,7 @@ export interface UiStrings {
   widget: {
     reset: string;
     unavailable: string;
+    figureUnavailable: string;
     total: string;
     current: string;
     voltage: string;
@@ -284,6 +287,39 @@ export interface UiStrings {
     inductorBothSpoken: string;
     inductorCurveSpoken: string;
     inductorCurvePastSpoken: string;
+    /** Example datasheet (a figure). The nameplate in two runs, and spoken. */
+    exampleDatasheet: string;
+    notARealPart: string;
+    datasheetSpoken: string;
+    /** `{c}` is the nominal value, `{v}` the rated voltage. */
+    examplePart: string;
+    electricalCharacteristics: string;
+    parameter: string;
+    /** Over the Min, Typ and Max columns. */
+    value: string;
+    min: string;
+    typ: string;
+    max: string;
+    ratedVoltage: string;
+    changeWithTemperature: string;
+    /** `{low}` and `{high}` are temperatures. */
+    temperatureRange: string;
+    /** Spoken for the dash in an empty cell. */
+    notGiven: string;
+    /** Spoken before the letter of a mark. */
+    mark: string;
+    typicalNote: string;
+    biasNote: string;
+    figureOne: string;
+    /** `{v0}`, `{v12}` and `{v16}` are voltages, `{c0}`… the capacitance there. */
+    exampleCurveSpoken: string;
+    /** Over the key, one line for each mark. */
+    fiveMarks: string;
+    markA: string;
+    markB: string;
+    markC: string;
+    markD: string;
+    markE: string;
   };
   theme: { toggle: string };
   langSwitch: { other: string };
@@ -350,6 +386,7 @@ const en: UiStrings = {
     'cap-holdup': 'Capacitor hold-up time',
     'ohm-law': 'Ohm’s law',
     'resistor-network': 'Series and parallel',
+    'datasheet-figure': 'Example datasheet',
     divider: 'Voltage divider',
     kirchhoff: 'Kirchhoff’s laws',
     'inductor-derating': 'Inductor current limits',
@@ -366,6 +403,7 @@ const en: UiStrings = {
     next: 'Next',
     onThisPage: 'On this page',
     interactive: 'Interactive',
+    figure: 'Figure',
     sources: 'Sources and further reading',
     sourcesId: 'sources',
     inSpanish: 'In Spanish:',
@@ -379,6 +417,7 @@ const en: UiStrings = {
   widget: {
     reset: 'Reset',
     unavailable: 'This instrument failed to load.',
+    figureUnavailable: 'This figure failed to load.',
     total: 'Total',
     current: 'Current',
     voltage: 'Voltage',
@@ -580,6 +619,32 @@ const en: UiStrings = {
       'Inductance against DC current for the {core} part. It starts at {nominal}, is {l} at {i}, and is down 30 percent at {isat}, its saturation limit. Its heating limit is at {irms}.',
     inductorCurvePastSpoken:
       'Inductance against DC current for the {core} part. It starts at {nominal}, the maker’s curve ends at {end}, and it is down 30 percent at {isat}, its saturation limit. Its heating limit is at {irms}.',
+    exampleDatasheet: 'EXAMPLE DATASHEET',
+    notARealPart: 'NOT A REAL PART',
+    datasheetSpoken: 'Example datasheet. Not a real part.',
+    examplePart: 'Ceramic chip capacitor, {c}, {v}, X7R, size\u00a0{size}',
+    electricalCharacteristics: 'Electrical characteristics',
+    parameter: 'Parameter',
+    value: 'Value',
+    min: 'Min',
+    typ: 'Typ',
+    max: 'Max',
+    ratedVoltage: 'Rated voltage',
+    changeWithTemperature: 'Change with temperature',
+    temperatureRange: '{low} to {high}',
+    notGiven: 'not given',
+    mark: 'mark',
+    typicalNote: 'Typical values are for reference. They are not guaranteed.',
+    biasNote: 'Capacitance falls with DC voltage. See Figure\u00a01.',
+    figureOne: 'Figure 1. Typical capacitance against DC voltage',
+    exampleCurveSpoken:
+      'Typical capacitance of the example part: {c0} at {v0}, {c12} at {v12}, {c16} at {v16}.',
+    fiveMarks: 'The five marks',
+    markA: 'The condition: true at 0\u00a0V\u00a0DC, not in your circuit',
+    markB: 'Which promise: min and max are limits, typ is not',
+    markC: 'A limit to stay under, not a promise about capacitance',
+    markD: 'The small print that points to the graph',
+    markE: 'The graph: read it at your own voltage',
   },
   theme: { toggle: 'Switch theme' },
   langSwitch: { other: 'Español' },
@@ -658,6 +723,7 @@ const es: UiStrings = {
     'cap-holdup': 'Tiempo de reserva de un condensador',
     'ohm-law': 'Ley de Ohm',
     'resistor-network': 'Serie y paralelo',
+    'datasheet-figure': 'Hoja de datos de ejemplo',
     divider: 'Divisor de tensión',
     kirchhoff: 'Leyes de Kirchhoff',
     'inductor-derating': 'Límites de corriente de una bobina',
@@ -674,6 +740,7 @@ const es: UiStrings = {
     next: 'Siguiente',
     onThisPage: 'En esta página',
     interactive: 'Interactivo',
+    figure: 'Figura',
     sources: 'Fuentes y lecturas recomendadas',
     sourcesId: 'fuentes',
     inSpanish: 'En español:',
@@ -687,6 +754,7 @@ const es: UiStrings = {
   widget: {
     reset: 'Reiniciar',
     unavailable: 'Este instrumento no se pudo cargar.',
+    figureUnavailable: 'Esta figura no se pudo cargar.',
     total: 'Total',
     current: 'Corriente',
     voltage: 'Tensión',
@@ -899,6 +967,32 @@ const es: UiStrings = {
       'Inductancia según la corriente continua para la pieza con núcleo {core}. Empieza en {nominal}, es de {l} a {i} y bajó un 30 por ciento a {isat}, su límite de saturación. Su límite de calentamiento está en {irms}.',
     inductorCurvePastSpoken:
       'Inductancia según la corriente continua para la pieza con núcleo {core}. Empieza en {nominal}, la curva del fabricante termina a {end} y bajó un 30 por ciento a {isat}, su límite de saturación. Su límite de calentamiento está en {irms}.',
+    exampleDatasheet: 'HOJA DE DATOS DE EJEMPLO',
+    notARealPart: 'PIEZA INVENTADA',
+    datasheetSpoken: 'Hoja de datos de ejemplo. Pieza inventada.',
+    examplePart: 'Condensador cerámico de chip, {c}, {v}, X7R, tamaño\u00a0{size}',
+    electricalCharacteristics: 'Características eléctricas',
+    parameter: 'Parámetro',
+    value: 'Valor',
+    min: 'Mín',
+    typ: 'Típ',
+    max: 'Máx',
+    ratedVoltage: 'Tensión nominal',
+    changeWithTemperature: 'Cambio con la temperatura',
+    temperatureRange: '{low} a {high}',
+    notGiven: 'sin dato',
+    mark: 'marca',
+    typicalNote: 'Los valores típicos son de referencia. No están garantizados.',
+    biasNote: 'La capacitancia baja con la tensión continua. Ver la figura\u00a01.',
+    figureOne: 'Figura 1. Capacitancia típica según la tensión continua',
+    exampleCurveSpoken:
+      'Capacitancia típica de la pieza de ejemplo: {c0} a {v0}, {c12} a {v12}, {c16} a {v16}.',
+    fiveMarks: 'Las cinco marcas',
+    markA: 'La condición: vale con 0\u00a0V de continua, no en tu circuito',
+    markB: 'Qué promete: mín y máx son límites; típ, no',
+    markC: 'Un límite que no debes pasar, no una promesa sobre la capacitancia',
+    markD: 'La letra chica que lleva al gráfico',
+    markE: 'El gráfico: léelo con tu propia tensión',
   },
   theme: { toggle: 'Cambiar tema' },
   langSwitch: { other: 'English' },

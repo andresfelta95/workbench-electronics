@@ -116,7 +116,7 @@ defines it and the one-line plain definition used there. See `SKILL.md` §3.
 | bench supply | fuente de laboratorio | defined in 00-03 | A power supply with a knob that sets its output voltage; 00-03 uses one, set from 11 V to 14.4 V, in place of a car battery. | Una fuente de alimentación con una perilla que fija su tensión de salida; 00-03 la usa, puesta entre 11 V y 14,4 V, en lugar de una batería de auto. |
 | capacitor | condensador | one line in 00-03; defined in 01-02 | A part that stores a little charge. | Una pieza que almacena un poco de carga eléctrica. |
 | sampling capacitor | condensador de muestreo | not used yet | 00-03 says "a tiny capacitor inside the ADC" that it fills for each reading. | 00-03 dice «un condensador diminuto que tiene adentro» el ADC y que llena en cada lectura. |
-| datasheet | hoja de datos | defined in 00-03 (full in 01-05) | The maker's document that lists what a part does and its limits. | El documento del fabricante con lo que hace una pieza y sus límites. |
+| datasheet | hoja de datos | defined in 00-03, full in 01-05 | The maker's document that lists what a part does and its limits. | El documento del fabricante con lo que hace una pieza y sus límites. |
 | reference voltage | referencia, tensión de referencia | defined in 00-03 | A fixed voltage that another circuit compares against. | Una tensión fija con la que otro circuito compara. |
 | threshold | umbral | defined in 00-03 | The voltage at which something switches. | La tensión a la que algo cambia de estado. |
 | comparator | comparador | defined in 00-03 (full in module 04) | A chip that tells you which of two voltages is higher. | Un chip que indica cuál de dos tensiones es mayor. |
@@ -287,3 +287,17 @@ ES decisions: «bobina», with «inductor» given once as a synonym; «alambre»
 | Irms, heating limit | Irms, límite de calentamiento | defined in 01-04 (rms itself in 02-01) | The steady current that makes the part hotter than the air around it by a stated amount, 40 °C for the lesson's parts. Instrument: "Heating limit, Irms". | La corriente constante que deja la pieza más caliente que el aire que la rodea en una cantidad determinada, 40 °C en las piezas de la lección. Instrumento: «Irms, límite de calentamiento». |
 | DCR (DC resistance) | DCR (resistencia en continua) | defined in 01-04 | The resistance of the coil's wire. The heat in it is P = I² · DCR. | La resistencia del alambre de la bobina. El calor que produce es P = I² · DCR. |
 | hard saturation, soft saturation | saturación dura, saturación suave | defined in 01-04 | Hard: the inductance drops steeply once the core is full, as in solid cores such as ferrite. Soft: it falls gradually, as in powder cores. | Dura: la inductancia baja de golpe cuando el núcleo está lleno, como en los núcleos macizos de ferrita. Suave: baja de a poco, como en los núcleos de polvo. |
+
+## 01-05 Reading a datasheet: what each number promises
+
+ES decisions: «límite de uso» for "rating" in general, with the English word given once, because «valor nominal» already means the nominal value; «potencia nominal» and «tensión nominal» stay as they are. The figure is a "figure" / «figura», never an "instrument"; its letters are "marks" / «marcas» A to E.
+
+| Term (EN) | Término (ES) | Status | Plain definition (EN) | Definición (ES) |
+|---|---|---|---|---|
+| datasheet (full) | hoja de datos (completo) | defined in 01-05 (one line in 00-03) | The document in which the maker says what a part does, how that was measured and what its limits are. | El documento en el que el fabricante dice qué hace una pieza, cómo se midió y cuáles son sus límites. |
+| test condition | condición de prueba | defined in 01-05 | What the maker held fixed while measuring. Figure: mark A. | Lo que el fabricante mantuvo fijo mientras medía. Figura: marca A. |
+| 1 kHz, 1 Vrms (test signal) | 1 kHz, 1 Vrms (señal de prueba) | one line in 01-05 | One line only (hertz and rms are for 02-01): a small voltage that swings back and forth 1000 times a second. | Solo una línea (el hercio y rms quedan para 02-01): una tensión pequeña que va y viene 1000 veces por segundo. |
+| minimum, maximum (columns) | mínimo, máximo (columnas) | defined in 01-05 | Limits: a good part, tested under the stated condition, is between them. Figure: "Min", "Max". | Límites: una pieza buena, medida en la condición indicada, está entre los dos. Figura: «Mín», «Máx». |
+| typical value | valor típico | defined in 01-05 (typical curve in 01-03) | A value that describes an ordinary part. It is not a limit. Figure: "Typ". | Un valor que describe una pieza corriente. No es un límite. Figura: «Típ». |
+| rating | límite de uso (en inglés, «rating») | defined in 01-05 (power rating in 00-01, rated voltage in 01-02) | A limit on what you may do to the part. It does not say how well the part works at that limit. | Un límite para lo que puedes hacerle a la pieza. No dice qué tan bien funciona la pieza cuando llega a él. |
+| logarithmic axis | eje logarítmico | defined in 01-05 | An axis on which each step multiplies the value by the same number, often ten: 1, 10, 100. | Un eje en el que cada paso multiplica el valor por el mismo número, muchas veces diez: 1, 10, 100. |

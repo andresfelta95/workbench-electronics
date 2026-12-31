@@ -14,6 +14,9 @@
  *   (`this.ohms('r1', 1000)`). Any other way of reading `props()` is an error
  *   here, so a new pattern fails the build instead of silently passing every
  *   attribute.
+ * - A widget that declares `props` and never uses it, such as a figure, accepts
+ *   no attributes. A use this file cannot read as a key, in the class or in the
+ *   template, is still an error.
  * - A key read through `parseValue(this.props()[…], …)` is numeric: its value
  *   must be one parseValue (src/app/core/format.ts) accepts, such as "10k".
  *   Any other key is text. Parentheses, `!`, `as T` and `satisfies T` around
@@ -60,19 +63,33 @@ function walk(node, visit) {
 const propName = (name) =>
   name && (ts.isIdentifier(name) || ts.isStringLiteral(name)) ? name.text : undefined;
 
+/** What `const <name> = …` is set to in a parsed file. */
+function constant(sf, name) {
+  let value;
+  walk(sf, (node) => {
+    if (ts.isVariableDeclaration(node) && node.name.getText(sf) === name) value = node.initializer;
+  });
+  return value;
+}
+
+/** The types in FIGURES in widget-registry.ts: shown, not operated. */
+export function readFigures() {
+  const list = constant(parse(path.join(ROOT, REGISTRY_FILE)), 'FIGURES');
+  if (!list || !ts.isArrayLiteralExpression(list) || !list.elements.every(ts.isStringLiteral)) {
+    throw new Error(`${REGISTRY_FILE}: no \`FIGURES = ['type', …]\` array literal found`);
+  }
+  return new Set(list.elements.map((type) => type.text));
+}
+
 /** `{ type: absolute component file }` from widget-registry.ts. */
 export function readRegistry() {
   const file = path.join(ROOT, REGISTRY_FILE);
   const sf = parse(file);
-  let literal;
-  walk(sf, (node) => {
-    if (ts.isVariableDeclaration(node) && node.name.getText(sf) === 'WIDGETS') {
-      let value = node.initializer;
-      if (value && ts.isSatisfiesExpression(value)) value = value.expression;
-      if (value && ts.isObjectLiteralExpression(value)) literal = value;
-    }
-  });
-  if (!literal) throw new Error(`${REGISTRY_FILE}: no \`WIDGETS = { … }\` object literal found`);
+  let literal = constant(sf, 'WIDGETS');
+  if (literal && ts.isSatisfiesExpression(literal)) literal = literal.expression;
+  if (!literal || !ts.isObjectLiteralExpression(literal)) {
+    throw new Error(`${REGISTRY_FILE}: no \`WIDGETS = { … }\` object literal found`);
+  }
 
   const registry = {};
   for (const prop of literal.properties) {
@@ -159,6 +176,8 @@ function isParsedNumber(node) {
 export function readWidgetProps(file) {
   const sf = parse(file);
   let declared = false;
+  /** `props` is mentioned beyond its declaration, in the class or the template. */
+  let used = false;
   const keys = new Map();
   /** method name -> [{ index, kind, at }] for `this.props()[param]` inside it */
   const forwarded = new Map();
@@ -176,6 +195,11 @@ export function readWidgetProps(file) {
       /^(input|input\.required)$/.test(node.initializer.expression.getText(sf))
     ) {
       declared = true;
+    } else if (
+      (ts.isPropertyAccessExpression(node) && node.name.text === 'props') ||
+      (ts.isStringLiteralLike(node) && /\bprops\(\)/.test(node.text))
+    ) {
+      used = true;
     }
     if (!isPropsCall(node)) return;
 
@@ -238,9 +262,9 @@ export function readWidgetProps(file) {
       throw new Error(`${rel(file)}: reads this.props() but declares no props = input(…)`);
     return { props: null };
   }
-  if (!keys.size) {
+  if (used && !keys.size) {
     throw new Error(
-      `${rel(file)}: declares props = input(…) but no this.props()['key'] read was found; ` +
+      `${rel(file)}: uses props, but no this.props()['key'] read was found; ` +
         `tools/widget-props.mjs cannot tell which attributes it accepts`,
     );
   }

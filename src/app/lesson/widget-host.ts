@@ -1,6 +1,7 @@
 import {
   Component,
   ComponentRef,
+  computed,
   effect,
   inject,
   input,
@@ -10,7 +11,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { I18n } from '../core/i18n';
-import { loadedWidget, loadWidget, WIDGETS, type WidgetType } from './widget-registry';
+import { isFigure, loadedWidget, loadWidget, WIDGETS, type WidgetType } from './widget-registry';
 
 /**
  * Resolves a `::widget{type="…"}` directive to a component and instantiates it.
@@ -21,7 +22,7 @@ import { loadedWidget, loadWidget, WIDGETS, type WidgetType } from './widget-reg
   selector: 'app-widget-host',
   template: `
     @if (failed()) {
-      <p class="widget-host__error">{{ i18n.t().widget.unavailable }}</p>
+      <p class="widget-host__error">{{ message() }}</p>
     }
   `,
   styles: `
@@ -46,6 +47,10 @@ export class WidgetHost {
   private readonly pendingTasks = inject(PendingTasks);
 
   protected readonly failed = signal(false);
+  protected readonly message = computed(() => {
+    const { unavailable, figureUnavailable } = this.i18n.t().widget;
+    return isFigure(this.type()) ? figureUnavailable : unavailable;
+  });
   private created: ComponentRef<unknown> | null = null;
 
   constructor() {

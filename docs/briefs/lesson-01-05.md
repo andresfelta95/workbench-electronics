@@ -217,3 +217,21 @@ head with its condition); the glyph check; Figure 1's values equal to
 | D-5 | A capacitor in the figure, inductor and resistor in prose | Yes. One figure; the other two show that the method carries over. |
 | D-6 | Build order | After `mlcc-derating`, because it imports that data. |
 | D-7 | No safety callout | No bench step and nothing hazardous suggested. |
+
+## 9. Build deviations
+
+Recorded by the figure agent on 2026-12-30. Everything else in §2, §3 and §7 was
+built as written.
+
+| Item | Brief | Built | Why |
+|---|---|---|---|
+| Place of the key | Under the sheet, in the readouts' place | In the controls' place: beside the sheet on a wide panel, under it on a phone | There are no controls, so that column would be empty, and beside the sheet a mark and its line are in view together |
+| Title of the key | None | "The five marks" / «Las cinco marcas» | The key stands apart from the sheet and needs a name |
+| Mark B | On the column heads | On a head "Value" / «Valor» that spans Min, Typ and Max | One mark for three columns. A screen reader hears it as the group's name |
+| Mark boxes | Ink on screen, in a 2 px box | A filled box in the accent colour, one pixel unit of border | Among the table's lines an outlined letter was hard to find |
+| Marks A, C, D, E | Place not given | Before the text they are about | They line up near the left edge |
+| Figure 1 | `h=13` | `h=14`, with the dashed "nominal 4.7 µF" line | That is what 01-03's plot became when it was built. Size, axes and ticks are now one constant, `PLOT` in `mlcc-derating-math.ts` |
+| Percentages in EN | `−15 %` | `−15%` | `core/format.ts` writes them so in every instrument. ES has `−15 %` |
+| Values on phones of about 320 px | On one line | The unit goes under the number | The table fits without scrolling |
+| Failed download | Not mentioned | "This figure failed to load." / «Esta figura no se pudo cargar.» | The usual message calls it an instrument |
+| Reading time and module page | Not mentioned | The figure adds no minutes and has no label on the module page | It is not an instrument (D-3) |

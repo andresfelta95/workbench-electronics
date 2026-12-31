@@ -80,7 +80,7 @@ git-ignored. `pnpm content` recreates them.
    ```
 
    Reading time is computed at build, not written: words of EN prose / 180, plus
-   2 minutes per instrument, for both languages. A `minutes:` line fails the
+   2 minutes per instrument (a figure is not one), for both languages. A `minutes:` line fails the
    build.
 
    Each `references` item is an id, or `{ id, note }` with a note in the
@@ -164,6 +164,11 @@ written" rather than disappearing — the full path is public from day one.
    `src/app/i18n/ui.ts`. `ng build` fails while a name is missing.
 3. Reference it from any lesson with `::widget{type="your-type"}`, unindented
    on a line of its own; a malformed `::widget` line fails the build.
+
+A **figure**, with nothing to operate, is made the same way. Declare `props`
+(`WidgetHost` always sets it) without reading it, and add the type to `FIGURES`
+in `widget-registry.ts`: it is then captioned "Figure" instead of "Interactive"
+and is not counted or listed as an instrument. `datasheet-figure` is the example.
 
 Reuse `app-panel`, `app-control` and `app-readout` from `src/app/ui/` (and
 `app-curve` there for a static XY plot, `app-histogram` for a static

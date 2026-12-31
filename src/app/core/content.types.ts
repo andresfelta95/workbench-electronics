@@ -16,7 +16,7 @@ export interface HtmlBlock {
   html: string;
 }
 
-/** An interactive instrument, resolved through the widget registry. */
+/** An interactive instrument or a figure, resolved through the widget registry. */
 export interface WidgetBlock {
   kind: 'widget';
   type: WidgetType;
@@ -84,7 +84,7 @@ export interface LessonMeta {
   summary: string;
   /** Computed at build from the EN text and the instruments. */
   minutes: number;
-  /** Instrument types on the page, without repeats. */
+  /** Types of the instruments and figures on the page, without repeats. */
   widgets: WidgetType[];
 }
 

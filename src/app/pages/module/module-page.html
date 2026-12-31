@@ -13,21 +13,21 @@
       }
     </header>
 
-    @if (module.lessons.length) {
+    @if (lessons().length) {
       <section class="lessons">
         <h2 class="lessons__label">{{ t().module.lessons }}</h2>
         <ol>
-          @for (lesson of module.lessons; track lesson.id) {
+          @for (lesson of lessons(); track lesson.id) {
             <li>
               <a [routerLink]="['/', lang(), module.slug, lesson.slug]">
                 <span class="lesson__n">{{ lesson.number }}</span>
                 <span class="lesson__body">
                   <span class="lesson__title">{{ lesson.title }}</span>
                   <span class="lesson__summary">{{ lesson.summary }}</span>
-                  @if (lesson.widgets.length) {
+                  @if (lesson.instruments.length) {
                     <span class="lesson__widgets">
-                      @for (widget of lesson.widgets; track widget) {
-                        <span class="chip">{{ t().instruments[widget] }}</span>
+                      @for (type of lesson.instruments; track type) {
+                        <span class="chip">{{ t().instruments[type] }}</span>
                       }
                     </span>
                   }

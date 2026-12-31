@@ -109,7 +109,7 @@ electronics/
 │   └── LICENSE                 ← CC BY-SA 4.0, content only
 │
 ├── tools/
-│   ├── build-content.mjs       ← the content compiler (737 lines)
+│   ├── build-content.mjs       ← the content compiler (748 lines)
 │   ├── lesson-html.mjs         ← its pure text steps: Markdown, anchors, lesson links, reading time
 │   ├── widget-props.mjs        ← each widget's registered type and known props, read from src
 │   ├── check-glyphs.mjs        ← build gate: instrument text vs the pixel font stack
@@ -135,16 +135,17 @@ electronics/
 │       ├── app.config.ts       ← providers
 │       ├── app.config.server.ts
 │       │
-│       ├── core/               ← services and pure logic (860 lines, plus 545 lines of specs)
-│       ├── i18n/ui.ts          ← every UI string, both languages (923 lines)
-│       ├── lesson/             ← the Markdown → components renderer (732 lines, plus 308 lines of specs)
-│       ├── pages/              ← the five routed views (1128 lines)
+│       ├── core/               ← services and pure logic (895 lines, plus 628 lines of specs)
+│       ├── i18n/ui.ts          ← every UI string, both languages (1017 lines)
+│       ├── lesson/             ← the Markdown → components renderer (753 lines, plus 338 lines of specs)
+│       ├── pages/              ← the five routed views (1136 lines)
 │       ├── schematic/          ← SVG symbol library (724 lines, plus a 928-line spec)
 │       ├── ui/                 ← panel, control, readout, curve, histogram primitives (1457 lines, plus 746 lines of specs)
 │       │   ├── curve.ts        ← app-curve: static XY plot (00-07), with curve.spec.ts
 │       │   └── histogram.ts    ← app-histogram: static histogram (01-01), with histogram.spec.ts
-│       ├── widgets/            ← the instruments (5240 lines, plus 2429 lines of maths specs)
+│       ├── widgets/            ← the instruments and figures (5701 lines, plus 2541 lines of specs)
 │       │   ├── cap-holdup/     ← 01-02's instrument; arithmetic in cap-holdup-math.ts + spec
+│       │   ├── datasheet-figure/ ← 01-05's figure, a made-up datasheet; numbers in datasheet-figure-math.ts, one spec
 │       │   ├── inductor-derating/ ← 01-04's instrument; data table in inductor-derating-math.ts + spec
 │       │   ├── mlcc-derating/  ← 01-03's instrument; data table in mlcc-derating-math.ts + spec
 │       │   ├── thevenin/       ← 00-07's instrument; arithmetic in thevenin-math.ts + spec
@@ -158,7 +159,7 @@ electronics/
 └── ARCHITECTURE.md             ← this file
 ```
 
-Roughly 11,500 lines of source, plus ~40,200 words of lesson prose so far
+Roughly 12,900 lines of source, plus ~44,900 words of lesson prose so far
 (8,500 and ~28,000 before 01-01).
 
 ---
@@ -242,7 +243,7 @@ tag:
 |---|---|
 | `html` | `<div class="prose" [innerHTML]>` — Angular sanitises it. A block that opens a section also carries its `heading`, rendered as a real `<h2 [id]>`, because the sanitiser strips `id` |
 | `callout` | A styled `<div role="note">` with a tone: note, warning, key, safety (not `<aside>`, which axe rejects inside `<main>`) |
-| `widget` | `WidgetHost`, which resolves and instantiates the component |
+| `widget` | A `<figure>` captioned "Interactive" and the instrument's name ("Figure" for the types in `FIGURES`), holding `WidgetHost`, which resolves and instantiates the component |
 
 After the body, a lesson with `references:` gets a "Sources and further
 reading" block ("Fuentes y lecturas recomendadas" in Spanish), built from the
@@ -295,7 +296,15 @@ browser remembers a failed module (checked in Chromium).
 
 The widget registry is a plain map of `type → () => import(...)`, so a lesson
 downloads only the instruments it references. Each instrument is its own lazy
-chunk of 5.6–22.8 kB (`tolerance-spread`, 15.5 kB, is inside that range).
+chunk of 5.0–22.8 kB (`tolerance-spread`, 15.5 kB, is inside that range).
+
+**Figures.** A type listed in `FIGURES`, beside the registry, only shows
+something: 01-05's `datasheet-figure` is an annotated datasheet of a part that
+does not exist. It is registered, loaded and prerendered like an instrument, so
+the page still has its full height at once. It is not called one: `LessonBody`
+captions it "Figure" («Figura»), `WidgetHost` says that a figure failed to load,
+and the module page and the reading time leave it out (`tools/widget-props.mjs`
+reads the same list).
 
 ### 4.4 The instruments
 
@@ -458,10 +467,10 @@ not injected after hydration.
 
 | | Raw | Gzipped |
 |---|---|---|
-| `main.js` | 349 kB | **97 kB** |
+| `main.js` | 353 kB | **98 kB** |
 | `styles.css` | 10.4 kB | 2.6 kB |
 | Per-lesson chunk | 8.6–35.0 kB | 2.8–10.4 kB |
-| Per-instrument chunk | 5.6–22.8 kB | 2.0–6.7 kB |
+| Per-instrument chunk | 5.0–22.8 kB | 2.0–6.7 kB |
 
 Gzipped figures are the build's "estimated transfer size" (2026-10-02, from
 `pnpm build --verbose`, which lists every lazy chunk; per-lesson row updated
@@ -476,7 +485,8 @@ the per-lesson row again on 2026-10-28, with 00-06; `power-dissipation` is
 bundles `app-histogram`, is 15.5 / 5.3 kB, all inside the ranges above; the
 `main.js` row was re-measured the same day). The table was measured again on
 2026-12-29, after headings, lesson links and "On this page", and its `main.js`
-row on 2026-12-30, with the handling of failed downloads (§4.9); the figures in this paragraph are history.
+row on 2026-12-30, with the handling of failed downloads (§4.9) and again with
+01-05; `datasheet-figure` is 8.6 / 2.8 kB. The other figures in this paragraph are history.
 
 The initial bundle is Angular itself. Lessons and instruments are code-split and
 fetched on demand.
@@ -497,10 +507,15 @@ the navigation. `handleFailedNavigation` (`core/failed-navigation.ts`, passed to
 
 - **No loop is possible, and nothing is stored to prevent one.** Only a later
   navigation loads a page, and the page it loads starts again at its first one,
-  which never does. There is no automatic reload on a first load: its HTML is
+  which never does. The first navigation never reloads the page: its HTML is
   fresh already, so the reader decides when to try again.
+- **One exception on a first load.** A reader who follows an in-page link before
+  the app has started makes the router count that as a second navigation. If the
+  page's chunk is missing too, the page is then loaded again by itself, once.
+  The new load is at the anchor, starts at its own first navigation, and shows
+  the message.
 - **The first page is kept because the app has not started.**
-  `withEnabledBlockingInitialNavigation()` holds the app back until the first
+  `withEnabledBlockingInitialNavigation()` (`core/app-router.ts`) holds the app back until the first
   page's chunks are here. Without it Angular starts at once, and when the
   navigation fails it removes the prerendered page and sets the address to `/`.
   After a failure the router is switched off, so every link is a plain link, and
@@ -567,7 +582,7 @@ which the unit tests import.
    - gives `[text](#heading)` the page's own path, and fails if the page has no
      such heading.
    It also numbers each lesson (`00-03`, module then file name) and computes its
-   `minutes`: EN words / 180 + 2 per instrument, for both languages. A
+   `minutes`: EN words / 180 + 2 per instrument (a figure is not one), for both languages. A
    `minutes:` in front matter fails the build.
 4. **Cross-checks the languages.** If `en` and `es` disagree about which modules
    or lessons exist, the build fails. A half-translated lesson cannot ship, and
@@ -702,7 +717,8 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   API. `WidgetHost` passes every directive attribute in one `props` map, so a
   widget's known props are the keys it reads as `this.props()['key']`, and a
   key read through `parseValue` is numeric. Any other way of reading
-  `props()` fails the build loudly rather than passing everything.
+  `props()` fails the build loudly rather than passing everything. A widget that
+  never reads `props`, such as a figure, accepts no attributes.
 - **Glyphs**, `tools/check-glyphs.mjs`, also before `ng build`. It scans the
   `widget.*` strings in `ui.ts`, the widget, `ui` and schematic templates
   (parsed with `@angular/compiler`), formatter output in both locales and the
@@ -724,18 +740,23 @@ Sixty-nine lessons cannot be checked by eye, so the checks are scripts (README,
   one `*-math.spec.ts` per widget (Ohm's law, series/parallel, divider,
   Kirchhoff, meter loading, power dissipation, Thévenin, tolerance spread,
   capacitor hold-up, MLCC derating, inductor derating),
+  `widgets/datasheet-figure/datasheet-figure.spec.ts` (its numbers, what the
+  table reads in both languages, and that its graph is the MLCC instrument's),
   `core/load-alongside.spec.ts` (how long a lesson waits for its instruments),
   `core/failed-navigation.spec.ts` (what a failed navigation turns into, and
-  what that relies on in the router), `core/theme-switch.spec.ts` (the inline
+  what that relies on in the router), `core/app-router.spec.ts` (a real app, with
+  the router features `app.config.ts` uses, starts only once its first page is
+  here and never after that page failed), `core/theme-switch.spec.ts` (the inline
   script of `index.html`),
   `ui/control.spec.ts` (what the text box shows after a commit),
   `ui/curve.spec.ts` and `ui/histogram.spec.ts` (the `app-curve` and
   `app-histogram` plots) and `schematic/schematic.spec.ts` (the meter,
   battery, box, inductor, potentiometer and capacitor symbols), and
-  `lesson/lesson-body.spec.ts` (which prose links the router takes),
+  `lesson/lesson-body.spec.ts` (which prose links the router takes, and which
+  widgets are captioned as figures),
   `lesson/lesson-sources.spec.ts` (when the sources list is open) and
   `lesson/lesson-html.spec.ts` (the compiler's text steps, plus a check that
-  `styles.scss` displays no code as a block except a marked formula), 442
+  `styles.scss` displays no code as a block except a marked formula), 455
   tests. `pnpm test:ci` runs them once and needs no `pnpm content` first, so a
   spec must not import `Content` or anything else that reaches
   `content-generated/`; that is why the wait in `lessonResolver` is a function
@@ -778,6 +799,10 @@ wrap numeric ones in `parseValue`: that is how the build learns which props a
 widget accepts (§5.5). It is built from a written brief,
 `docs/briefs/<widget-type>.md` (ROADMAP §3 step 2). Before building one, follow
 the "Adopting the skin in a new widget" checklist in `docs/DESIGN-PIXEL-ART.md`.
+
+**A figure**, for a lesson that needs a drawing with nothing to operate, is built
+and registered the same way, and its type is also added to `FIGURES` in the
+registry. It declares `props` like every widget and need not read it.
 
 Two rules that are not negotiable, because they are the point of the project:
 

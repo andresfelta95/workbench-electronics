@@ -114,8 +114,8 @@ The two cores saturate differently:
 - **Soft saturation:** the inductance falls gradually. Over that same amp, the
   composite part loses 0.5 µH. Powder cores do this.
 
-The gradual fall starts early. At 2 A the composite part is already at 9.5 µH,
-a little below the ferrite part's 9.7 µH.
+The gradual fall starts early. On the maker's typical curves, the composite part
+is already at 9.5 µH at 2 A, a little below the ferrite part's 9.7 µH.
 
 In a power supply, a saturated inductor lets the current shoot up in short
 peaks. Those peaks can damage the inductor or the parts around it. Lesson 05-02
@@ -181,9 +181,10 @@ Either one can. The ferrite part reaches Isat first, at 4.32 A against 4.79 A.
 The composite part reaches Irms first, at 7 A against 7.6 A. So read both
 numbers every time.
 
-These two parts do not show that one core is better. At 2 A the ferrite part has
-more inductance and makes less heat, 92 mW against 119 mW. At 4.5 A the
-composite part keeps more inductance, but it makes 604 mW against 466 mW.
+These two parts do not show that one core is better. At 2 A, on the maker's
+typical curves, the ferrite part has slightly more inductance. It also makes less
+heat, 92 mW against 119 mW. At 4.5 A the composite part keeps more inductance,
+but it makes 604 mW against 466 mW.
 
 Size matters too. The composite part is about 6.6 × 6.4 mm. The same maker sells
 another 10 µH composite part, the XAL4040-103ME, that is about 4 mm on each
