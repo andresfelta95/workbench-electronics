@@ -54,6 +54,19 @@ describe('the theme switch in index.html', () => {
     expect(page.theme()).toBeNull();
   });
 
+  // Such a click comes from a script. What a listener throws is only logged, so
+  // this calls the listener itself.
+  it('ignores a click on something that is not an element', () => {
+    const add = vi.spyOn(Document.prototype, 'addEventListener');
+    const page = open(false, store(null));
+    const listener = add.mock.calls.find(([type]) => type === 'click')![1] as (e: object) => void;
+    add.mockRestore();
+    for (const target of [document, document.createTextNode('text')]) {
+      expect(() => listener({ target })).not.toThrow();
+    }
+    expect(page.theme()).toBeNull();
+  });
+
   it('still switches when storage is blocked', () => {
     const blocked = () => {
       throw new Error('blocked');

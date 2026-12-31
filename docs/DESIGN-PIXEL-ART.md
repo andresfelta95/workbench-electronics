@@ -437,6 +437,7 @@ which is expected.
 | Plot level (`app-curve` `level`) | A long-dashed horizontal line with its own words ("reset at 2.7 V"), against the solid curve and the short-dashed vertical guide. |
 | Lost capacitance (`mlcc-derating`) | The nominal value is a long-dashed line with its own words ("nominal 4.7 µF"); the solid curve drops away from it, and the gap is what the voltage took. The y axis never rescales, so a bigger part lifts the curve. Under half, the second readout changes tone glyph and says "less than half". |
 | Current limits (`app-curve` `limits`, in `inductor-derating`) | Isat and Irms are upright lines, named at the top. Dashed while the current is under them, solid once it is reached; the names sit on the outer sides, so the first line from the left is the limit that comes first. The same limit's readout gains the triangle and the word "reached", and the inductor's leads thicken. The solid curve falls away from the long-dashed line at 10 µH. |
+| Marks on a figure (`datasheet-figure`) | A letter in a filled square, the same on the sheet and in the key, with the hidden word "mark" before it. The fill is `--pix-hot` with the letter in `--pix-screen`; a border of the same colour keeps the box in forced colours, where the fill goes. Each mark comes before the text it is about, so four of the five stand near the left edge. |
 | Polarised capacitor (`schCapacitor` `plus`) | A `+` beside the top lead. The two plates are drawn the same as for an unpolarised part. |
 | Lost supply (`cap-holdup`) | The source and its wires are dimmed and carry no flow blocks, two open terminals leave a gap, and "supply lost" is written over it. "Saved" or "lost" is written under the chip, and the last readout's tone glyph changes with it. |
 | Enclosure (`schBox`) | A dashed outline (`stroke-dasharray="6 4"`, butt caps so the gaps stay open), never a colour fill: "what is inside is one thing seen from its terminals". |
@@ -508,7 +509,13 @@ meaning.
 8. **Check the strings against [Glyph coverage](#glyph-coverage).** Greek is
    fine. Use `R1`, not `R₁`, and `·`, not `×`, in visible text: `pnpm build`
    fails on `×`, subscripts and any glyph outside the rule there.
-9. **Check at 375 px** (no horizontal scroll, tap targets at least 44 px), in
+9. **A figure has nothing to operate** (`datasheet-figure`). Its explanation can
+   take the `panelControls` place: beside the drawing on a wide panel, under it
+   on a phone. Text that belongs to the drawing is HTML, in `--pix-screen-ink`
+   and `--pix-screen-muted`, so it wraps and is read in order. In a table, give
+   the value cells a width in `ch`, so a value and its unit share a line
+   wherever they fit.
+10. **Check at 375 px** (no horizontal scroll, tap targets at least 44 px), in
    both themes, and with reduced motion turned on.
 
 ---

@@ -4,6 +4,7 @@ import { Content } from '../../core/content';
 import { I18n } from '../../core/i18n';
 import { Seo } from '../../core/seo';
 import type { Lang } from '../../core/content.types';
+import { isFigure } from '../../lesson/widget-registry';
 
 @Component({
   selector: 'app-module',
@@ -22,6 +23,13 @@ export class ModulePage {
   protected readonly t = this.i18n.t;
   protected readonly module = computed(() =>
     this.content.moduleBySlug(this.lang(), this.moduleSlug()),
+  );
+  /** Each lesson with the instruments to name beside it: a figure is not one. */
+  protected readonly lessons = computed(() =>
+    (this.module()?.lessons ?? []).map((lesson) => ({
+      ...lesson,
+      instruments: lesson.widgets.filter((type) => !isFigure(type)),
+    })),
   );
 
   constructor() {

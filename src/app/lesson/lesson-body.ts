@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { I18n } from '../core/i18n';
 import { LANGS, type LessonBlock } from '../core/content.types';
 import { WidgetHost } from './widget-host';
+import { isFigure } from './widget-registry';
 
 /** Every page lives under its language: /en/…, /es/…. */
 const PAGE_PATH = new RegExp(`^/(?:${LANGS.join('|')})(?:[/#?]|$)`);
@@ -39,7 +40,7 @@ const PAGE_PATH = new RegExp(`^/(?:${LANGS.join('|')})(?:[/#?]|$)`);
           <figure class="instrument">
             <figcaption class="instrument__label">
               <span class="instrument__dot"></span>
-              {{ i18n.t().lesson.interactive }}
+              {{ isFigure(block.type) ? i18n.t().lesson.figure : i18n.t().lesson.interactive }}
               <span class="instrument__name">{{ i18n.t().instruments[block.type] }}</span>
             </figcaption>
             <app-widget-host [type]="block.type" [props]="block.props" />
@@ -142,6 +143,7 @@ const PAGE_PATH = new RegExp(`^/(?:${LANGS.join('|')})(?:[/#?]|$)`);
 export class LessonBody {
   readonly blocks = input.required<LessonBlock[]>();
   protected readonly i18n = inject(I18n);
+  protected readonly isFigure = isFigure;
   private readonly router = inject(Router);
 
   /**

@@ -3,7 +3,7 @@ import { I18n } from '../../core/i18n';
 import { formatPercent, formatSI, parseValue } from '../../core/format';
 import { SCHEMATIC } from '../../schematic/schematic';
 import { Control } from '../../ui/control';
-import { Curve, type CurveLevel, type CurveMarker, type CurveTick } from '../../ui/curve';
+import { Curve, type CurveLevel, type CurveMarker } from '../../ui/curve';
 import { Panel } from '../../ui/panel';
 import { Readout, type ReadoutTone } from '../../ui/readout';
 import {
@@ -11,6 +11,7 @@ import {
   CURVES,
   NOMINAL,
   parseSize,
+  PLOT,
   shareTone,
   type Size,
   SIZES,
@@ -20,10 +21,6 @@ import {
 // Same scheme as Control's ids: a module counter gives every instance its own
 // radio group name.
 let nextId = 0;
-
-/** Fixed, so a bigger part visibly lifts the curve. The headroom keeps the
- *  `µF` title clear of the marker at 4.7. */
-const Y_MAX = 6;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -38,6 +35,8 @@ interface ReadoutRow {
   label: string;
   value: string;
   note: string;
+  /** The note's other form, whose room the readout keeps. */
+  noteAlt: string;
   tone: ReadoutTone;
 }
 
@@ -67,16 +66,16 @@ interface ReadoutRow {
 
         <app-curve
           class="curve"
-          [w]="31"
-          [h]="14"
+          [w]="plot.w"
+          [h]="plot.h"
           [xMin]="0"
-          [xMax]="vMax"
-          [yMax]="yMax"
+          [xMax]="plot.xMax"
+          [yMax]="plot.yMax"
           [points]="points()"
-          [xTicks]="xTicks"
-          [yTicks]="yTicks"
-          xTitle="V"
-          yTitle="µF"
+          [xTicks]="plot.xTicks"
+          [yTicks]="plot.yTicks"
+          [xTitle]="plot.xTitle"
+          [yTitle]="plot.yTitle"
           [level]="nominalLevel()"
           [markers]="markers()"
           [label]="curveLabel()"
@@ -108,6 +107,7 @@ interface ReadoutRow {
             [label]="row.label"
             [value]="row.value"
             [note]="row.note"
+            [noteAlt]="row.noteAlt"
             [tone]="row.tone"
           />
         }
@@ -144,15 +144,7 @@ export class MlccDeratingWidget {
 
   protected readonly sizes = SIZES;
   protected readonly vMax = V_MAX;
-  protected readonly yMax = Y_MAX;
-  protected readonly xTicks: readonly CurveTick[] = [0, 4, 8, 12, 16].map((at) => ({
-    at,
-    label: String(at),
-  }));
-  protected readonly yTicks: readonly CurveTick[] = [0, 2, 4].map((at) => ({
-    at,
-    label: String(at),
-  }));
+  protected readonly plot = PLOT;
 
   // Seeded from the directive, clamped to the control's range, then owned by
   // the reader.
@@ -177,17 +169,21 @@ export class MlccDeratingWidget {
   protected readonly readouts = computed<ReadoutRow[]>(() => {
     const w = this.t().widget;
     const tone = shareTone(this.c());
+    const [note, noteAlt] =
+      tone === 'warn' ? [w.lessThanHalf, w.typicalValue] : [w.typicalValue, w.lessThanHalf];
     return [
       {
         label: w.capacitanceLeft,
         value: this.leftText(),
         note: fill(w.atVoltage, { v: this.voltageText() }),
+        noteAlt: '',
         tone: 'accent',
       },
       {
         label: w.ofNominalValue,
         value: this.shareText(),
-        note: tone === 'warn' ? w.lessThanHalf : w.typicalValue,
+        note,
+        noteAlt,
         tone,
       },
     ];

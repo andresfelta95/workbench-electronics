@@ -41,6 +41,9 @@ export type Rescue = 'keep' | 'assign' | 'replace' | 'reload';
  * - The first navigation of a page load is the prerendered page itself, which
  *   the reader already has in front of them: keep it. Never loading it again
  *   from here is also what makes a reload loop impossible.
+ *   One exception: following an in-page link before the app has started counts
+ *   as a second navigation. If the page's script is missing too, the page is
+ *   then loaded again, once: the new load begins at its own first navigation.
  * - Any later one becomes a full page load of the address it was going to. On
  *   Back and Forward the browser is already at that address, so a reload gets
  *   it without adding to the history.
@@ -85,7 +88,7 @@ export function handleFailedNavigation({ url, error }: NavigationError): void {
 /**
  * Leaves the prerendered page as it is and says that part of it is missing.
  *
- * The app starts only once the first page is ready (`app.config.ts`), so after
+ * The app starts only once the first page is ready (`app-router.ts`), so after
  * a failed download nothing has touched the page yet and its links are plain
  * links. Switching the router off keeps it that way.
  */

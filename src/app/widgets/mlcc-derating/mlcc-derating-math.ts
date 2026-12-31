@@ -1,4 +1,5 @@
 import { interpolate } from '../../core/interpolate';
+import type { CurveTick } from '../../ui/curve';
 
 /**
  * The data behind the `mlcc-derating` instrument: how much of a 4.7 µF X7R
@@ -71,6 +72,23 @@ function toHundredths(value: number): number {
 export function capacitanceAt(size: Size, volts: number): number {
   return toHundredths(interpolate(CURVES[size], Math.min(V_MAX, Math.max(0, volts))));
 }
+
+const ticks = (...values: number[]): readonly CurveTick[] =>
+  values.map((at) => ({ at, label: String(at) }));
+
+/** The plot's size and axes, shared with the `datasheet-figure` so that both
+ *  draw the same graph. The y axis is fixed, so a bigger part visibly lifts the
+ *  curve; its headroom keeps the `µF` title clear of the marker at 4.7. */
+export const PLOT = {
+  w: 31,
+  h: 14,
+  xMax: V_MAX,
+  yMax: 6,
+  xTicks: ticks(0, 4, 8, 12, 16),
+  yTicks: ticks(0, 2, 4),
+  xTitle: 'V',
+  yTitle: 'µF',
+} as const;
 
 export type ShareTone = 'plain' | 'warn';
 

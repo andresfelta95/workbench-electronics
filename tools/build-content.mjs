@@ -35,8 +35,9 @@
  * See tools/lesson-html.mjs.
  *
  * A lesson's number, `00-03`, is its module's number and its file name's.
- * Reading time is computed from the EN text and its instruments, and used for
- * both languages; a `minutes:` in front matter fails the build.
+ * Reading time is computed from the EN text and its instruments (a figure is
+ * not one), and used for both languages; a `minutes:` in front matter fails the
+ * build.
  *
  * Front matter. `_module.md`: slug, title, summary (all required); it never
  * takes `references:`. Each lesson: slug, title, summary (required) and
@@ -77,7 +78,13 @@ import {
   renderSections,
   SOURCES_IDS,
 } from './lesson-html.mjs';
-import { REGISTRY_FILE, fenceStep, loadFormat, readWidgetSchema } from './widget-props.mjs';
+import {
+  REGISTRY_FILE,
+  fenceStep,
+  loadFormat,
+  readFigures,
+  readWidgetSchema,
+} from './widget-props.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT_DIR = path.join(ROOT, 'content');
@@ -111,6 +118,8 @@ function parseAttrs(raw, where) {
 
 /** Filled in by main(): what each registered widget accepts, and parseValue. */
 let widgetSchema;
+/** The registered types that are figures: shown, not operated. */
+let figures;
 let parseValue;
 
 /** Fails on an unregistered widget type, an unknown attribute or a bad number. */
@@ -124,7 +133,7 @@ function checkWidget(type, props, where) {
   for (const [name, value] of Object.entries(props)) {
     const kind = widget.props?.get(name);
     if (!kind) {
-      const known = widget.props ? [...widget.props.keys()].join(', ') : '(none)';
+      const known = [...(widget.props?.keys() ?? [])].join(', ') || '(none)';
       throw new Error(
         `${where}: widget "${type}" has no prop "${name}" (${widget.file} reads: ${known})`,
       );
@@ -518,6 +527,7 @@ function renderLesson(lesson, { lang, bib, lookup, minutes, href }) {
     frontMatterLines,
   );
   const widgets = blocks.filter((b) => b.kind === 'widget').map((b) => b.type);
+  const instruments = widgets.filter((type) => !figures.has(type));
   const headings = blocks.flatMap((b) =>
     b.heading ? [{ id: b.heading.id, text: b.heading.text }] : [],
   );
@@ -527,7 +537,7 @@ function renderLesson(lesson, { lang, bib, lookup, minutes, href }) {
   const anchored = (html) => localAnchors(html, href, ids, `content/${ctx}`);
   return {
     ...meta,
-    minutes: minutes ?? readingMinutes(countWords(content), widgets.length),
+    minutes: minutes ?? readingMinutes(countWords(content), instruments.length),
     widgets: [...new Set(widgets)],
     headings,
     blocks: blocks.map((b) => {
@@ -657,6 +667,7 @@ async function writeSitemap(curricula) {
 
 async function main() {
   widgetSchema = readWidgetSchema();
+  figures = readFigures();
   ({ parseValue } = await loadFormat());
 
   await rm(GEN_DIR, { recursive: true, force: true });
