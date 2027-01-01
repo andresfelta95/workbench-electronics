@@ -1,5 +1,45 @@
 # Review: roadmap, pixel-art skin, module 00 content, sources
 
+## Verification: copyright year 2027 (2027-01-01)
+
+This is an independent check of branch `chore/copyright-2027`: the uncommitted
+changes on top of `bae1b12` (PR #16).
+
+**Ready to merge: yes.** No Blocker, Major or Minor finding is open.
+
+### What changed
+
+- `LICENSE` and `content/LICENSE`: "Copyright (c) 2026-2027 Andres Tangarife".
+- The last footer line, in `src/app/app.html`, now reads "© 2027 Andres
+  Tangarife" where it had only the year.
+
+### Checks
+
+Layout was tested in Chromium only.
+
+| Check | Result |
+|---|---|
+| Scope | Three files, one line each. `git diff --check` clean, LF, file modes unchanged. The branch starts from the current `main` on GitHub. |
+| `pnpm build` (inside `flock`, private copy) | Pass: 51 prerendered routes. |
+| `pnpm test:ci` | **25 files, 455 tests pass.** |
+| `pnpm check:contrast` | 28 pairs × 2 themes pass; table current. |
+| axe on the private copy | **0 violations**, 51 routes × 4 theme states = 204 pages. |
+| Static HTML | All 51 prerendered pages (26 EN with the root page, 25 ES) have the new line with the year 2027. |
+| Footer layout | Home, module 01 and lesson 01-05, EN and ES, with and without JavaScript, at 320, 375, 900 and 1280 px: no sideways scroll, no clipped text. The line takes two rows at 375 px, as before, and one from 900 px. In ES at 320 px it takes three rows, before two. |
+| Other copyright years | The only first-party notices are the three changed here. README and ARCHITECTURE name the licenses without a year. The years in `content/bibliography.yaml` and `docs/BIBLIOGRAPHY.md` belong to the sources and are unchanged. |
+
+### Findings
+
+| Severity | Area | Location | Recommendation | Status |
+|---|---|---|---|---|
+| Suggestion | Code | `src/app/app.ts:30` (not changed here) | With JavaScript on, the footer year comes from the reader's clock: a clock set to 2026 or 2028 shows that year, whatever `LICENSE` says. To keep the two the same, set the year at build time. | Open, optional |
+
+### Fixed during verification
+
+Nothing.
+
+**Ready to merge: yes**
+
 ## Verification: lesson 01-05 Reading a datasheet and `datasheet-figure` (2026-12-30)
 
 This is an independent check of branch `content/01-05-reading-datasheets`: the
